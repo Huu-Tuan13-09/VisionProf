@@ -5,7 +5,9 @@ Groups (plan §7, `kernels.csv`):
 - ``layout``: NCHW <-> NHWC conversions and transposes, pure data movement.
 - ``tensor_core``: GEMM / conv / attention kernels on Tensor Cores (FP16, BF16, TF32, INT8).
 - ``cuda_core_gemm``: GEMM / conv / attention kernels on ordinary FP32 cores (SIMT).
-- ``elementwise``: memory-bound per-element work: activations, add, norm, pooling, reductions.
+- ``elementwise``: memory-bound per-element work: activations, add, norm, pooling, reductions; also
+  torch.compile's Triton pointwise / reduction kernels (``triton_poi_``, ``triton_red_``, ``triton_per_``),
+  whose names list the fused ops (``..._convolution_relu``) but which run no GEMM.
 - ``other``: anything else (cuDNN helpers, memset kernels).
 
 Rules are checked in that order; the first match wins. Name fragments were read off real traces
@@ -21,6 +23,7 @@ _WINOGRAD = re.compile(r"winograd|fft2d|fft3d|fft_", re.I)
 _LAYOUT = re.compile(r"nchwtonhwc|nhwctonchw|nchw2nhwc|nhwc2nchw|transpose|permute", re.I)
 # Tensor Core markers: MMA instruction shapes (s1688, h16816, 884, tensor16x8x8), CUTLASS "tensorop",
 # xmma kernels on reduced-precision inputs (tf32 / f16 / bf16 / i8), and half-precision attention.
+_TRITON_ELEMENTWISE = re.compile(r"(?:^|\W)triton_(?:poi|red|per)_", re.I)
 _TENSOR_CORE = re.compile(
     r"tensorop|hmma|imma|wmma|s1688|h1688|s16816|h16816|i8816|884gemm|1688gemm|16816gemm"
     r"|_tensor\d+x\d+x\d+|xmma\w*_(?:tf32|f16|bf16|h16|i8)"
@@ -41,6 +44,8 @@ def classify_kernel(name: str) -> str:
         return "winograd"
     if _LAYOUT.search(name):
         return "layout"
+    if _TRITON_ELEMENTWISE.search(name):
+        return "elementwise"
     if _TENSOR_CORE.search(name):
         return "tensor_core"
     if _GEMM.search(name):
