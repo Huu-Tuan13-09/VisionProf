@@ -30,8 +30,9 @@ def add_efficiency(
         df["bytes_total"] = 0.0
         df["arithmetic_intensity"] = 0.0
     else:
-        cols = ["layer_name", "flops", "flops_source", "bytes_total", "arithmetic_intensity"]
-        df = per_call.merge(analysis[cols], on="layer_name", how="left")
+        keys = ["layer_name", "call_index"] if "call_index" in analysis.columns else ["layer_name"]
+        cols = keys + ["flops", "flops_source", "bytes_total", "arithmetic_intensity"]
+        df = per_call.merge(analysis[cols], on=keys, how="left")
 
     peak = spec.peak_gflops(precision)
     bw = spec.bandwidth_gbs
