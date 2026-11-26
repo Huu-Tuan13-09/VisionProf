@@ -1,0 +1,91 @@
+{
+  "n_steps": 10,
+  "kernels_per_step": 154.0,
+  "kernel_ms_per_step": 39.2815752,
+  "tensor_core_pct": 82.36482252880735,
+  "layout_pct": 0.0,
+  "group_pct": {
+    "tensor_core": 82.36482252880735,
+    "cuda_core_gemm": 0.0,
+    "winograd": 0.0,
+    "layout": 0.0,
+    "elementwise": 17.63517747119265,
+    "other": 0.0
+  },
+  "outside_layer_pct": 8.342788402232912,
+  "kernel_event_match": {
+    "tolerance_pct": 10,
+    "min_event_ms": 0.25,
+    "cpu_gpu_clock_ratio": 1.0962429080407163,
+    "all_calls": {
+      "n_calls": 114,
+      "match_pct": 92.98245614035088,
+      "match_time_pct": 91.92721694524725,
+      "kernel_over_event": 1.07394148576535,
+      "ratio_p50": 1.0754287752860394,
+      "ratio_p10": 1.0245899809863324,
+      "ratio_p90": 1.0915249048391922
+    },
+    "calls_ge_min": {
+      "n_calls": 36,
+      "match_pct": 91.66666666666666,
+      "match_time_pct": 88.80334973921988,
+      "kernel_over_event": 1.0809314883476968,
+      "ratio_p50": 1.0870362357174925,
+      "ratio_p10": 1.0636596816870483,
+      "ratio_p90": 1.0959174779178875
+    },
+    "clock_corrected_ge_min": {
+      "n_calls": 36,
+      "match_pct": 88.88888888888889,
+      "match_time_pct": 84.85815287502531,
+      "kernel_over_event": 0.9860328221229863,
+      "ratio_p50": 0.9916016128764031,
+      "ratio_p10": 0.9702773663440131,
+      "ratio_p90": 0.9997031404988423
+    }
+  },
+  "unclassified_kernels": [],
+  "env": {
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cudnn": 92400,
+    "cudnn_allow_tf32": true,
+    "matmul_allow_tf32": false
+  },
+  "other_gpu_processes": [
+    4114191
+  ],
+  "roofline": {
+    "spec_source": "measured",
+    "roofs_gflops": {
+      "fp32": 7558.794011939532,
+      "tf32": 14720.084155673649,
+      "fp16": 30280.366554658813
+    },
+    "dram_gbs": 169.35050516250956,
+    "dram_theory_gbs": 192.03199999999998,
+    "fp32_theory_gflops": 15390.72,
+    "l2_gbs": 1301.77029396725,
+    "l2_bytes": 33554432,
+    "event_floor_us": 225.2800017595291,
+    "roof_used": {
+      "fp16": 114
+    },
+    "flops_basis": "nominal",
+    "n_calls": 114,
+    "n_over_roof": 39,
+    "over_roof_reasons": {
+      "l2_resident": 27,
+      "l2_input_resident": 12
+    },
+    "n_roof_not_measured": 0,
+    "unexplained_layers": [],
+    "tf32_flags": {
+      "conv": true,
+      "matmul": false
+    },
+    "kernel_evidence": "kernels.csv.gz"
+  }
+}
