@@ -1,0 +1,62 @@
+{
+  "n_steps": 10,
+  "kernels_per_step": 301.0,
+  "kernel_ms_per_step": 136.7174681,
+  "tensor_core_pct": 25.196359820534155,
+  "layout_pct": 6.188300088918929,
+  "group_pct": {
+    "tensor_core": 25.196359820534155,
+    "cuda_core_gemm": 10.97900012968425,
+    "winograd": 3.0231085006466722,
+    "layout": 6.188300088918929,
+    "elementwise": 54.59937163654947,
+    "other": 0.013859823666526787
+  },
+  "outside_layer_pct": 13.569341765772505,
+  "kernel_event_match": {
+    "tolerance_pct": 10,
+    "min_event_ms": 0.25,
+    "cpu_gpu_clock_ratio": 1.1003226215768784,
+    "all_calls": {
+      "n_calls": 187,
+      "match_pct": 68.44919786096256,
+      "match_time_pct": 64.25004576741685,
+      "kernel_over_event": 1.073571803784187,
+      "ratio_p50": 1.0727677065022128,
+      "ratio_p10": 0.8490938786235007,
+      "ratio_p90": 1.1882621535798201
+    },
+    "calls_ge_min": {
+      "n_calls": 110,
+      "match_pct": 66.36363636363637,
+      "match_time_pct": 63.6759271851976,
+      "kernel_over_event": 1.0752610989433382,
+      "ratio_p50": 1.0862177504466288,
+      "ratio_p10": 0.9583856236697949,
+      "ratio_p90": 1.2104722578752005
+    },
+    "clock_corrected_ge_min": {
+      "n_calls": 110,
+      "match_pct": 76.36363636363637,
+      "match_time_pct": 78.04906865337145,
+      "kernel_over_event": 0.9772234777854292,
+      "ratio_p50": 0.987181149552269,
+      "ratio_p10": 0.8710041990196721,
+      "ratio_p90": 1.100106672477992
+    }
+  },
+  "unclassified_kernels": [
+    "void cask__5x_cudnn::computeOffsetsKernel<false, false>(cask__5x_cudnn::ComputeOffsetsParams)"
+  ],
+  "env": {
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cudnn": 92400,
+    "cudnn_allow_tf32": true,
+    "matmul_allow_tf32": false
+  },
+  "other_gpu_processes": [
+    4114191
+  ]
+}
