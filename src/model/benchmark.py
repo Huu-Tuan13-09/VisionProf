@@ -55,10 +55,16 @@ class ModelBenchmark:
         batch_size: int,
         device: str,
         precision: str = "fp32",
+        prepared_inputs: Any = None,
+        forward_fn: Optional[Any] = None,
         **kwargs: Any,
     ) -> None:
         """Execute warmup iterations to prime CUDA caches and JIT kernels."""
-        inputs = adapter.make_input(batch_size=batch_size, device=device, precision=precision, **kwargs)
+        inputs = (
+            prepared_inputs
+            if prepared_inputs is not None
+            else adapter.make_input(batch_size=batch_size, device=device, precision=precision, **kwargs)
+        )
         is_cuda = "cuda" in device.lower() or "t4" in device.lower()
         infer_ctx = torch.inference_mode() if HAS_TORCH and getattr(adapter, "is_torch", True) else contextlib.nullcontext()
 
@@ -66,7 +72,7 @@ class ModelBenchmark:
         with infer_ctx:
             for i in range(self.warmup_iters):
                 t0 = time.perf_counter()
-                _ = adapter.forward(model, inputs)
+                _ = forward_fn() if forward_fn is not None else adapter.forward(model, inputs)
                 if is_cuda and HAS_TORCH and torch.cuda.is_available():
                     torch.cuda.synchronize()
                 t1 = time.perf_counter()
@@ -81,12 +87,18 @@ class ModelBenchmark:
         device: str,
         precision: str = "fp32",
         plugins: Optional[List[ProfilerPlugin]] = None,
+        prepared_inputs: Any = None,
+        forward_fn: Optional[Any] = None,
         **kwargs: Any,
     ) -> List[BenchmarkMetric]:
         """Execute benchmark iterations with active plugins."""
         self._metrics.clear()
         active_plugins = plugins or []
-        inputs = adapter.make_input(batch_size=batch_size, device=device, precision=precision, **kwargs)
+        inputs = (
+            prepared_inputs
+            if prepared_inputs is not None
+            else adapter.make_input(batch_size=batch_size, device=device, precision=precision, **kwargs)
+        )
         is_cuda = ("cuda" in device.lower() or "t4" in device.lower()) and HAS_TORCH and torch.cuda.is_available()
 
         gc.collect()
@@ -110,7 +122,7 @@ class ModelBenchmark:
                     p.start(iteration=i)
 
                 t0 = time.perf_counter()
-                _ = adapter.forward(model, inputs)
+                _ = forward_fn() if forward_fn is not None else adapter.forward(model, inputs)
                 if is_cuda:
                     torch.cuda.synchronize()
                 t1 = time.perf_counter()

@@ -27,6 +27,8 @@ class MLPAdapter(BaseTorchAdapter):
     family: str = "tabular"
 
     def load(self, device: str, precision: str = "fp32") -> Any:
+        if not HAS_TORCH:
+            raise RuntimeError("PyTorch is required for MLPAdapter.")
         dev = "cuda" if "cuda" in device.lower() or "t4" in device.lower() else "cpu"
         model = nn.Sequential(
             nn.Linear(54, 256),
