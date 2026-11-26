@@ -84,6 +84,11 @@ def event_pass(model, inputs, n_iter: int):
 def run_one(name: str, bs: int, prec: str, hw: str, args) -> dict:
     out = RESULTS_DIR / hw / name / "TN8" / f"bs{bs}_{prec}_eager"
     out.mkdir(parents=True, exist_ok=True)
+    meta_path = out / "layer_meta.json"
+    if not args.force and meta_path.exists() and (out / "kernels.csv.gz").exists():  # Colab ngắt: chạy lại đúng lệnh, làm tiếp
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        if "kernel_event_match" in meta:
+            return meta
     model, inputs = load_model(name, "cuda", bs, prec)
     # Event đo trước và sau lượt ghi kernel: xung nhịp trôi trong lúc chạy thì median vẫn kẹp lượt kernel.
     warm_up(model, inputs, args.warmup, args.warmup_s)
@@ -128,6 +133,7 @@ def main() -> None:
     ap.add_argument("--active", type=int, default=10, help="số vòng ghi kernel")
     ap.add_argument("--min-event-ms", type=float, default=0.25,
                     help="ngưỡng sàn CUDA Event; layer ngắn hơn được báo riêng (WSL ~0,25 ms)")
+    ap.add_argument("--force", action="store_true", help="đo lại cả cấu hình đã có kết quả")
     ap.add_argument("--hw-id", default=None, help="tên thư mục máy; mặc định đoán từ tên GPU")
     args = ap.parse_args()
     if not torch.cuda.is_available():
