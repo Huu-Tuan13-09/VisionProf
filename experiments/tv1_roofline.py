@@ -44,6 +44,11 @@ COLUMNS = [
 def run_one(name: str, bs: int, prec: str, hw: str, spec, args) -> dict:
     out = RESULTS_DIR / hw / name / "TN8" / f"bs{bs}_{prec}_eager"
     out.mkdir(parents=True, exist_ok=True)
+    meta_path = out / "layer_meta.json"
+    if not args.force and meta_path.exists() and (out / "roofline.csv").exists():  # Colab ngắt: chạy lại đúng lệnh, làm tiếp
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        if "roofline" in meta:
+            return meta["roofline"]
     model, inputs = load_model(name, "cuda", bs, prec)
     warm_up(model, inputs, args.warmup, args.warmup_s)
     layers = event_pass(model, inputs, args.iters)
@@ -76,6 +81,7 @@ def main() -> None:
     ap.add_argument("--warmup", type=int, default=10)
     ap.add_argument("--warmup-s", type=float, default=3.0, help="khởi động tối thiểu (giây)")
     ap.add_argument("--iters", type=int, default=30, help="số vòng đo CUDA Event")
+    ap.add_argument("--force", action="store_true", help="đo lại cả cấu hình đã có kết quả")
     ap.add_argument("--hw-id", default=None, help="tên thư mục máy; mặc định đoán từ tên GPU")
     args = ap.parse_args()
     if not torch.cuda.is_available():

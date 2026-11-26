@@ -211,6 +211,8 @@ Chạy trên Colab T4 (khoảng 5 phút):
 python experiments/tv1_roofline.py      # cần hw_calibration.json (T1.2); kernels.csv.gz (T1.3) có thì dùng làm bằng chứng
 ```
 
+Cấu hình đã có `roofline.csv` thì bỏ qua; đổi quy tắc lý do hay đo lại trần thì chạy với `--force`.
+
 Ghi `roofline.csv` (1 dòng / layer / lần gọi) và khối `roofline` trong `layer_meta.json`, cùng thư mục T1.3.
 `LayerPlugin.save()` cũng ghi các cột này vào `layers_summary.csv` (khi đó chưa có bằng chứng kernel).
 
