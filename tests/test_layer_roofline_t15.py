@@ -144,13 +144,14 @@ def test_reasons_for_copy_roof_l2_input_and_gemm_roof() -> None:
     rows = [("bn_in_l2", "BatchNorm2d", 0.25, 0.0, 50 * MB),   # 210 GB/s, input 25 MB in L2
             ("gelu", "GELU", 0.55, 0.0, 100 * MB),             # 191 GB/s > copy 170, <= theory 192
             ("lin", "Linear", 1.0, 8e9, 70 * MB),              # 8 TFLOP/s > GEMM 7, < physical 15
-            ("fast", "GELU", 0.4, 0.0, 100 * MB)]              # 262 GB/s, input 50 MB: no evidence
+            ("fast", "GELU", 0.4, 0.0, 100 * MB),              # 262 GB/s > partial cap 250: no evidence
+            ("bn_part", "BatchNorm2d", 0.5, 0.0, 100 * MB)]    # 210 GB/s, input 50 MB > L2: cap 250
     a = _analysis(rows)
-    a["bytes_in"] = [25 * MB, 50 * MB, 3 * MB, 50 * MB]
+    a["bytes_in"] = [25 * MB, 50 * MB, 3 * MB, 50 * MB, 50 * MB]
     eff = add_efficiency(_times(rows), a, spec, "fp32", time_col="time_ms", tf32=TF32_DEFAULT)
     res = explain_over_roof(eff, spec).set_index("layer_name")["over_roof_reason"]
     assert res.to_dict() == {"bn_in_l2": "l2_input_resident", "gelu": "above_copy_roof",
-                             "lin": "above_gemm_roof", "fast": "unexplained"}
+                             "lin": "above_gemm_roof", "fast": "unexplained", "bn_part": "l2_input_partial"}
 
 
 def test_theoretical_ceilings_from_calibration() -> None:

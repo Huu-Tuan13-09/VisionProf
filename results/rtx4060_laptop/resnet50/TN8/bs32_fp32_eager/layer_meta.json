@@ -78,17 +78,15 @@
     },
     "flops_basis": "nominal",
     "n_calls": 158,
-    "n_over_roof": 108,
+    "n_over_roof": 106,
     "over_roof_reasons": {
       "l2_resident": 56,
-      "l2_input_resident": 32,
-      "above_copy_roof": 19,
-      "unexplained": 1
+      "l2_input_resident": 31,
+      "above_copy_roof": 18,
+      "l2_input_partial": 1
     },
     "n_roof_not_measured": 0,
-    "unexplained_layers": [
-      "layer2.0.downsample.1"
-    ],
+    "unexplained_layers": [],
     "tf32_flags": {
       "conv": true,
       "matmul": false

@@ -229,29 +229,37 @@ Ghi `roofline.csv` (1 dòng / layer / lần gọi) và khối `roofline` trong `
 | `l2_resident` | cả lần gọi (vào + ra + tham số) ≤ L2, tốc độ không quá băng thông L2 đo được |
 | `l2_input_resident` | đầu vào ≤ L2 (layer trước vừa ghi ra), tốc độ không quá băng thông L2 |
 | `above_copy_roof` | nhanh hơn mái DRAM đo bằng `copy_`, vẫn ≤ trần lý thuyết DRAM ở xung bộ nhớ lúc tải |
+| `l2_input_partial` | đầu vào > L2 nhưng phần cuối (cỡ L2) layer trước vừa ghi còn trong L2; chỉ phần còn lại đọc từ DRAM, tốc độ ≤ mái `copy_` × byte ÷ (byte − L2) |
 | `below_event_floor` | lần gọi ngắn hơn sàn CUDA Event của máy, % không đáng tin |
 | `unexplained` | không có bằng chứng nào ở trên; giữ nguyên để soát, không giấu |
 
-**Số RTX 4060 Laptop** (26/11, trần đo lại có TF32: FP32 7,56, TF32 14,72, FP16 30,28 TFLOP/s; DRAM 169 GB/s
+**Số RTX 4060 Laptop** (26/11 tối, chạy lại sau khi thêm `l2_input_partial`; trần đo lại có TF32: FP32 7,56, TF32 14,72, FP16 30,28 TFLOP/s; DRAM 169 GB/s
 đo bằng `copy_`, 192 GB/s lý thuyết ở 6001 MHz; L2 32 MB, 1,30 TB/s; đỉnh FP32 vật lý 15,4 TFLOP/s):
 
 | Mô hình | bs1 FP32 | bs32 FP32 | bs1 FP16 | bs32 FP16 |
 | :--- | ---: | ---: | ---: | ---: |
-| ResNet-50 (158 lần gọi) | 24 | 108 (**1 chưa rõ**) | 2 | 91 |
-| YOLOv8n (187) | 53 | 115 | 14 | 90 |
-| BERT-base (114) | 13 | 56 | 12 | 39 |
+| ResNet-50 (158 lần gọi) | 24 | 106 | 4 | 90 |
+| YOLOv8n (187) | 40 | 108 | 13 | 107 |
+| BERT-base (114) | 12 | 42 | 12 | 39 |
 
-(số lần gọi vượt 100%; mọi lần gọi đều có lý do trừ 1.) Đọc ra:
+(số lần gọi vượt 100%; **mọi lần gọi đều có lý do, 0 `unexplained`**. Số lần vượt trần đổi vài đơn vị giữa các
+lượt đo vì layer sát mái nhảy qua lại 100%: lượt trước ResNet bs32 FP32 108, BERT bs32 FP32 56.) Đọc ra:
 
 - **Batch 1: mọi lần vượt trần là `l2_resident`**: dữ liệu mỗi layer vài MB, nằm gọn trong L2 32 MB.
-- **Batch 32**: L2 vẫn giải thích phần lớn; phần còn lại là `l2_input_resident` và `above_copy_roof` (BN, ReLU,
-  SiLU, GELU 172–199 GB/s: phép chép `copy_` vừa đọc vừa ghi nên thấp hơn kernel đọc nhiều).
-- **BERT FP32: 17 Linear `above_gemm_roof`** (8,2 TFLOP/s, 0% Tensor Core): GEMM 4096 đo trần chạy lâu nên
-  chạm trần công suất; số này là trần **bền**, không phải trần vật lý.
-- **Chưa rõ: `layer2.0.downsample.1` ResNet bs32 FP32**, BN 199,5 GB/s (vượt 192 lý thuyết 4%), đầu vào 49 MB > L2.
-  Thời gian kernel T1.3 cho cùng số, nên không phải lỗi bấm giờ; có thể một phần đầu vào còn trong L2, chưa đo được.
-- Mái DRAM đo bằng `copy_` thấp hơn lý thuyết 12%: trần bộ nhớ này là **ước lượng thấp**. Đo băng thông đọc thuần
-  (vd phép tổng) để có mái DRAM sát hơn là việc mở rộng, chưa làm.
+- **Batch 32**: L2 vẫn giải thích phần lớn; phần còn lại là `l2_input_resident`, `above_copy_roof` và
+  `l2_input_partial` (BN, ReLU, SiLU, GELU, Concat, vài conv 1×1: 169–287 GB/s).
+- **BERT FP32: 3 Linear `above_gemm_roof`** (7,6–7,8 TFLOP/s so với GEMM đo trần 7,56, 0% Tensor Core): GEMM 4096
+  đo trần chạy lâu nên chạm trần công suất; số này là trần **bền**, không phải trần vật lý. Lượt trước là 17 Linear
+  ở 8,2 TFLOP/s: Linear ngắn chạy trước khi bộ hạ xung kịp ghìm, nên số này đổi theo nhiệt và công suất từng lượt.
+- **`l2_input_partial` đã kiểm bằng thí nghiệm** (`python experiments/tv1_l2_partial_check.py`, ghi
+  `results/rtx4060_laptop/l2_partial_check.json`): cặp conv 1×1 → BN giống hệt `layer2.0.downsample` của ResNet bs32
+  FP32 (đầu vào 49 MB > L2 32 MB). BN chạy ngay sau conv: **198 GB/s**, khớp 199,3 GB/s trong `roofline.csv`; ghi
+  128 MB xóa L2 giữa conv và BN: **167 GB/s**, đúng mái `copy_` 169. Lý do này còn gắn cho 2 Concat của YOLOv8n bs32
+  (đầu vào 37,5 MB, 192–206 GB/s); hai ca Concat chưa kiểm riêng bằng thí nghiệm.
+- **Mái DRAM giữ phép `copy_`** (169 GB/s, thấp hơn lý thuyết 12%). Đã thử đọc thuần (26/11): `amax` theo hàng đạt
+  158–186 GB/s, `sum` 158–186, ghi thuần `fill_` 175–188, `copy_` 152–169 (256 MB, 3 lượt, GPU dùng chung với tiến
+  trình khác nên dao động). Đọc thuần chỉ hơn `copy_` ~10% mà không giải thích được BN 199 GB/s; BN khi L2 đã xóa
+  rơi đúng về mái `copy_`, nên `copy_` là mái đúng cho layer vừa đọc vừa ghi.
 - Lần đo trần này `gpu_shared=true`: lượt 3 thấy GPU bận 8% ngay trước khi đo (xung đang nghỉ 300 MHz, nhiều khả năng
   là số dư của lượt chép trước); 3 lượt lệch nhau ≤ 1,64% nên không ảnh hưởng số.
 

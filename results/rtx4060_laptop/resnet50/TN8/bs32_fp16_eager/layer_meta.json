@@ -75,10 +75,10 @@
     },
     "flops_basis": "nominal",
     "n_calls": 158,
-    "n_over_roof": 91,
+    "n_over_roof": 90,
     "over_roof_reasons": {
       "l2_resident": 77,
-      "l2_input_resident": 10,
+      "l2_input_resident": 9,
       "above_copy_roof": 4
     },
     "n_roof_not_measured": 0,

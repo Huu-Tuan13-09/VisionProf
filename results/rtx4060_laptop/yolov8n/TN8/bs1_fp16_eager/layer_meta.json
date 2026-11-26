@@ -77,9 +77,9 @@
     },
     "flops_basis": "nominal",
     "n_calls": 187,
-    "n_over_roof": 14,
+    "n_over_roof": 13,
     "over_roof_reasons": {
-      "l2_resident": 14
+      "l2_resident": 13
     },
     "n_roof_not_measured": 0,
     "unexplained_layers": [],

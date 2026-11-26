@@ -14,6 +14,10 @@ Memory side (never faster than the measured L2 bandwidth):
 - ``l2_input_resident``: the input fits in L2; the layer before just wrote it there.
 - ``above_copy_roof``: faster than the ``copy_`` DRAM roof but within the theoretical DRAM bandwidth
   at the memory clock seen under load (a read-heavy kernel streams better than copy's read + write).
+- ``l2_input_partial``: the input is larger than L2 but its last L2-sized part, just written by the
+  layer before, is still there; only the rest comes from DRAM. Measured on RTX 4060 (ResNet-50 bs32
+  BN, 49 MB input): 199 GB/s right after the conv, 168 GB/s (= the copy roof) once L2 is flushed
+  (``experiments/tv1_l2_partial_check.py``).
 Both:
 - ``below_event_floor``: the call is shorter than the shortest time a CUDA Event pair measures
   meaningfully on this machine; its percentage is not trustworthy.
@@ -83,6 +87,11 @@ def _reason(row: Any, spec: HardwareSpec, floor_ms: Optional[float]) -> Tuple[st
             return "l2_input_resident", f"input {_mb(b_in)} fits L2 {_mb(l2)} (written by the layer before): {speed}"
         if spec.dram_theory_gbs and gbs <= spec.dram_theory_gbs:
             return "above_copy_roof", f"{speed} (copy_), within theoretical {spec.dram_theory_gbs:.0f} at the loaded memory clock"
+        if under_l2 and b_in is not None and pd.notna(b_in) and b_in > l2 > 0 and spec.bandwidth_gbs:
+            cap = spec.bandwidth_gbs * row["bytes_total"] / (row["bytes_total"] - l2)  # L2 part taken as free
+            if gbs <= cap:
+                return "l2_input_partial", (f"input {_mb(b_in)} > L2 {_mb(l2)}, its last {_mb(l2)} still in L2; "
+                                            f"DRAM for the rest allows {cap:.0f}: {speed}")
     if floor_ms and row["time_ms"] < floor_ms:
         return "below_event_floor", f"{row['time_ms'] * 1e3:.0f} us < event floor {floor_ms * 1e3:.0f} us"
     return "unexplained", f"{eff:.0f}% of the {row['roof']} roof with no kernel or cache evidence"

@@ -1,0 +1,35 @@
+{
+  "hw_id": "rtx4060_laptop",
+  "device_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "torch": "2.14.1+cu130",
+  "case": "resnet50 bs32 fp32 layer2.0.downsample.1 (BatchNorm2d after 1x1 stride-2 conv)",
+  "bytes_in": 51380224,
+  "bytes_total": 102768640,
+  "l2_bytes": 33554432,
+  "flush_bytes": 134217728,
+  "warmup": 15,
+  "iters": 50,
+  "dram_copy_gbs": 169.35050516250956,
+  "runs": [
+    {
+      "l2_hot_ms": 0.5186560153961182,
+      "l2_flushed_ms": 0.6133760213851929,
+      "l2_hot_gbs": 198.14412047551693,
+      "l2_flushed_gbs": 167.54590400830574
+    },
+    {
+      "l2_hot_ms": 0.5186560153961182,
+      "l2_flushed_ms": 0.6138880252838135,
+      "l2_hot_gbs": 198.14412047551693,
+      "l2_flushed_gbs": 167.4061649149906
+    },
+    {
+      "l2_hot_ms": 0.5181440114974976,
+      "l2_flushed_ms": 0.6138880252838135,
+      "l2_hot_gbs": 198.33991654749894,
+      "l2_flushed_gbs": 167.4061649149906
+    }
+  ],
+  "l2_hot_gbs_p50": 198.14412047551693,
+  "l2_flushed_gbs_p50": 167.4061649149906
+}
