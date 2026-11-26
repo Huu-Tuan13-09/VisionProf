@@ -83,6 +83,31 @@ def test_dual_clock_cuda_overlap_and_sync_parity() -> None:
         assert diff_ratio <= 0.35  # sleep jitter on Windows CPU is ~1-2ms; core check is parity
 
 
+def test_track_gpu_false_skips_cuda_events_on_cpu_stages() -> None:
+    """Pure-CPU stages with track_gpu=False must report gpu_ms=0.0 even on CUDA."""
+    timeline: dict = {}
+
+    def fake_create_event() -> _FakeCudaEvent:
+        return _FakeCudaEvent(timeline)
+
+    with (
+        patch("src.phase.timer._cuda_available", return_value=True),
+        patch("src.phase.timer._sync_cuda", lambda: None),
+        patch("src.phase.timer._create_cuda_event", side_effect=fake_create_event),
+    ):
+        timer = PhaseTimer(device="colab_t4", sync_mode=False)
+        timer.set_iteration(0)
+        with timer.measure("disk_read", track_gpu=False):
+            time.sleep(0.002)
+        with timer.measure("model_forward", track_gpu=True):
+            pass
+        recs = timer.get_records()
+        assert recs[0].phase == "disk_read"
+        assert recs[0].gpu_ms == 0.0
+        assert recs[1].phase == "model_forward"
+        assert recs[1].gpu_ms == 8.0
+
+
 def test_plugin_saves_dual_clock_csv_columns() -> None:
     """PhaseProfilerPlugin.save() writes iteration,phase,time_ms,cpu_ms,gpu_ms,overlap_ms."""
     plugin = PhaseProfilerPlugin(sync_mode=False)

@@ -59,26 +59,26 @@ def _run_one_sample(
     non_blocking = variant in ("pinned_async", "gpu_pipeline")
     gpu_pre_nms = variant == "gpu_pipeline" and torch_dev == "cuda"
 
-    def _step(name: str, fn: Any, *args: Any) -> Any:
+    def _step(name: str, track_gpu: bool, fn: Any, *args: Any) -> Any:
         if timer is None:
             return fn(*args)
-        with timer.measure(name):
+        with timer.measure(name, track_gpu=track_gpu):
             return fn(*args)
 
-    raw = _step("disk_read", stage_disk_read, img_path)
-    chw = _step("decode", stage_decode_image, raw)
+    raw = _step("disk_read", False, stage_disk_read, img_path)
+    chw = _step("decode", False, stage_decode_image, raw)
 
     if gpu_pre_nms:
-        gpu_u8 = _step("h2d_transfer", stage_h2d_transfer, chw, torch_dev, pin, non_blocking)
-        inp = _step("preprocess", stage_preprocess_gpu, gpu_u8, precision)
+        gpu_u8 = _step("h2d_transfer", True, stage_h2d_transfer, chw, torch_dev, pin, non_blocking)
+        inp = _step("preprocess", True, stage_preprocess_gpu, gpu_u8, precision)
     else:
-        cpu_inp = _step("preprocess", stage_preprocess_cpu, chw, precision)
-        inp = _step("h2d_transfer", stage_h2d_transfer, cpu_inp, torch_dev, pin, non_blocking)
+        cpu_inp = _step("preprocess", False, stage_preprocess_cpu, chw, precision)
+        inp = _step("h2d_transfer", True, stage_h2d_transfer, cpu_inp, torch_dev, pin, non_blocking)
 
     with torch.inference_mode():
-        out = _step("model_forward", model, inp)
+        out = _step("model_forward", True, model, inp)
 
-    return _step("nms_postprocess", stage_nms_postprocess, out, gpu_pre_nms)
+    return _step("nms_postprocess", gpu_pre_nms, stage_nms_postprocess, out, gpu_pre_nms)
 
 
 def _copy_to_drive(local_dir: Path, drive_root: Optional[Path], results_base: Path) -> None:

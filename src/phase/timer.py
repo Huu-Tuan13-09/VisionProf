@@ -94,9 +94,11 @@ class PhaseTimer:
         self.device = device
 
     @contextmanager
-    def measure(self, phase_name: str) -> Generator[None, None, None]:
+    def measure(
+        self, phase_name: str, track_gpu: bool = True
+    ) -> Generator[None, None, None]:
         """Context manager measuring CPU and GPU duration of a phase."""
-        use_cuda = _is_cuda_device(self.device) and _cuda_available()
+        use_cuda = track_gpu and _is_cuda_device(self.device) and _cuda_available()
         if self.sync_mode or not use_cuda:
             yield from self._measure_synced(phase_name, use_cuda)
             return

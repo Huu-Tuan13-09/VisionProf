@@ -1,0 +1,19 @@
+{
+  "mean_ms": {
+    "disk_read": 0.133,
+    "decode": 4.632,
+    "preprocess": 23.5527,
+    "h2d_transfer": 0.7408,
+    "model_forward": 14.0025,
+    "nms_postprocess": 4.7181
+  },
+  "pct": {
+    "disk_read": 0.28,
+    "decode": 9.69,
+    "preprocess": 49.29,
+    "h2d_transfer": 1.55,
+    "model_forward": 29.31,
+    "nms_postprocess": 9.87
+  },
+  "total_ms": 47.7791
+}
