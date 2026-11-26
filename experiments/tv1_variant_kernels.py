@@ -26,15 +26,15 @@ from __future__ import annotations
 import argparse
 import gc
 import json
-import subprocess
 import time
 
 import pandas as pd
 import torch
 
 from tv1_common import RESULTS_DIR, load_model, run_model
-from tv1_kernel_map import CASE_MODELS, env_info, gpu_hw_id, other_gpu_processes
+from tv1_kernel_map import CASE_MODELS, env_info, other_gpu_processes
 
+from src.layer.hw_env import default_hw_id, nvml_state
 from src.layer.kernel_groups import GROUPS, unknown_names
 from src.layer.kernel_map import profile_step_kernels
 from src.layer.variant_kernels import before_after, top_kernels, variant_summary
@@ -72,18 +72,6 @@ def _graph_step(model, inputs, n_warmup: int):
     return graph.replay
 
 
-def gpu_state() -> dict:
-    """SM / memory clock, temperature, utilisation from nvidia-smi (outside every timed region)."""
-    q = "clocks.sm,clocks.mem,temperature.gpu,utilization.gpu,power.draw"
-    try:
-        out = subprocess.run(["nvidia-smi", f"--query-gpu={q}", "--format=csv,noheader,nounits"],
-                             capture_output=True, text=True, timeout=10).stdout.strip().splitlines()[0]
-        vals = [float(v) if v.strip().replace(".", "", 1).isdigit() else None for v in out.split(",")]
-    except (OSError, subprocess.SubprocessError, IndexError):
-        return {}
-    return dict(zip(["sm_clock_mhz", "mem_clock_mhz", "temp_c", "util_pct", "power_w"], vals))
-
-
 def build_step(name: str, bs: int, prec: str, variant: str, n_warmup: int, warmup_s: float):
     """(step callable, seconds spent building it: compile / capture), warmed up for n_warmup steps and
     at least warmup_s seconds so the GPU clocks are up (15 steps of bs1 last ~50 ms: clocks still low)."""
@@ -117,7 +105,7 @@ def run_one(name: str, bs: int, prec: str, variant: str, hw: str, args) -> dict:
         return {k: meta.get(k) for k in ["model", "batch_size", "precision", "variant", *ROW_KEYS]}
     with torch.no_grad():
         step, build_s, keep = build_step(name, bs, prec, variant, args.warmup, args.warmup_s)
-        before = gpu_state()
+        before = nvml_state()  # xung SM, nhiệt, lý do hạ xung; ngoài vùng ghi kernel
         trace = out / "variant_trace.json"
         for attempt in range(3):  # đồng hồ WSL nhảy lùi làm lệch mốc trace: lượt thiếu vòng thì đo lại
             kernels = profile_step_kernels(step, trace, args.active)
@@ -126,7 +114,7 @@ def run_one(name: str, bs: int, prec: str, variant: str, hw: str, args) -> dict:
             print(f"! {out.name}: trace có {kernels['step'].nunique()}/{args.active} vòng, đo lại", flush=True)
         else:
             raise RuntimeError(f"{out.name}: 3 lần ghi trace đều thiếu vòng")
-        after = gpu_state()
+        after = nvml_state()
     kernels.to_csv(out / "variant_kernels.csv.gz", index=False)
     if not args.keep_trace:
         trace.unlink(missing_ok=True)
@@ -159,7 +147,7 @@ def main() -> None:
     args = ap.parse_args()
     if not torch.cuda.is_available():
         raise SystemExit("T1.6 cần GPU CUDA")
-    hw = args.hw_id or gpu_hw_id()
+    hw = args.hw_id or default_hw_id("cuda")
     rows = []
     for name in args.models:
         for prec in args.precisions:
