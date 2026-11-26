@@ -34,6 +34,19 @@ eff = add_efficiency(df, analysis, detect_hardware("cuda"), time_col="time_ms")
 # → achieved_gflops, efficiency_pct, bound ("compute" / "memory") cho từng layer
 ```
 
+### Thời gian GPU bận (T1.4, cho cột `gpu_idle_pct` của TN8)
+
+```python
+from src.layer import gpu_busy_ms, gpu_busy_per_step, gpu_idle_pct
+
+busy = gpu_busy_per_step("trace.json")   # {số step: ms} từ trace torch.profiler (export_chrome_trace)
+gpu_idle_pct(busy[2], p50_ms)             # % GPU ngồi chờ; p50_ms lấy từ lượt đo sạch, không profiler
+```
+
+- Bận = **hợp** các khoảng kernel, kernel chạy chồng trên nhiều stream chỉ tính một lần.
+- Mỗi step dùng khung `gpu_user_annotation` `ProfilerStep#N` (phía GPU), vì kernel chạy trễ hơn
+  lúc CPU gửi lệnh. Profiler chỉ ghi kernel ở step `active` của `schedule`.
+
 ### Dùng như plugin trong script chạy chung
 
 `scripts/run_experiment.py --profilers layer` đã gọi sẵn plugin theo hợp đồng chung:
