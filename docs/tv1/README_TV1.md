@@ -83,6 +83,9 @@ python experiments/tv1_kernel_map.py                    # 3 ca × batch 1, 32 ×
 python experiments/tv1_kernel_map.py --models resnet50 --batch-sizes 32 --precisions fp32   # chỉ ca Winograd
 ```
 
+Cấu hình đã có `kernels.csv.gz` và `kernel_event_match` thì bỏ qua (Colab ngắt giữa chừng: chạy lại đúng lệnh);
+`--force` để đo lại.
+
 Mỗi cấu hình chạy 2 lượt riêng: LayerPlugin đo CUDA Event từng layer, rồi `torch.profiler` ghi kernel. Hook
 mở `record_function("layer::<tên>#<lần gọi>")` quanh mỗi layer; kernel nào được phát lệnh (khớp qua
 `correlation`) trong khoảng của layer nào thì thuộc layer đó. Kernel ngoài mọi layer (phép cộng shortcut
