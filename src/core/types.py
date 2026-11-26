@@ -28,6 +28,9 @@ class PhaseRecord:
     iteration: int
     phase: str
     time_ms: float
+    cpu_ms: float = 0.0
+    gpu_ms: float = 0.0
+    overlap_ms: float = 0.0
 
     def to_dict(self) -> Dict[str, Any]:
         """Convert record to dictionary."""
