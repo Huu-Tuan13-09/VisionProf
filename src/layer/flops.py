@@ -134,33 +134,79 @@ def select_targets(
     return targets
 
 
+def _storage_ptrs(obj: Any) -> Dict[int, int]:
+    """Map storage pointer -> version counter for every tensor in obj."""
+    ptrs: Dict[int, int] = {}
+    for t in _iter_tensors(obj):
+        try:
+            ptrs[t.untyped_storage().data_ptr()] = t._version
+        except Exception:
+            continue
+    return ptrs
+
+
+def _access_kind(before: Dict[int, int], inp: Any, out: Any) -> str:
+    """'view' when the output only aliases unmodified inputs (no kernel runs), 'inplace' when it
+    aliases an input the layer wrote to, otherwise 'new'. In-place still reads and writes every byte."""
+    out_ptrs = _storage_ptrs(out)
+    if not out_ptrs or not set(out_ptrs) <= set(before):
+        return "new"
+    after = _storage_ptrs(inp)
+    return "inplace" if any(after.get(k, v) != v for k, v in before.items()) else "view"
+
+
+def _call_record(mod: Any, inp: Any, out: Any, access: str, p_bytes: int) -> Dict[str, Any]:
+    """Bytes and shapes moved by one forward call of a layer."""
+    b_in, b_out = _tensor_bytes(inp), _tensor_bytes(out)
+    if access == "view":
+        b_in = b_out = 0
+    if HAS_TORCH and isinstance(mod, nn.Embedding):
+        p_bytes = b_out  # a lookup reads only the gathered rows, not the whole table
+    return {
+        "bytes_in": b_in, "bytes_out": b_out, "bytes_params": p_bytes, "access": access,
+        "numel_out": sum(t.numel() for t in _iter_tensors(out)),
+        "input_shape": tuple(inp[0].shape) if inp and hasattr(inp[0], "shape") else (),
+        "output_shape": tuple(out.shape) if hasattr(out, "shape") else (),
+    }
+
+
+def _split_counted(mod: Any, calls: List[Dict[str, Any]], counted: float) -> List[float]:
+    """Spread a module's FlopCounter total over its calls, weighted by each call's own size."""
+    if len(calls) == 1:
+        return [counted]
+    w = [float(FlopsCalculator.estimate_module_flops(mod, c["input_shape"], c["output_shape"])) or float(c["numel_out"])
+         for c in calls]
+    total = sum(w)
+    return [counted * x / total for x in w] if total > 0 else [counted / len(calls)] * len(calls)
+
+
 def analyze_layers(model: Any, inputs: Any, exclude_types: Optional[Tuple[type, ...]] = None) -> pd.DataFrame:
-    """Execute single forward pass to capture FLOPs and memory traffic for each leaf layer."""
+    """One forward pass; one row per (layer, call_index) with FLOPs and bytes of that exact call.
+
+    A module reused at several sizes (ResNet's shared ReLU, YOLO's shared SiLU) gets one row per call,
+    so roofline pairs each call's bytes with that call's own measured time.
+    """
     if not HAS_TORCH or not isinstance(model, nn.Module):
         return pd.DataFrame()
 
     targets = select_targets(model, exclude_types=exclude_types)
-    stats: Dict[str, Dict[str, Any]] = {}
+    calls: Dict[str, List[Dict[str, Any]]] = {}
+    pending: Dict[str, List[Dict[int, int]]] = {}
     handles = []
 
-
-    def _make_hook(name: str, mod: Any) -> Callable:
+    def _make_hooks(name: str, mod: Any) -> Tuple[Callable, Callable]:
         p_bytes = sum(p.numel() * p.element_size() for p in mod.parameters())
-        def _hook(m: Any, inp: Any, out: Any) -> None:
-            s = stats.setdefault(name, {
-                "layer_type": type(mod).__name__, "n_calls": 0,
-                "bytes_in": 0, "bytes_out": 0, "bytes_params": p_bytes, "numel_out": 0,
-                "input_shape": tuple(inp[0].shape) if inp and hasattr(inp[0], "shape") else (),
-                "output_shape": tuple(out.shape) if hasattr(out, "shape") else (),
-            })
-            s["n_calls"] += 1
-            s["bytes_in"] += _tensor_bytes(inp)
-            s["bytes_out"] += _tensor_bytes(out)
-            s["numel_out"] += sum(t.numel() for t in _iter_tensors(out))
-        return _hook
+        def _pre(m: Any, inp: Any) -> None:
+            pending.setdefault(name, []).append(_storage_ptrs(inp))
+        def _post(m: Any, inp: Any, out: Any) -> None:
+            before = pending[name].pop() if pending.get(name) else {}
+            calls.setdefault(name, []).append(_call_record(mod, inp, out, _access_kind(before, inp, out), p_bytes))
+        return _pre, _post
 
     for name, module in targets:
-        handles.append(module.register_forward_hook(_make_hook(name, module)))
+        pre, post = _make_hooks(name, module)
+        handles.append(module.register_forward_pre_hook(pre))
+        handles.append(module.register_forward_hook(post))
 
     was_training = model.training
     model.eval()
@@ -180,37 +226,30 @@ def analyze_layers(model: Any, inputs: Any, exclude_types: Optional[Tuple[type, 
 
     root = type(model).__name__
     rows: List[Dict[str, Any]] = []
-
     for name, mod in targets:
-        s = stats.get(name)
-        if s is None:
+        recs = calls.get(name)
+        if not recs:
             continue
-        n = s["n_calls"]
+        layer_type = type(mod).__name__
         key = root if name == "<root>" else f"{root}.{name}"
         counted = float(sum(counts.get(key, {}).values()))
-        if counted > 0:
-            flops, source = counted / n, "counter"
-        elif s["layer_type"] in _ANALYTIC_FLOPS:
-            flops = _ANALYTIC_FLOPS[s["layer_type"]] * s["numel_out"] / n
-            source = "analytic"
-        else:
-            est = float(FlopsCalculator.estimate_module_flops(mod, s.get("input_shape", ()), s.get("output_shape", ())))
-            flops, source = (est, "analytic") if est > 0 else (0.0, "none")
-
-        b_in, b_out = s["bytes_in"] / n, s["bytes_out"] / n
-        b_total = b_in + b_out + s["bytes_params"]
-        rows.append({
-            "layer_name": name,
-            "layer_type": s["layer_type"],
-            "n_calls": n,
-            "flops": flops,
-            "flops_source": source,
-            "bytes_in": b_in,
-            "bytes_out": b_out,
-            "bytes_params": s["bytes_params"],
-            "bytes_total": b_total,
-            "arithmetic_intensity": flops / b_total if b_total > 0 else 0.0,
-        })
+        counted_split = _split_counted(mod, recs, counted) if counted > 0 else []
+        for i, c in enumerate(recs):
+            if counted_split:
+                flops, source = counted_split[i], "counter"
+            elif layer_type in _ANALYTIC_FLOPS:
+                flops, source = _ANALYTIC_FLOPS[layer_type] * c["numel_out"], "analytic"
+            else:
+                est = float(FlopsCalculator.estimate_module_flops(mod, c["input_shape"], c["output_shape"]))
+                flops, source = (est, "analytic") if est > 0 else (0.0, "none")
+            b_total = c["bytes_in"] + c["bytes_out"] + c["bytes_params"]
+            rows.append({
+                "layer_name": name, "layer_type": layer_type, "call_index": i, "n_calls": len(recs),
+                "flops": flops, "flops_source": source, "access": c["access"],
+                "bytes_in": c["bytes_in"], "bytes_out": c["bytes_out"], "bytes_params": c["bytes_params"],
+                "bytes_total": b_total,
+                "arithmetic_intensity": flops / b_total if b_total > 0 else 0.0,
+            })
 
     df = pd.DataFrame(rows)
     df.attrs["global_flops"] = float(sum(counts.get("Global", {}).values()))
@@ -222,4 +261,6 @@ def model_total_flops(analysis: pd.DataFrame, source: str = "counter") -> float:
     if analysis.empty:
         return 0.0
     df = analysis if source == "all" else analysis[analysis["flops_source"] == source]
+    if "call_index" in df.columns:
+        return float(df["flops"].sum())
     return float((df["flops"] * df["n_calls"]).sum())

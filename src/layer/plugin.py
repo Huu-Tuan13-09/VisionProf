@@ -209,7 +209,8 @@ class LayerProfilerPlugin(ProfilerPlugin):
                 logger.warning("analyze_layers failed: %s", e)
 
         if not analysis_df.empty:
-            df_raw = df_raw.merge(analysis_df[["layer_name", "flops", "flops_source"]], on="layer_name", how="left")
+            keys = ["layer_name", "call_index"]
+            df_raw = df_raw.merge(analysis_df[keys + ["flops", "flops_source"]], on=keys, how="left")
             df_raw["flops"] = df_raw["flops"].fillna(0.0)
             df_raw["flops_source"] = df_raw["flops_source"].fillna("none")
         else:

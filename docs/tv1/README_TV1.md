@@ -29,10 +29,24 @@ df = profiler.to_dataframe()                         # 1 dòng / layer / lần g
 ```python
 from src.layer import add_efficiency, analyze_layers, detect_hardware
 
-analysis = analyze_layers(model, x)                  # FLOPs, bytes, arithmetic intensity / layer
+analysis = analyze_layers(model, x)                  # FLOPs, bytes, arithmetic intensity / layer / lần gọi
 eff = add_efficiency(df, analysis, detect_hardware("cuda"), time_col="time_ms")
 # → achieved_gflops, efficiency_pct, bound ("compute" / "memory") cho từng layer
 ```
+
+Cách đếm byte (`bytes_total = bytes_in + bytes_out + bytes_params`, T1.1):
+
+- **Mỗi lần gọi một dòng** (`call_index`). Module dùng chung gọi ở nhiều cỡ (ReLU của Bottleneck
+  ResNet, SiLU dùng chung của YOLOv8) có byte và FLOPs riêng từng lần, ghép đúng với thời gian
+  của lần đó. Trước đây lấy trung bình các lần gọi, nên lần gọi nhỏ bị gán byte của lần lớn.
+- **In-place** (`access = "inplace"`): vẫn tính cả đọc lẫn ghi, vì kernel đọc rồi ghi đủ mọi phần
+  tử, chỉ là ghi vào cùng chỗ. Khác với `activation_mb`, nơi in-place không tạo bộ nhớ mới.
+- **View** (`access = "view"`, vd `nn.Flatten`): 0 byte, vì không có kernel nào chạy.
+- **Embedding:** `bytes_params` chỉ tính số hàng được tra ra, không tính cả bảng từ vựng.
+
+Layer nhỏ dạng elementwise (ReLU, GELU, SiLU) vẫn có thể vượt 100% trần DRAM, khi dữ liệu nằm
+gọn trong L2 (T4: 4 MB) vì layer trước vừa ghi ra. Đó là cache hit có thật, không phải đếm sai;
+T1.2 đo băng thông L2, T1.5 gắn nhãn lý do.
 
 ### Dùng như plugin trong script chạy chung
 
