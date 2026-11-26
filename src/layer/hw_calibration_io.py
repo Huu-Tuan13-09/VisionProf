@@ -122,7 +122,9 @@ def describe(data: Dict[str, Any]) -> str:
         return f"{v:.0f}" if v else "n/a"
 
     bw, cp = data["bandwidth"], data["compute"]
-    return (f"fp32 {fmt(cp['fp32']['gflops'])}, fp16 {fmt(cp['fp16']['gflops'] if cp['fp16'] else None)} GFLOP/s | "
+    tf32 = cp.get("tf32")
+    return (f"fp32 {fmt(cp['fp32']['gflops'])}, tf32 {fmt(tf32['gflops'] if tf32 else None)}, "
+            f"fp16 {fmt(cp['fp16']['gflops'] if cp['fp16'] else None)} GFLOP/s | "
             f"L2 {fmt(bw['l2_gbs'])}, DRAM {fmt(bw['dram_gbs'])} GB/s ({bw['boundary_source']}) | "
             f"floor {data['event_floor']['min_meaningful_us']:.2f} us | max spread {data['max_spread_pct']:.2f}% "
             f"stable={data['stable']} throttled={data['throttled']} power_capped={data.get('power_capped')} "
@@ -151,7 +153,11 @@ def spec_from_calibration(source: Union[str, Path, Dict[str, Any]]) -> HardwareS
     fp32 = data["compute"]["fp32"]["gflops"]
     fp16_block = data["compute"].get("fp16")
     fp16 = fp16_block["gflops"] if fp16_block else fp32
-    bw = data["bandwidth"]["dram_gbs"] or data["bandwidth"]["points"][-1]["gbs"]
+    tf32_block = data["compute"].get("tf32")  # absent in files measured before T1.5
+    bw_block = data["bandwidth"]
+    bw = bw_block["dram_gbs"] or bw_block["points"][-1]["gbs"]
+    env = data.get("env", {})
+    l2_bytes = bw_block.get("l2_cache_bytes_reported") or bw_block.get("l2_knee_bytes")  # CPU: LLC from the knee
     return HardwareSpec(
         hw_id=data["hw_id"],
         name=data["device_name"],
@@ -159,7 +165,39 @@ def spec_from_calibration(source: Union[str, Path, Dict[str, Any]]) -> HardwareS
         peak_gflops_fp16=float(fp16),
         bandwidth_gbs=float(bw),
         source="measured",
+        peak_gflops_tf32=float(tf32_block["gflops"]) if tf32_block else None,
+        l2_bandwidth_gbs=float(bw_block["l2_gbs"]) if bw_block.get("l2_gbs") else None,
+        l2_bytes=int(l2_bytes) if l2_bytes else None,
+        compute_capability=env.get("compute_capability"),
+        event_floor_us=data.get("event_floor", {}).get("min_meaningful_us"),
+        dram_theory_gbs=dram_theory_under_load(data),
+        fp32_theory_gflops=fp32_theory_under_load(data),
     )
+
+
+FP32_LANES_PER_SM = {"7.0": 64, "7.5": 64, "8.0": 64, "8.6": 128, "8.7": 128, "8.9": 128, "9.0": 128}
+
+
+def fp32_theory_under_load(data: Dict[str, Any]) -> Optional[float]:
+    """Physical FP32 peak: SMs x FP32 lanes per SM x 2 (FMA) x the SM clock NVML saw after the GEMMs."""
+    env = data.get("env", {})
+    lanes = FP32_LANES_PER_SM.get(str(env.get("compute_capability")))
+    clocks = [s.get("after_gemm", {}).get("sm_clock_mhz") for s in data.get("gpu_state", [])]
+    clocks = [c for c in clocks if c]
+    if not lanes or not env.get("sm_count") or not clocks:
+        return None
+    return env["sm_count"] * lanes * 2 * max(clocks) / 1e3
+
+
+def dram_theory_under_load(data: Dict[str, Any]) -> Optional[float]:
+    """Theoretical DRAM GB/s at the memory clock NVML saw during the copy sweep (laptops downclock it)."""
+    env = data.get("env", {})
+    theory, max_mhz = env.get("bw_theory_gbs"), env.get("mem_clock_mhz")
+    loaded = [s.get("after_copy", {}).get("mem_clock_mhz") for s in data.get("gpu_state", [])]
+    loaded = [m for m in loaded if m]
+    if not theory or not max_mhz:
+        return None
+    return float(theory) * (statistics.median(loaded) / float(max_mhz) if loaded else 1.0)
 
 
 def compare_calibrations(a: Dict[str, Any], b: Dict[str, Any]) -> Dict[str, Optional[float]]:
@@ -167,10 +205,14 @@ def compare_calibrations(a: Dict[str, Any], b: Dict[str, Any]) -> Dict[str, Opti
     def pct(x: Optional[float], y: Optional[float]) -> Optional[float]:
         return round((y - x) / x * 100.0, 2) if x and y is not None else None
 
-    fp16_a, fp16_b = a["compute"].get("fp16"), b["compute"].get("fp16")
+    def block_pct(key: str) -> Optional[float]:
+        x, y = a["compute"].get(key), b["compute"].get(key)
+        return pct(x["gflops"], y["gflops"]) if x and y else None
+
     return {
         "fp32_gflops_pct": pct(a["compute"]["fp32"]["gflops"], b["compute"]["fp32"]["gflops"]),
-        "fp16_gflops_pct": pct(fp16_a["gflops"], fp16_b["gflops"]) if fp16_a and fp16_b else None,
+        "tf32_gflops_pct": block_pct("tf32"),
+        "fp16_gflops_pct": block_pct("fp16"),
         "l2_gbs_pct": pct(a["bandwidth"]["l2_gbs"], b["bandwidth"]["l2_gbs"]),
         "dram_gbs_pct": pct(a["bandwidth"]["dram_gbs"], b["bandwidth"]["dram_gbs"]),
         "event_floor_us_pct": pct(a["event_floor"]["min_meaningful_us"], b["event_floor"]["min_meaningful_us"]),

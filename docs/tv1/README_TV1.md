@@ -46,7 +46,7 @@ Cách đếm byte (`bytes_total = bytes_in + bytes_out + bytes_params`, T1.1):
 
 Layer nhỏ dạng elementwise (ReLU, GELU, SiLU) vẫn có thể vượt 100% trần DRAM, khi dữ liệu nằm
 gọn trong L2 (T4: 4 MB) vì layer trước vừa ghi ra. Đó là cache hit có thật, không phải đếm sai;
-T1.2 đo băng thông L2, T1.5 gắn nhãn lý do.
+T1.2 đo băng thông L2, T1.5 gắn nhãn lý do (mục dưới).
 
 ### Đo trần phần cứng thật (T1.2): `hw_calibration.json`
 
@@ -62,7 +62,7 @@ Colab: sau bước clone ở mục dưới, chạy `!python -m src.layer.hw_cali
 
 | Đo gì | Cách đo |
 | :--- | :--- |
-| Trần tính FP32, FP16 | GEMM vuông 4096 (GPU) / 2048 (CPU), FP32 tắt TF32; GFLOP/s = 2n³ / P50 |
+| Trần tính FP32, TF32, FP16 | GEMM vuông 4096 (GPU) / 2048 (CPU); FP32 tắt TF32, TF32 bật (chỉ GPU từ Ampere, compute capability ≥ 8.0); GFLOP/s = 2n³ / P50 |
 | Băng thông theo cỡ | `dst.copy_(src)` từ 256 KB tới 1 GB (bước ×√2), GB/s = 2 × cỡ / thời gian; cỡ nhỏ chạy bằng CUDA Graph để CPU không làm GPU chờ |
 | Bậc L2 → DRAM | `l2_knee_bytes`: cỡ dữ liệu (src+dst) đầu tiên GB/s tụt dưới 75% đỉnh; `l2_cache_bytes_reported` là số máy báo |
 | Sàn CUDA Event | cặp event rỗng và kernel 1 phần tử, đo khi GPU đang bận; `min_meaningful_us` = max(10 × P90 event rỗng, 2 × kernel nhỏ nhất) |
@@ -205,10 +205,60 @@ Chạy trên Colab T4 (khoảng 5 phút):
 !python experiments/tv1_kernel_map.py --hw-id colab_t4 --min-event-ms 0.05
 ```
 
+### Roofline đúng mái, lý do vượt trần (T1.5)
+
+```bash
+python experiments/tv1_roofline.py      # cần hw_calibration.json (T1.2); kernels.csv.gz (T1.3) có thì dùng làm bằng chứng
+```
+
+Ghi `roofline.csv` (1 dòng / layer / lần gọi) và khối `roofline` trong `layer_meta.json`, cùng thư mục T1.3.
+`LayerPlugin.save()` cũng ghi các cột này vào `layers_summary.csv` (khi đó chưa có bằng chứng kernel).
+
+- **Trần lấy từ file đo thật**: `detect_hardware` đọc `results/<máy>/hw_calibration.json` trước, rồi mới tới số
+  in sẵn. GPU không có cả hai thì trần để trống (NaN) và có cảnh báo, không mượn số T4 như trước.
+- **Mỗi layer một mái** (cột `roof`, `peak_gflops`): FP16 → mái FP16 Tensor Core; conv FP32 trên GPU từ Ampere
+  → mái **TF32** (cuDNN bật TF32 mặc định); Linear, attention FP32 → mái FP32 (matmul tắt TF32 mặc định).
+- `flops_basis = nominal`: FLOP đếm theo công thức Conv thường, không theo số phép nhân kernel thật làm.
+- Lần gọi vượt 100% có `over_roof_reason` + `reason_detail` (có số), lấy theo bằng chứng, quy tắc nào khớp trước thì lấy:
+
+| Lý do | Bằng chứng |
+| :--- | :--- |
+| `winograd` | kernel Winograd/FFT trong lần gọi (T1.3): ít phép nhân hơn FLOP danh nghĩa |
+| `tensor_core_tf32` | kernel Tensor Core mà layer đang xét theo mái FP32 |
+| `above_gemm_roof` | nhanh hơn GEMM đo trần (bị trần công suất laptop ghìm sau vài giây), vẫn dưới đỉnh vật lý số SM × làn FP32 × 2 × xung |
+| `l2_resident` | cả lần gọi (vào + ra + tham số) ≤ L2, tốc độ không quá băng thông L2 đo được |
+| `l2_input_resident` | đầu vào ≤ L2 (layer trước vừa ghi ra), tốc độ không quá băng thông L2 |
+| `above_copy_roof` | nhanh hơn mái DRAM đo bằng `copy_`, vẫn ≤ trần lý thuyết DRAM ở xung bộ nhớ lúc tải |
+| `below_event_floor` | lần gọi ngắn hơn sàn CUDA Event của máy, % không đáng tin |
+| `unexplained` | không có bằng chứng nào ở trên; giữ nguyên để soát, không giấu |
+
+**Số RTX 4060 Laptop** (26/11, trần đo lại có TF32: FP32 7,56, TF32 14,72, FP16 30,28 TFLOP/s; DRAM 169 GB/s
+đo bằng `copy_`, 192 GB/s lý thuyết ở 6001 MHz; L2 32 MB, 1,30 TB/s; đỉnh FP32 vật lý 15,4 TFLOP/s):
+
+| Mô hình | bs1 FP32 | bs32 FP32 | bs1 FP16 | bs32 FP16 |
+| :--- | ---: | ---: | ---: | ---: |
+| ResNet-50 (158 lần gọi) | 24 | 108 (**1 chưa rõ**) | 2 | 91 |
+| YOLOv8n (187) | 53 | 115 | 14 | 90 |
+| BERT-base (114) | 13 | 56 | 12 | 39 |
+
+(số lần gọi vượt 100%; mọi lần gọi đều có lý do trừ 1.) Đọc ra:
+
+- **Batch 1: mọi lần vượt trần là `l2_resident`**: dữ liệu mỗi layer vài MB, nằm gọn trong L2 32 MB.
+- **Batch 32**: L2 vẫn giải thích phần lớn; phần còn lại là `l2_input_resident` và `above_copy_roof` (BN, ReLU,
+  SiLU, GELU 172–199 GB/s: phép chép `copy_` vừa đọc vừa ghi nên thấp hơn kernel đọc nhiều).
+- **BERT FP32: 17 Linear `above_gemm_roof`** (8,2 TFLOP/s, 0% Tensor Core): GEMM 4096 đo trần chạy lâu nên
+  chạm trần công suất; số này là trần **bền**, không phải trần vật lý.
+- **Chưa rõ: `layer2.0.downsample.1` ResNet bs32 FP32**, BN 199,5 GB/s (vượt 192 lý thuyết 4%), đầu vào 49 MB > L2.
+  Thời gian kernel T1.3 cho cùng số, nên không phải lỗi bấm giờ; có thể một phần đầu vào còn trong L2, chưa đo được.
+- Mái DRAM đo bằng `copy_` thấp hơn lý thuyết 12%: trần bộ nhớ này là **ước lượng thấp**. Đo băng thông đọc thuần
+  (vd phép tổng) để có mái DRAM sát hơn là việc mở rộng, chưa làm.
+- Lần đo trần này `gpu_shared=true`: lượt 3 thấy GPU bận 8% ngay trước khi đo (xung đang nghỉ 300 MHz, nhiều khả năng
+  là số dư của lượt chép trước); 3 lượt lệch nhau ≤ 1,64% nên không ảnh hưởng số.
+
 ### Kiểm thử
 
 ```bash
-pytest tests/test_layer_profiler.py tests/test_layer_flops_roofline.py tests/test_layer_scientific_accuracy.py tests/test_layer_hw_calibrate.py -q   # 38 test (3 test GPU cần CUDA)
+pytest tests/test_layer_profiler.py tests/test_layer_flops_roofline.py tests/test_layer_scientific_accuracy.py tests/test_layer_hw_calibrate.py tests/test_layer_roofline_t15.py -q
 ```
 
 ### Lưu ý
