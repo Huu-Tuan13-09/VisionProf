@@ -11,8 +11,8 @@ if str(PROJECT_ROOT) not in sys.path:
 import streamlit as st
 
 from src.dashboard.tabs import (
-    render_ab_test, render_cpu_vs_gpu, render_diagnostics, render_layer,
-    render_overview, render_pipeline, render_roofline, render_training,
+    render_ab_test, render_case_study, render_cpu_vs_gpu, render_diagnostics,
+    render_layer, render_overview, render_pipeline, render_roofline, render_training,
 )
 from src.dashboard.utils import configure_dashboard
 
@@ -32,6 +32,7 @@ PAGE_GROUPS = {
     "Chẩn đoán": [
         ("7. Chẩn đoán", "troubleshoot", "diagnostics", render_diagnostics),
         ("8. So sánh A/B", "compare_arrows", "comparison", render_ab_test),
+        ("9. Ca nghiên cứu", "biotech", "case-studies", render_case_study),
     ],
 }
 

@@ -22,6 +22,14 @@ from src.analyzer.rules.dataloader import (
     check_rc03_gpu_starvation,
     check_rc04_batch_underutilization,
 )
+from src.analyzer.rules.hardware import (
+    check_rh01_launch_bound,
+    check_rh02_tensor_core_usage,
+    check_rh03_thermal_throttle,
+    check_rh04_energy_efficiency,
+    check_rh05_nominal_roof_outlier,
+    evaluate_hardware_rules,
+)
 from src.analyzer.rules.memory import (
     check_ra01_oom_risk,
     check_ra02_fragmentation,
@@ -50,4 +58,10 @@ __all__ = [
     "check_rd03_memory_compute_disparity",
     "check_rd04_layer_bottleneck",
     "check_rd05_latency_flops_outliers",
+    "check_rh01_launch_bound",
+    "check_rh02_tensor_core_usage",
+    "check_rh03_thermal_throttle",
+    "check_rh04_energy_efficiency",
+    "check_rh05_nominal_roof_outlier",
+    "evaluate_hardware_rules",
 ]

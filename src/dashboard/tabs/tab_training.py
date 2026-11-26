@@ -6,10 +6,22 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List
 
-import pandas as pd
-import plotly.express as px
-import plotly.graph_objects as go
-import streamlit as st
+try:
+    import pandas as pd
+except ImportError:  # pragma: no cover
+    pd = None  # type: ignore[assignment]
+
+try:
+    import plotly.express as px
+    import plotly.graph_objects as go
+except ImportError:  # pragma: no cover
+    px = None  # type: ignore[assignment]
+    go = None  # type: ignore[assignment]
+
+try:
+    import streamlit as st
+except ImportError:  # pragma: no cover
+    st = None  # type: ignore[assignment]
 
 from src.dashboard.utils import (
     DEVICE_COLORS as _DEVICE_COLORS, PHASE_COLORS as _PHASE_COLORS, page_header, show_chart,

@@ -15,8 +15,8 @@ def test_missing_layers_csv_returns_skipped():
         engine = DiagnosticEngine()
         results = engine.evaluate_directory(run_dir)
 
-        # Ensure all 19 rules produce an evaluation result
-        assert len(results) == 19
+        # Ensure all 24 rules (19 v2.0 + 5 RH hardware rules) produce an evaluation result
+        assert len(results) == 24
 
         # Layer-dependent rules must be marked SKIPPED
         skipped_rule_ids = {r.rule_id for r in results if r.status == RuleStatus.SKIPPED}

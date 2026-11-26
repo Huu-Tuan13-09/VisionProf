@@ -57,7 +57,7 @@ def render(results_dir: Path) -> None:
                 st.write(translate_message(r.message))
                 st.markdown(f"**Đề xuất:** {r.recommendation}")
 
-    with st.expander("Xem bảng số · toàn bộ 19 luật"):
+    with st.expander("Xem bảng số · toàn bộ 24 luật (19 v2.0 + 5 phần cứng)"):
         records = [{"Mã luật": r.rule_id, "Trạng thái": f"{STATUS_LABELS[r.status.value]} ({r.status.value})",
                     "Nội dung": RULE_LABELS.get(r.rule_id, r.title), "Kết quả": translate_message(r.message),
                     "Đề xuất": r.recommendation} for r in results]

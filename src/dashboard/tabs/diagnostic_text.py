@@ -13,6 +13,11 @@ RULE_LABELS = {
     "RD-01": "Phân bố tham số", "RD-02": "Layer dưới 1 µs",
     "RD-03": "Tỷ lệ bộ nhớ / tính toán", "RD-04": "Nút thắt tại layer",
     "RD-05": "Độ trễ và FLOPs bất thường",
+    "RH-01": "Nghẽn gửi lệnh CPU (GPU idle)",
+    "RH-02": "Mức dùng Tensor Core (FP16)",
+    "RH-03": "Hạ xung / Throttle GPU",
+    "RH-04": "Hiệu suất năng lượng (J/mẫu)",
+    "RH-05": "Layer vượt trần Roofline danh nghĩa",
 }
 STATUS_LABELS = {"PASS": "Đạt", "WARN": "Cảnh báo", "FAIL": "Có vấn đề", "SKIPPED": "Thiếu dữ liệu"}
 

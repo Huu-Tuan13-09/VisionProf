@@ -26,6 +26,7 @@ from src.analyzer.rules import (
     check_rd03_memory_compute_disparity,
     check_rd04_layer_bottleneck,
     check_rd05_latency_flops_outliers,
+    evaluate_hardware_rules,
 )
 from src.core.constants import RuleStatus
 from src.core.types import RuleResult
@@ -145,6 +146,9 @@ class DiagnosticEngine:
                 ("RC-03", "GPU Starvation"),
             ]:
                 results.append(RuleResult(rule_id, RuleStatus.SKIPPED, name, "Requires phase profiler (phases.csv)."))
+
+        # 5. Hardware & TN8 Rules (RH-01..RH-05, SKIPPED if TN8/T1 fields absent)
+        results.extend(evaluate_hardware_rules(run_dir, summary_data, config_data))
 
         return results
 
