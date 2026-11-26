@@ -118,7 +118,7 @@ Phần **lõi** là các việc không đánh dấu: làm xong lõi là đủ m�
 
 | Mã | Việc | Đạt khi |
 |---|---|---|
-| T1.1 | Sửa `flops.py`: phép in-place và view không cộng `bytes_out` (cùng cách `memory.py` đang làm) | Test: ReLU in-place có số byte bằng nửa bản thường; không còn layer có băng thông > 100% chỉ vì đếm trùng |
+| T1.1 | Sửa `flops.py`: byte tính **theo từng lần gọi** (module dùng chung như ReLU của ResNet, SiLU của YOLO không lấy trung bình các lần gọi); Embedding chỉ tính số hàng được tra; view (không có kernel) 0 byte. In-place **vẫn tính đọc + ghi**, vì kernel vẫn đọc rồi ghi đủ mọi phần tử (khác `activation_mb` của `memory.py`, nơi in-place không tạo bộ nhớ mới) | Test cho từng trường hợp; không còn layer vượt 100% vì đếm sai. Layer elementwise nhỏ vượt trần DRAM vì dữ liệu nằm trong L2 là cache hit thật, để T1.2, T1.5 xử lý. Đã xong: nhánh `fix/tv1-flops-per-call-bytes` |
 | T1.2 | Viết `hw_calibrate.py`: đo trần tính bằng GEMM lớn (FP32, FP16) và băng thông bằng phép chép với kích thước tăng dần; đo ngưỡng sàn CUDA Event | Chạy trên T4, RTX 4060, CPU; đo lại 3 lần lệch nhau < 5%; đường băng thông theo kích thước thấy rõ bậc L2 → DRAM |
 | T1.3 | **Ánh xạ layer → kernel** bằng `torch.profiler` ở biến thể `eager`: gắn `record_function` theo tên layer trong hook, gom kernel về layer cha, phân nhóm kernel theo tên. Bộ quy tắc phân nhóm soát tay trên trace mẫu của cả T4 và RTX 4060 | Tổng thời gian kernel mỗi layer khớp thời gian CUDA Event của layer đó ±10%; có `tensor_core_pct` cho 3 mô hình × FP32, FP16; **xác nhận hoặc bác** giả thuyết Winograd cho layer 114% bằng tên kernel thật |
 | T1.4 | Hàm dùng chung `gpu_busy_ms(trace)`: hợp các khoảng kernel trong một vòng, viết sẵn cho TV2 dùng | Có test với trace giả có kernel chồng nhau |
