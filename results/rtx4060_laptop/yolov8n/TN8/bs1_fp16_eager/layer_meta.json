@@ -58,5 +58,35 @@
   },
   "other_gpu_processes": [
     4114191
-  ]
+  ],
+  "roofline": {
+    "spec_source": "measured",
+    "roofs_gflops": {
+      "fp32": 7558.794011939532,
+      "tf32": 14720.084155673649,
+      "fp16": 30280.366554658813
+    },
+    "dram_gbs": 169.35050516250956,
+    "dram_theory_gbs": 192.03199999999998,
+    "fp32_theory_gflops": 15390.72,
+    "l2_gbs": 1301.77029396725,
+    "l2_bytes": 33554432,
+    "event_floor_us": 225.2800017595291,
+    "roof_used": {
+      "fp16": 187
+    },
+    "flops_basis": "nominal",
+    "n_calls": 187,
+    "n_over_roof": 13,
+    "over_roof_reasons": {
+      "l2_resident": 13
+    },
+    "n_roof_not_measured": 0,
+    "unexplained_layers": [],
+    "tf32_flags": {
+      "conv": true,
+      "matmul": false
+    },
+    "kernel_evidence": "kernels.csv.gz"
+  }
 }

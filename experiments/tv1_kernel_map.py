@@ -30,22 +30,13 @@ import torch
 
 from tv1_common import RESULTS_DIR, load_model, run_model, sync
 
+from src.layer.hw_env import default_hw_id
 from src.layer.kernel_groups import unknown_names
 from src.layer.kernel_map import compare_with_events, cpu_gpu_clock_ratio, match_stats, profile_kernels
 from src.layer.kernel_trace import kernel_summary
 from src.layer.plugin import LayerProfilerPlugin
 
 CASE_MODELS = ["resnet50", "yolov8n", "bert_base"]
-
-
-def gpu_hw_id() -> str:
-    """Tên máy theo GPU thật (detect_hardware còn trả số T4 cho GPU lạ, xem T1.5)."""
-    name = torch.cuda.get_device_name(0)
-    if "T4" in name:
-        return "colab_t4"
-    if "4060" in name:
-        return "rtx4060_laptop"
-    return name.lower().replace(" ", "_")
 
 
 def env_info() -> dict:
@@ -93,6 +84,11 @@ def event_pass(model, inputs, n_iter: int):
 def run_one(name: str, bs: int, prec: str, hw: str, args) -> dict:
     out = RESULTS_DIR / hw / name / "TN8" / f"bs{bs}_{prec}_eager"
     out.mkdir(parents=True, exist_ok=True)
+    meta_path = out / "layer_meta.json"
+    if not args.force and meta_path.exists() and (out / "kernels.csv.gz").exists():  # Colab ngắt: chạy lại đúng lệnh, làm tiếp
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        if "kernel_event_match" in meta:
+            return meta
     model, inputs = load_model(name, "cuda", bs, prec)
     # Event đo trước và sau lượt ghi kernel: xung nhịp trôi trong lúc chạy thì median vẫn kẹp lượt kernel.
     warm_up(model, inputs, args.warmup, args.warmup_s)
@@ -137,11 +133,12 @@ def main() -> None:
     ap.add_argument("--active", type=int, default=10, help="số vòng ghi kernel")
     ap.add_argument("--min-event-ms", type=float, default=0.25,
                     help="ngưỡng sàn CUDA Event; layer ngắn hơn được báo riêng (WSL ~0,25 ms)")
+    ap.add_argument("--force", action="store_true", help="đo lại cả cấu hình đã có kết quả")
     ap.add_argument("--hw-id", default=None, help="tên thư mục máy; mặc định đoán từ tên GPU")
     args = ap.parse_args()
     if not torch.cuda.is_available():
         raise SystemExit("T1.3 cần GPU CUDA")
-    hw = args.hw_id or gpu_hw_id()
+    hw = args.hw_id or default_hw_id("cuda")
     for name in args.models:
         for prec in args.precisions:
             for bs in args.batch_sizes:
