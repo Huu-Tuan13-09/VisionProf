@@ -15,6 +15,10 @@ __pycache__/
 
 # Temporary experiment results
 results/temp/
+# Raw torch.profiler traces (large; keep on Drive, commit only csv/json summaries)
+results/**/trace*.json
+# Downloaded datasets (coco128, ...)
+data/
 *.log
 
 # Environment variables & secrets
