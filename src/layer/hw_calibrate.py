@@ -1,7 +1,8 @@
 """
 Measure the real ceilings of a device for the Roofline (T1.2) and build hw_calibration.json.
 
-- Compute ceiling: large square GEMM in FP32 (TF32 off) and FP16 (Tensor Core on GPU), GFLOP/s.
+- Compute ceiling: large square GEMM in FP32 (TF32 off), TF32 (Ampere+ GPU) and FP16 (Tensor Core), GFLOP/s.
+  TF32 is the roof of "FP32" convolutions on Ampere/Ada, where cuDNN allows TF32 by default (T1.5).
 - Bandwidth: dst.copy_(src) with growing sizes (shows the L2 -> DRAM step), GB/s = 2 x size / t.
 - Event floor: empty CUDA event pairs and a 1-element kernel, timed GPU-side.
 GPU timing uses CUDA Events, CPU timing time.perf_counter_ns ("timer" in the JSON); see hw_timing.
@@ -96,9 +97,9 @@ def default_sizes(max_bytes: int, min_bytes: int = 256 * 1024) -> List[int]:
     return sizes
 
 
-def _fp32_gemm(n: int, device: str, warmup: int, iters: int) -> float:
-    """FP32 GEMM with TF32 forced off (real FP32 ceiling); the global flag is restored."""
-    old, torch.backends.cuda.matmul.allow_tf32 = torch.backends.cuda.matmul.allow_tf32, False
+def _fp32_gemm(n: int, device: str, warmup: int, iters: int, tf32: bool = False) -> float:
+    """FP32-input GEMM with TF32 forced off (real FP32 ceiling) or on (TF32 Tensor Core ceiling)."""
+    old, torch.backends.cuda.matmul.allow_tf32 = torch.backends.cuda.matmul.allow_tf32, tf32
     try:
         return measure_gemm(n, torch.float32, device, warmup, iters)
     finally:
@@ -126,18 +127,21 @@ def calibrate(device: str = "cuda", hw_id: str = "unknown", repeats: int = REPEA
     target = ((64 if quick else 2048) if is_cuda else (8 if quick else 128)) * 2**20
     sizes = default_sizes(max_copy)
     env = collect_env(device)
-    env["allow_tf32"] = False  # forced off for the FP32 GEMM (restored afterwards)
+    env["allow_tf32"] = False  # forced off for the FP32 GEMM, on for the TF32 one (restored afterwards)
+    has_tf32 = is_cuda and torch.cuda.get_device_capability(0) >= (8, 0)
     LATE_INTERVALS.update(late=0, total=0)
     cool_to_c = (nvml_state()["temp_c"] or 0) + COOL_MARGIN_C if is_cuda else None
     if is_cuda:  # bring the clocks up before anything is timed (laptop GPUs idle at ~300 MHz)
         _prewarm(n, device, 0.5 if quick else PREWARM_S)
-    fp32, fp16, sweeps, floors, states = [], [], [], [], []
+    fp32, tf32, fp16, sweeps, floors, states = [], [], [], [], [], []
     for r in range(repeats):
         waited = wait_cool(cool_to_c, cooldown_s) if is_cuda else 0.0
         if is_cuda:
             time.sleep(1.0)  # 1 s with nothing of ours on the GPU: util_pct below then shows OTHER users
         before = nvml_state() if is_cuda else {}
         fp32.append(_fp32_gemm(n, device, warmup, iters))
+        if has_tf32:
+            tf32.append(_fp32_gemm(n, device, warmup, iters, tf32=True))
         if is_cuda:
             fp16.append(measure_gemm(n, torch.float16, device, warmup, iters))
         after_gemm = nvml_state() if is_cuda else {}
@@ -145,14 +149,14 @@ def calibrate(device: str = "cuda", hw_id: str = "unknown", repeats: int = REPEA
         floors.append(measure_event_floor(device))
         states.append({"repeat": r, "cooldown_waited_s": waited, "before": before, "after_gemm": after_gemm,
                        "after_copy": nvml_state() if is_cuda else {}})
-        logger.info("repeat %d/%d: fp32 %.0f GFLOP/s%s", r + 1, repeats, fp32[-1],
-                    f", fp16 {fp16[-1]:.0f} GFLOP/s" if fp16 else "")
+        logger.info("repeat %d/%d: fp32 %.0f GFLOP/s%s%s", r + 1, repeats, fp32[-1],
+                    f", tf32 {tf32[-1]:.0f}" if tf32 else "", f", fp16 {fp16[-1]:.0f} GFLOP/s" if fp16 else "")
     bandwidth = summarize_bandwidth(sweeps, env.get("l2_cache_bytes"))
     compute = {"fp32": summarize_compute(n, 2.0 * n**3, fp32),
+               "tf32": summarize_compute(n, 2.0 * n**3, tf32) if tf32 else None,
                "fp16": summarize_compute(n, 2.0 * n**3, fp16) if fp16 else None}
     headline = [compute["fp32"]["spread_pct"], bandwidth["l2_gbs_spread_pct"], bandwidth["dram_gbs_spread_pct"]]
-    if compute["fp16"]:
-        headline.append(compute["fp16"]["spread_pct"])
+    headline += [compute[k]["spread_pct"] for k in ("tf32", "fp16") if compute[k]]
     flags = [s[k] for s in states for k in ("before", "after_gemm", "after_copy")]
     return {
         "schema_version": SCHEMA_VERSION, "hw_id": hw_id,

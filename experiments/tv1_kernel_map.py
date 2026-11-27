@@ -30,22 +30,13 @@ import torch
 
 from tv1_common import RESULTS_DIR, load_model, run_model, sync
 
+from src.layer.hw_env import default_hw_id
 from src.layer.kernel_groups import unknown_names
 from src.layer.kernel_map import compare_with_events, cpu_gpu_clock_ratio, match_stats, profile_kernels
 from src.layer.kernel_trace import kernel_summary
 from src.layer.plugin import LayerProfilerPlugin
 
 CASE_MODELS = ["resnet50", "yolov8n", "bert_base"]
-
-
-def gpu_hw_id() -> str:
-    """Tên máy theo GPU thật (detect_hardware còn trả số T4 cho GPU lạ, xem T1.5)."""
-    name = torch.cuda.get_device_name(0)
-    if "T4" in name:
-        return "colab_t4"
-    if "4060" in name:
-        return "rtx4060_laptop"
-    return name.lower().replace(" ", "_")
 
 
 def env_info() -> dict:
@@ -147,7 +138,7 @@ def main() -> None:
     args = ap.parse_args()
     if not torch.cuda.is_available():
         raise SystemExit("T1.3 cần GPU CUDA")
-    hw = args.hw_id or gpu_hw_id()
+    hw = args.hw_id or default_hw_id("cuda")
     for name in args.models:
         for prec in args.precisions:
             for bs in args.batch_sizes:

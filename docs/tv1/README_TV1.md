@@ -46,7 +46,7 @@ Cách đếm byte (`bytes_total = bytes_in + bytes_out + bytes_params`, T1.1):
 
 Layer nhỏ dạng elementwise (ReLU, GELU, SiLU) vẫn có thể vượt 100% trần DRAM, khi dữ liệu nằm
 gọn trong L2 (T4: 4 MB) vì layer trước vừa ghi ra. Đó là cache hit có thật, không phải đếm sai;
-T1.2 đo băng thông L2, T1.5 gắn nhãn lý do.
+T1.2 đo băng thông L2, T1.5 gắn nhãn lý do (mục dưới).
 
 ### Thời gian GPU bận (T1.4, cho cột `gpu_idle_pct` của TN8)
 
@@ -75,7 +75,7 @@ Colab: sau bước clone ở mục dưới, chạy `!python -m src.layer.hw_cali
 
 | Đo gì | Cách đo |
 | :--- | :--- |
-| Trần tính FP32, FP16 | GEMM vuông 4096 (GPU) / 2048 (CPU), FP32 tắt TF32; GFLOP/s = 2n³ / P50 |
+| Trần tính FP32, TF32, FP16 | GEMM vuông 4096 (GPU) / 2048 (CPU); FP32 tắt TF32, TF32 bật (chỉ GPU từ Ampere, compute capability ≥ 8.0); GFLOP/s = 2n³ / P50 |
 | Băng thông theo cỡ | `dst.copy_(src)` từ 256 KB tới 1 GB (bước ×√2), GB/s = 2 × cỡ / thời gian; cỡ nhỏ chạy bằng CUDA Graph để CPU không làm GPU chờ |
 | Bậc L2 → DRAM | `l2_knee_bytes`: cỡ dữ liệu (src+dst) đầu tiên GB/s tụt dưới 75% đỉnh; `l2_cache_bytes_reported` là số máy báo |
 | Sàn CUDA Event | cặp event rỗng và kernel 1 phần tử, đo khi GPU đang bận; `min_meaningful_us` = max(10 × P90 event rỗng, 2 × kernel nhỏ nhất) |
@@ -221,10 +221,70 @@ Chạy trên Colab T4 (khoảng 5 phút):
 !python experiments/tv1_kernel_map.py --hw-id colab_t4 --min-event-ms 0.05
 ```
 
+### Roofline đúng mái, lý do vượt trần (T1.5)
+
+```bash
+python experiments/tv1_roofline.py      # cần hw_calibration.json (T1.2); kernels.csv.gz (T1.3) có thì dùng làm bằng chứng
+```
+
+Cấu hình đã có `roofline.csv` thì bỏ qua; đổi quy tắc lý do hay đo lại trần thì chạy với `--force`.
+
+Ghi `roofline.csv` (1 dòng / layer / lần gọi) và khối `roofline` trong `layer_meta.json`, cùng thư mục T1.3.
+`LayerPlugin.save()` cũng ghi các cột này vào `layers_summary.csv` (khi đó chưa có bằng chứng kernel).
+
+- **Trần lấy từ file đo thật**: `detect_hardware` đọc `results/<máy>/hw_calibration.json` trước, rồi mới tới số
+  in sẵn. GPU không có cả hai thì trần để trống (NaN) và có cảnh báo, không mượn số T4 như trước.
+- **Mỗi layer một mái** (cột `roof`, `peak_gflops`): FP16 → mái FP16 Tensor Core; conv FP32 trên GPU từ Ampere
+  → mái **TF32** (cuDNN bật TF32 mặc định); Linear, attention FP32 → mái FP32 (matmul tắt TF32 mặc định).
+- `flops_basis = nominal`: FLOP đếm theo công thức Conv thường, không theo số phép nhân kernel thật làm.
+- Lần gọi vượt 100% có `over_roof_reason` + `reason_detail` (có số), lấy theo bằng chứng, quy tắc nào khớp trước thì lấy:
+
+| Lý do | Bằng chứng |
+| :--- | :--- |
+| `winograd` | kernel Winograd/FFT trong lần gọi (T1.3): ít phép nhân hơn FLOP danh nghĩa |
+| `tensor_core_tf32` | kernel Tensor Core mà layer đang xét theo mái FP32 |
+| `above_gemm_roof` | nhanh hơn GEMM đo trần (bị trần công suất laptop ghìm sau vài giây), vẫn dưới đỉnh vật lý số SM × làn FP32 × 2 × xung |
+| `l2_resident` | cả lần gọi (vào + ra + tham số) ≤ L2, tốc độ không quá băng thông L2 đo được |
+| `l2_input_resident` | đầu vào ≤ L2 (layer trước vừa ghi ra), tốc độ không quá băng thông L2 |
+| `above_copy_roof` | nhanh hơn mái DRAM đo bằng `copy_`, vẫn ≤ trần lý thuyết DRAM ở xung bộ nhớ lúc tải |
+| `l2_input_partial` | đầu vào > L2 nhưng phần cuối (cỡ L2) layer trước vừa ghi còn trong L2; chỉ phần còn lại đọc từ DRAM, tốc độ ≤ mái `copy_` × byte ÷ (byte − L2) |
+| `below_event_floor` | lần gọi ngắn hơn sàn CUDA Event của máy, % không đáng tin |
+| `unexplained` | không có bằng chứng nào ở trên; giữ nguyên để soát, không giấu |
+
+**Số RTX 4060 Laptop** (26/11 tối, chạy lại sau khi thêm `l2_input_partial`; trần đo lại có TF32: FP32 7,56, TF32 14,72, FP16 30,28 TFLOP/s; DRAM 169 GB/s
+đo bằng `copy_`, 192 GB/s lý thuyết ở 6001 MHz; L2 32 MB, 1,30 TB/s; đỉnh FP32 vật lý 15,4 TFLOP/s):
+
+| Mô hình | bs1 FP32 | bs32 FP32 | bs1 FP16 | bs32 FP16 |
+| :--- | ---: | ---: | ---: | ---: |
+| ResNet-50 (158 lần gọi) | 24 | 106 | 4 | 90 |
+| YOLOv8n (187) | 40 | 108 | 13 | 107 |
+| BERT-base (114) | 12 | 42 | 12 | 39 |
+
+(số lần gọi vượt 100%; **mọi lần gọi đều có lý do, 0 `unexplained`**. Số lần vượt trần đổi vài đơn vị giữa các
+lượt đo vì layer sát mái nhảy qua lại 100%: lượt trước ResNet bs32 FP32 108, BERT bs32 FP32 56.) Đọc ra:
+
+- **Batch 1: mọi lần vượt trần là `l2_resident`**: dữ liệu mỗi layer vài MB, nằm gọn trong L2 32 MB.
+- **Batch 32**: L2 vẫn giải thích phần lớn; phần còn lại là `l2_input_resident`, `above_copy_roof` và
+  `l2_input_partial` (BN, ReLU, SiLU, GELU, Concat, vài conv 1×1: 169–287 GB/s).
+- **BERT FP32: 3 Linear `above_gemm_roof`** (7,6–7,8 TFLOP/s so với GEMM đo trần 7,56, 0% Tensor Core): GEMM 4096
+  đo trần chạy lâu nên chạm trần công suất; số này là trần **bền**, không phải trần vật lý. Lượt trước là 17 Linear
+  ở 8,2 TFLOP/s: Linear ngắn chạy trước khi bộ hạ xung kịp ghìm, nên số này đổi theo nhiệt và công suất từng lượt.
+- **`l2_input_partial` đã kiểm bằng thí nghiệm** (`python experiments/tv1_l2_partial_check.py`, ghi
+  `results/rtx4060_laptop/l2_partial_check.json`): cặp conv 1×1 → BN giống hệt `layer2.0.downsample` của ResNet bs32
+  FP32 (đầu vào 49 MB > L2 32 MB). BN chạy ngay sau conv: **198 GB/s**, khớp 199,3 GB/s trong `roofline.csv`; ghi
+  128 MB xóa L2 giữa conv và BN: **167 GB/s**, đúng mái `copy_` 169. Lý do này còn gắn cho 2 Concat của YOLOv8n bs32
+  (đầu vào 37,5 MB, 192–206 GB/s); hai ca Concat chưa kiểm riêng bằng thí nghiệm.
+- **Mái DRAM giữ phép `copy_`** (169 GB/s, thấp hơn lý thuyết 12%). Đã thử đọc thuần (26/11): `amax` theo hàng đạt
+  158–186 GB/s, `sum` 158–186, ghi thuần `fill_` 175–188, `copy_` 152–169 (256 MB, 3 lượt, GPU dùng chung với tiến
+  trình khác nên dao động). Đọc thuần chỉ hơn `copy_` ~10% mà không giải thích được BN 199 GB/s; BN khi L2 đã xóa
+  rơi đúng về mái `copy_`, nên `copy_` là mái đúng cho layer vừa đọc vừa ghi.
+- Lần đo trần này `gpu_shared=true`: lượt 3 thấy GPU bận 8% ngay trước khi đo (xung đang nghỉ 300 MHz, nhiều khả năng
+  là số dư của lượt chép trước); 3 lượt lệch nhau ≤ 1,64% nên không ảnh hưởng số.
+
 ### Kiểm thử
 
 ```bash
-pytest tests/test_layer_profiler.py tests/test_layer_flops_roofline.py tests/test_layer_scientific_accuracy.py tests/test_layer_hw_calibrate.py -q   # 38 test (3 test GPU cần CUDA)
+pytest tests/test_layer_profiler.py tests/test_layer_flops_roofline.py tests/test_layer_scientific_accuracy.py tests/test_layer_hw_calibrate.py tests/test_layer_roofline_t15.py -q
 ```
 
 ### Lưu ý
