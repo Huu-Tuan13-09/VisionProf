@@ -42,9 +42,12 @@ class ResNet50Adapter(BaseTorchAdapter):
     name: str = "resnet50"
     family: str = "cv"
 
-    def load(self, device: str, precision: str = "fp32") -> Any:
+    def load(self, device: str, precision: str = "fp32", weights_mode: str = "random") -> Any:
         import torchvision.models as models
-        model = models.resnet50(weights=None)
+        if weights_mode == "pretrained":
+            model = models.resnet50(weights=models.ResNet50_Weights.IMAGENET1K_V1)
+        else:
+            model = models.resnet50(weights=None)
         dev = "cuda" if "cuda" in device.lower() or "t4" in device.lower() else "cpu"
         model = model.to(dev)
         if precision == "fp16" and dev == "cuda":
@@ -86,24 +89,35 @@ class YOLOv8nAdapter(BaseTorchAdapter):
     name: str = "yolov8n"
     family: str = "cv"
 
-    def load(self, device: str, precision: str = "fp32") -> Any:
+    def load(self, device: str, precision: str = "fp32", weights_mode: str = "random") -> Any:
         dev = "cuda" if "cuda" in device.lower() or "t4" in device.lower() else "cpu"
-        try:
-            from ultralytics import YOLO
+        if weights_mode == "pretrained":
             try:
-                yolo = YOLO("yolov8n.yaml")
-            except Exception:
+                from ultralytics import YOLO
+
                 yolo = YOLO("yolov8n.pt")
-            model = yolo.model.to(dev)
-        except Exception:
-            # Fallback tiny ConvNet backbone if ultralytics package is missing
-            model = nn.Sequential(
-                nn.Conv2d(3, 16, kernel_size=3, stride=2, padding=1),
-                nn.BatchNorm2d(16),
-                nn.ReLU(),
-                nn.Conv2d(16, 32, kernel_size=3, stride=2, padding=1),
-                nn.AdaptiveAvgPool2d((1, 1)),
-            ).to(dev)
+                model = yolo.model.to(dev)
+            except Exception as exc:
+                raise RuntimeError(
+                    f"Failed to load pretrained yolov8n.pt (no silent fallback allowed): {exc}"
+                ) from exc
+        else:
+            try:
+                from ultralytics import YOLO
+                try:
+                    yolo = YOLO("yolov8n.yaml")
+                except Exception:
+                    yolo = YOLO("yolov8n.pt")
+                model = yolo.model.to(dev)
+            except Exception:
+                # Fallback tiny ConvNet backbone if ultralytics package is missing in random mode
+                model = nn.Sequential(
+                    nn.Conv2d(3, 16, kernel_size=3, stride=2, padding=1),
+                    nn.BatchNorm2d(16),
+                    nn.ReLU(),
+                    nn.Conv2d(16, 32, kernel_size=3, stride=2, padding=1),
+                    nn.AdaptiveAvgPool2d((1, 1)),
+                ).to(dev)
 
         if precision == "fp16" and dev == "cuda":
             model = model.half()

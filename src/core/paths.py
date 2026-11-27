@@ -20,8 +20,13 @@ def build_result_path(
     batch_size: int,
     precision: str = "fp32",
     seq_len: Optional[int] = None,
+    variant: Optional[str] = None,
 ) -> Path:
-    """Generate standardized results path: results/{device}/{model}/{experiment}/bs{batch_size}_{precision}/"""
+    """Generate standardized results path.
+
+    TN1-TN7 (variant=None): results/{device}/{model}/{experiment}/bs{batch_size}_{precision}/
+    TN8 (variant set):      results/{device}/{model}/{experiment}/bs{batch_size}_{precision}_{variant}/
+    """
     dev = sanitize_name(device)
     mdl = sanitize_name(model)
     exp = sanitize_name(experiment)
@@ -30,6 +35,10 @@ def build_result_path(
         config_dir = f"bs{batch_size}_seq{seq_len}_{prec}"
     else:
         config_dir = f"bs{batch_size}_{prec}"
+
+    if variant:
+        var = sanitize_name(variant)
+        config_dir = f"{config_dir}_{var}"
 
     target_path = Path(base_dir) / dev / mdl / exp / config_dir
     target_path.mkdir(parents=True, exist_ok=True)
