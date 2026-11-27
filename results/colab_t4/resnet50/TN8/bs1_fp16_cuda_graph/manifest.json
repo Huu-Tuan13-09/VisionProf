@@ -1,0 +1,20 @@
+{
+  "schema_version": "tn8-v1",
+  "status": "complete",
+  "config_hash": "1ca5defb35ff8a6d",
+  "env_fingerprint": "131233beb596e9e3",
+  "session_id": "b511b7d27057",
+  "timestamp_utc": "2026-11-27T06:46:06.206678+00:00",
+  "reason": null,
+  "artifacts": [
+    "manifest.json",
+    "config.json",
+    "env.json",
+    "benchmark.csv",
+    "summary.json",
+    "resources.csv",
+    "energy.json",
+    "validation.json",
+    "complete.json"
+  ]
+}

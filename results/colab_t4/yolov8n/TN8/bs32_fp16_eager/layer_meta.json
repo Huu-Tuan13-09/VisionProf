@@ -1,0 +1,90 @@
+{
+  "n_steps": 10,
+  "kernels_per_step": 474.0,
+  "kernel_ms_per_step": 66.895147,
+  "tensor_core_pct": 31.486913094009637,
+  "layout_pct": 16.811868729431122,
+  "group_pct": {
+    "tensor_core": 31.486913094009637,
+    "cuda_core_gemm": 4.044225061647592,
+    "winograd": 0.0,
+    "layout": 16.811868729431122,
+    "elementwise": 47.6092437617336,
+    "other": 0.047749353178041395
+  },
+  "outside_layer_pct": 11.186382922516039,
+  "kernel_event_match": {
+    "tolerance_pct": 10,
+    "min_event_ms": 0.05,
+    "cpu_gpu_clock_ratio": 1.000034699675652,
+    "all_calls": {
+      "n_calls": 187,
+      "match_pct": 60.42780748663101,
+      "match_time_pct": 55.24318412893229,
+      "kernel_over_event": 1.1117865879828426,
+      "ratio_p50": 1.0714090287277704,
+      "ratio_p10": 0.9518523540177869,
+      "ratio_p90": 1.2520357311301158
+    },
+    "calls_ge_min": {
+      "n_calls": 169,
+      "match_pct": 58.57988165680473,
+      "match_time_pct": 55.08318799310849,
+      "kernel_over_event": 1.1125083460594765,
+      "ratio_p50": 1.0751904161886672,
+      "ratio_p10": 0.9626681508107847,
+      "ratio_p90": 1.2593722363875177
+    },
+    "clock_corrected_ge_min": {
+      "n_calls": 169,
+      "match_pct": 58.57988165680473,
+      "match_time_pct": 55.08318799310849,
+      "kernel_over_event": 1.1124697437201971,
+      "ratio_p50": 1.0751531087245183,
+      "ratio_p10": 0.9626347476972683,
+      "ratio_p90": 1.2593285380957064
+    }
+  },
+  "unclassified_kernels": [
+    "void cask__5x_cudnn::computeOffsetsKernel<false, false>(cask__5x_cudnn::ComputeOffsetsParams)"
+  ],
+  "env": {
+    "gpu": "Tesla T4",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cudnn": 92800,
+    "cudnn_allow_tf32": true,
+    "matmul_allow_tf32": false
+  },
+  "other_gpu_processes": [],
+  "roofline": {
+    "spec_source": "measured",
+    "roofs_gflops": {
+      "fp32": 4125.638771829039,
+      "tf32": null,
+      "fp16": 36219.23435766334
+    },
+    "dram_gbs": 232.96673128501453,
+    "dram_theory_gbs": 320.0,
+    "fp32_theory_gflops": 5913.6,
+    "l2_gbs": 444.09281392375414,
+    "l2_bytes": 4194304,
+    "event_floor_us": 21.440000273287296,
+    "roof_used": {
+      "fp16": 187
+    },
+    "flops_basis": "nominal",
+    "n_calls": 187,
+    "n_over_roof": 27,
+    "over_roof_reasons": {
+      "above_copy_roof": 27
+    },
+    "n_roof_not_measured": 0,
+    "unexplained_layers": [],
+    "tf32_flags": {
+      "conv": true,
+      "matmul": false
+    },
+    "kernel_evidence": "kernels.csv.gz"
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "model": "yolov8n",
+  "batch_size": 32,
+  "precision": "fp16",
+  "variant": "compile",
+  "n_steps": 10,
+  "kernels_per_step": 284.0,
+  "kernel_ms_per_step": 71.9523045,
+  "tensor_core_pct": 31.871,
+  "cuda_core_gemm_pct": 0.915,
+  "winograd_pct": 0.0,
+  "layout_pct": 17.107,
+  "elementwise_pct": 50.069,
+  "other_pct": 0.038,
+  "sm_clock_mhz": 1590,
+  "build_s": 60.377,
+  "gpu_before": {
+    "sm_clock_mhz": 945,
+    "mem_clock_mhz": 5000,
+    "temp_c": 78,
+    "util_pct": 100,
+    "throttle_mask": 4,
+    "throttled": false,
+    "power_capped": true
+  },
+  "gpu_after": {
+    "sm_clock_mhz": 1590,
+    "mem_clock_mhz": 5000,
+    "temp_c": 77,
+    "util_pct": 0,
+    "throttle_mask": 0,
+    "throttled": false,
+    "power_capped": false
+  },
+  "top_kernels": [
+    {
+      "kernel_name": "void cudnn::engines_precompiled::nchwToNhwcKernel<__half, __half, float, false, true, (cudnnKernelDataType_t)0>(cudnn::engines_precompiled::nchw2nhwc_params_t<f",
+      "group": "layout",
+      "ms_per_step": 6.941865099999999,
+      "calls_per_step": 80.0
+    },
+    {
+      "kernel_name": "triton_poi_fused__native_batch_norm_legit_no_training_silu_0",
+      "group": "elementwise",
+      "ms_per_step": 5.321880500000001,
+      "calls_per_step": 15.0
+    },
+    {
+      "kernel_name": "sm75_xmma_fprop_implicit_gemm_indexed_wo_smem_f16f16_f16f32_f32_nhwckrsc_nhwc_tilesize128x32x64_stage1_warpsize4x1x1_g1_tensor16x8x8_alignc8_execute_kernel__5x_",
+      "group": "tensor_core",
+      "ms_per_step": 4.5521812,
+      "calls_per_step": 8.0
+    },
+    {
+      "kernel_name": "void cudnn::engines_precompiled::nhwcToNchwKernel<__half, __half, float, true, false, (cudnnKernelDataType_t)0>(cudnn::engines_precompiled::nhwc2nchw_params_t<f",
+      "group": "layout",
+      "ms_per_step": 4.421498399999999,
+      "calls_per_step": 41.0
+    },
+    {
+      "kernel_name": "triton_poi_fused_cat_silu_split_4",
+      "group": "elementwise",
+      "ms_per_step": 3.5924968999999995,
+      "calls_per_step": 4.0
+    },
+    {
+      "kernel_name": "triton_poi_fused_cat_0",
+      "group": "elementwise",
+      "ms_per_step": 3.3091097999999994,
+      "calls_per_step": 4.0
+    },
+    {
+      "kernel_name": "turing_fp16_s1688gemm_fp16_256x64_ldg8_f2f_stages_32x1_nn",
+      "group": "tensor_core",
+      "ms_per_step": 2.9762897,
+      "calls_per_step": 8.0
+    },
+    {
+      "kernel_name": "sm75_xmma_fprop_implicit_gemm_f16f16_f16f32_f32_nhwckrsc_nhwc_tilesize256x32x32_stage1_warpsize4x1x1_g1_tensor16x8x8_t1r3s3_execute_kernel__5x_cudnn",
+      "group": "tensor_core",
+      "ms_per_step": 2.7794484,
+      "calls_per_step": 9.0
+    },
+    {
+      "kernel_name": "triton_poi_fused_cat_convolution_silu_view_7",
+      "group": "elementwise",
+      "ms_per_step": 2.7364707000000004,
+      "calls_per_step": 1.0
+    },
+    {
+      "kernel_name": "triton_poi_fused__native_batch_norm_legit_no_training_silu_5",
+      "group": "elementwise",
+      "ms_per_step": 2.7272454999999995,
+      "calls_per_step": 6.0
+    }
+  ],
+  "unclassified_kernels": [
+    "void cask__5x_cudnn::computeOffsetsKernel<false, false>(cask__5x_cudnn::ComputeOffsetsParams)"
+  ],
+  "env": {
+    "gpu": "Tesla T4",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cudnn": 92800,
+    "cudnn_allow_tf32": true,
+    "matmul_allow_tf32": false
+  },
+  "other_gpu_processes": []
+}

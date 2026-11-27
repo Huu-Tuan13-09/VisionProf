@@ -1,0 +1,94 @@
+{
+  "n_steps": 10,
+  "kernels_per_step": 264.0,
+  "kernel_ms_per_step": 3.3467757,
+  "tensor_core_pct": 0.0,
+  "layout_pct": 0.5339915668683737,
+  "group_pct": {
+    "tensor_core": 0.0,
+    "cuda_core_gemm": 30.463541372073383,
+    "winograd": 37.529688649287124,
+    "layout": 0.5339915668683737,
+    "elementwise": 31.04625147122951,
+    "other": 0.4265269405416081
+  },
+  "outside_layer_pct": 7.37798472721073,
+  "kernel_event_match": {
+    "tolerance_pct": 10,
+    "min_event_ms": 0.05,
+    "cpu_gpu_clock_ratio": 1.0000592333071148,
+    "all_calls": {
+      "n_calls": 187,
+      "match_pct": 26.737967914438503,
+      "match_time_pct": 65.6810350741849,
+      "kernel_over_event": 0.8676620523669581,
+      "ratio_p50": 0.6738028169014084,
+      "ratio_p10": 0.4825189337272795,
+      "ratio_p90": 0.9490576405850784
+    },
+    "calls_ge_min": {
+      "n_calls": 17,
+      "match_pct": 100.0,
+      "match_time_pct": 100.0,
+      "kernel_over_event": 0.9623874915360607,
+      "ratio_p50": 0.9588653081931174,
+      "ratio_p10": 0.9518182036068594,
+      "ratio_p90": 0.9751673126267623
+    },
+    "clock_corrected_ge_min": {
+      "n_calls": 17,
+      "match_pct": 100.0,
+      "match_time_pct": 100.0,
+      "kernel_over_event": 0.9623304895186293,
+      "ratio_p50": 0.9588085147938964,
+      "ratio_p10": 0.9517618276062247,
+      "ratio_p90": 0.9751095536630997
+    }
+  },
+  "unclassified_kernels": [
+    "void cask__5x_cudnn::computeOffsetsKernel<false, false>(cask__5x_cudnn::ComputeOffsetsParams)"
+  ],
+  "env": {
+    "gpu": "Tesla T4",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cudnn": 92800,
+    "cudnn_allow_tf32": true,
+    "matmul_allow_tf32": false
+  },
+  "other_gpu_processes": [],
+  "roofline": {
+    "spec_source": "measured",
+    "roofs_gflops": {
+      "fp32": 4125.638771829039,
+      "tf32": null,
+      "fp16": 36219.23435766334
+    },
+    "dram_gbs": 232.96673128501453,
+    "dram_theory_gbs": 320.0,
+    "fp32_theory_gflops": 5913.6,
+    "l2_gbs": 444.09281392375414,
+    "l2_bytes": 4194304,
+    "event_floor_us": 21.440000273287296,
+    "roof_used": {
+      "fp32": 187
+    },
+    "flops_basis": "nominal",
+    "n_calls": 187,
+    "n_over_roof": 63,
+    "over_roof_reasons": {
+      "l2_resident": 36,
+      "winograd": 14,
+      "l2_input_resident": 7,
+      "below_event_floor": 5,
+      "above_copy_roof": 1
+    },
+    "n_roof_not_measured": 0,
+    "unexplained_layers": [],
+    "tf32_flags": {
+      "conv": true,
+      "matmul": false
+    },
+    "kernel_evidence": "kernels.csv.gz"
+  }
+}

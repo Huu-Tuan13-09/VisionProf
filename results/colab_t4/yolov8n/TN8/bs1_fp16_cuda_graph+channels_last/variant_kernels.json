@@ -1,0 +1,109 @@
+{
+  "model": "yolov8n",
+  "batch_size": 1,
+  "precision": "fp16",
+  "variant": "cuda_graph+channels_last",
+  "n_steps": 10,
+  "kernels_per_step": 363.0,
+  "kernel_ms_per_step": 2.473476,
+  "tensor_core_pct": 39.956,
+  "cuda_core_gemm_pct": 0.312,
+  "winograd_pct": 0.0,
+  "layout_pct": 0.0,
+  "elementwise_pct": 59.651,
+  "other_pct": 0.08,
+  "sm_clock_mhz": 1590,
+  "build_s": 0.197,
+  "gpu_before": {
+    "sm_clock_mhz": 1395,
+    "mem_clock_mhz": 5000,
+    "temp_c": 79,
+    "util_pct": 99,
+    "throttle_mask": 4,
+    "throttled": false,
+    "power_capped": true
+  },
+  "gpu_after": {
+    "sm_clock_mhz": 1590,
+    "mem_clock_mhz": 5000,
+    "temp_c": 78,
+    "util_pct": 0,
+    "throttle_mask": 0,
+    "throttled": false,
+    "power_capped": false
+  },
+  "top_kernels": [
+    {
+      "kernel_name": "void at::native::batch_norm_transform_input_channels_last_kernel<c10::Half, float, c10::Half, 4>(c10::Half const*, c10::Half const*, float const*, float const*,",
+      "group": "elementwise",
+      "ms_per_step": 0.30812,
+      "calls_per_step": 57.0
+    },
+    {
+      "kernel_name": "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::silu_kernel(at::TensorIteratorBase&)::{lambda()#1}::operator()() const::{la",
+      "group": "elementwise",
+      "ms_per_step": 0.2706421,
+      "calls_per_step": 57.0
+    },
+    {
+      "kernel_name": "sm75_xmma_fprop_implicit_gemm_indexed_f16f16_f16f32_f32_nhwckrsc_nhwc_tilesize64x32x64_stage1_warpsize2x1x2_g1_tensor16x8x8_execute_kernel__5x_cudnn",
+      "group": "tensor_core",
+      "ms_per_step": 0.23473249999999996,
+      "calls_per_step": 16.0
+    },
+    {
+      "kernel_name": "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::opera",
+      "group": "elementwise",
+      "ms_per_step": 0.18871410000000002,
+      "calls_per_step": 36.0
+    },
+    {
+      "kernel_name": "void at::native::(anonymous namespace)::max_pool_forward_nhwc<c10::Half, int>(c10::Half const*, int, int, int, int, int, int, int, int, int, int, int, int, int,",
+      "group": "elementwise",
+      "ms_per_step": 0.1809995,
+      "calls_per_step": 3.0
+    },
+    {
+      "kernel_name": "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::opera",
+      "group": "elementwise",
+      "ms_per_step": 0.14693779999999998,
+      "calls_per_step": 57.0
+    },
+    {
+      "kernel_name": "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::batch_norm_calc_invstd(at::Tensor const&, at::Tensor const&, double)::{lamb",
+      "group": "elementwise",
+      "ms_per_step": 0.1318813,
+      "calls_per_step": 57.0
+    },
+    {
+      "kernel_name": "sm75_xmma_fprop_implicit_gemm_indexed_wo_smem_f16f16_f16f32_f32_nhwckrsc_nhwc_tilesize128x16x64_stage1_warpsize4x1x1_g1_tensor16x8x8_alignc8_execute_kernel__5x_",
+      "group": "tensor_core",
+      "ms_per_step": 0.09817000000000001,
+      "calls_per_step": 9.0
+    },
+    {
+      "kernel_name": "sm75_xmma_fprop_implicit_gemm_indexed_f16f16_f16f32_f32_nhwckrsc_nhwc_tilesize64x64x64_stage1_warpsize2x2x1_g1_tensor16x8x8_execute_kernel__5x_cudnn",
+      "group": "tensor_core",
+      "ms_per_step": 0.0685292,
+      "calls_per_step": 3.0
+    },
+    {
+      "kernel_name": "sm75_xmma_fprop_implicit_gemm_f16f16_f16f32_f32_nhwckrsc_nhwc_tilesize64x64x64_stage1_warpsize2x2x1_g1_tensor16x8x8_t1r3s3_execute_kernel__5x_cudnn",
+      "group": "tensor_core",
+      "ms_per_step": 0.0669226,
+      "calls_per_step": 3.0
+    }
+  ],
+  "unclassified_kernels": [
+    "void cask__5x_cudnn::computeOffsetsKernel<false, false>(cask__5x_cudnn::ComputeOffsetsParams)"
+  ],
+  "env": {
+    "gpu": "Tesla T4",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cudnn": 92800,
+    "cudnn_allow_tf32": true,
+    "matmul_allow_tf32": false
+  },
+  "other_gpu_processes": []
+}

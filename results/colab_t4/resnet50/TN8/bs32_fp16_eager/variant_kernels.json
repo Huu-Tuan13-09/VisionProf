@@ -1,0 +1,109 @@
+{
+  "model": "resnet50",
+  "batch_size": 32,
+  "precision": "fp16",
+  "variant": "eager",
+  "n_steps": 10,
+  "kernels_per_step": 353.0,
+  "kernel_ms_per_step": 43.8036305,
+  "tensor_core_pct": 37.553,
+  "cuda_core_gemm_pct": 4.337,
+  "winograd_pct": 0.0,
+  "layout_pct": 10.059,
+  "elementwise_pct": 48.003,
+  "other_pct": 0.049,
+  "sm_clock_mhz": 1590,
+  "build_s": 0.0,
+  "gpu_before": {
+    "sm_clock_mhz": 930,
+    "mem_clock_mhz": 5000,
+    "temp_c": 80,
+    "util_pct": 100,
+    "throttle_mask": 4,
+    "throttled": false,
+    "power_capped": true
+  },
+  "gpu_after": {
+    "sm_clock_mhz": 1590,
+    "mem_clock_mhz": 5000,
+    "temp_c": 80,
+    "util_pct": 0,
+    "throttle_mask": 0,
+    "throttled": false,
+    "power_capped": false
+  },
+  "top_kernels": [
+    {
+      "kernel_name": "void at::native::batch_norm_transform_input_kernel<c10::Half, c10::Half, float, true, int>(torch::headeronly::detail::GenericPackedTensorAccessor<torch::headero",
+      "group": "elementwise",
+      "ms_per_step": 10.4536797,
+      "calls_per_step": 53.0
+    },
+    {
+      "kernel_name": "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::launch_clamp_scalar(at::TensorIteratorBase&, c10::Scalar, c10::Scalar, at::",
+      "group": "elementwise",
+      "ms_per_step": 4.8805216,
+      "calls_per_step": 49.0
+    },
+    {
+      "kernel_name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<c10::Half>, std::array<char*, 3ul>, false>(int, at::native::CUDAFunctor_add<c10::H",
+      "group": "elementwise",
+      "ms_per_step": 4.2364805,
+      "calls_per_step": 16.0
+    },
+    {
+      "kernel_name": "void cutlass::Kernel2<cutlass_75_tensorop_f16_s1688gemm_f16_128x128_nn_align2>(cutlass_75_tensorop_f16_s1688gemm_f16_128x128_nn_align2::Params)",
+      "group": "tensor_core",
+      "ms_per_step": 3.6537691000000003,
+      "calls_per_step": 11.0
+    },
+    {
+      "kernel_name": "turing_fp16_s1688gemm_fp16_128x128_ldg8_f2f_stages_32x1_nn",
+      "group": "tensor_core",
+      "ms_per_step": 3.5184641000000005,
+      "calls_per_step": 13.0
+    },
+    {
+      "kernel_name": "void cudnn::engines_precompiled::nchwToNhwcKernel<__half, __half, float, false, true, (cudnnKernelDataType_t)0>(cudnn::engines_precompiled::nchw2nhwc_params_t<f",
+      "group": "layout",
+      "ms_per_step": 2.7908448,
+      "calls_per_step": 41.0
+    },
+    {
+      "kernel_name": "_5x_cudnn_volta_fp16_scudnn_fp16_128x64_relu_medium_nn_v1",
+      "group": "cuda_core_gemm",
+      "ms_per_step": 1.8968391,
+      "calls_per_step": 1.0
+    },
+    {
+      "kernel_name": "sm75_xmma_fprop_implicit_gemm_f16f16_f16f32_f32_nhwckrsc_nhwc_tilesize64x64x64_stage1_warpsize2x2x1_g1_tensor16x8x8_execute_kernel__5x_cudnn",
+      "group": "tensor_core",
+      "ms_per_step": 1.8886191,
+      "calls_per_step": 5.0
+    },
+    {
+      "kernel_name": "_5x_cudnn_turing_fp16_s1688cudnn_fp16_256x64_sliced1x2_ldg8_relu_f2f_exp_small_nhwc_tn_v1",
+      "group": "tensor_core",
+      "ms_per_step": 1.6724263000000001,
+      "calls_per_step": 5.0
+    },
+    {
+      "kernel_name": "void cudnn::engines_precompiled::nhwcToNchwKernel<__half, __half, float, true, false, (cudnnKernelDataType_t)0>(cudnn::engines_precompiled::nhwc2nchw_params_t<f",
+      "group": "layout",
+      "ms_per_step": 1.6086711,
+      "calls_per_step": 25.0
+    }
+  ],
+  "unclassified_kernels": [
+    "void cask__5x_cudnn::computeOffsetsKernel<false, false>(cask__5x_cudnn::ComputeOffsetsParams)"
+  ],
+  "env": {
+    "gpu": "Tesla T4",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cudnn": 92800,
+    "cudnn_allow_tf32": true,
+    "matmul_allow_tf32": false
+  },
+  "other_gpu_processes": []
+}

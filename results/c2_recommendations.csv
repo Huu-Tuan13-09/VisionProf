@@ -1,0 +1,3 @@
+device,model,batch_size,baseline_config,baseline_p50_ms,recommended_variant,recommended_p50_ms,recommended_p99_ms,speedup_vs_fp32_eager,break_even_calls,best_green_variant,best_fps_per_watt,energy_j_per_sample,validation_passed,gpu_idle_pct
+colab_t4,resnet50,1,fp32_eager,6.6364,fp16_cuda_graph+channels_last,3.013,3.071,2.203,5,fp16_cuda_graph+channels_last,7.7904602273397945,0.1283621212121212,True,43.794
+colab_t4,yolov8n,1,fp32_eager,7.8889,fp16_cuda_graph+channels_last,3.9785,4.0239,1.983,4,fp16_cuda_graph+channels_last,5.746255815013803,0.17402636293831586,True,

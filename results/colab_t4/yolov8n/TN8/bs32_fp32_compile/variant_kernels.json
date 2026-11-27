@@ -1,0 +1,111 @@
+{
+  "model": "yolov8n",
+  "batch_size": 32,
+  "precision": "fp32",
+  "variant": "compile",
+  "n_steps": 10,
+  "kernels_per_step": 237.0,
+  "kernel_ms_per_step": 121.3074525,
+  "tensor_core_pct": 0.0,
+  "cuda_core_gemm_pct": 36.187,
+  "winograd_pct": 27.167,
+  "layout_pct": 0.803,
+  "elementwise_pct": 35.765,
+  "other_pct": 0.078,
+  "sm_clock_mhz": 1575,
+  "build_s": 59.65,
+  "gpu_before": {
+    "sm_clock_mhz": 780,
+    "mem_clock_mhz": 5000,
+    "temp_c": 77,
+    "util_pct": 99,
+    "throttle_mask": 4,
+    "throttled": false,
+    "power_capped": true
+  },
+  "gpu_after": {
+    "sm_clock_mhz": 1575,
+    "mem_clock_mhz": 5000,
+    "temp_c": 77,
+    "util_pct": 9,
+    "throttle_mask": 4,
+    "throttled": false,
+    "power_capped": true
+  },
+  "top_kernels": [
+    {
+      "kernel_name": "_5x_cudnn_volta_scudnn_winograd_128x128_ldg1_ldg4_relu_tile148t_nt_v1",
+      "group": "winograd",
+      "ms_per_step": 25.4826894,
+      "calls_per_step": 20.0
+    },
+    {
+      "kernel_name": "volta_sgemm_128x32_nn",
+      "group": "cuda_core_gemm",
+      "ms_per_step": 8.049368399999999,
+      "calls_per_step": 6.0
+    },
+    {
+      "kernel_name": "_5x_cudnn_volta_scudnn_128x64_relu_medium_nn_v1",
+      "group": "cuda_core_gemm",
+      "ms_per_step": 6.8533164,
+      "calls_per_step": 5.0
+    },
+    {
+      "kernel_name": "volta_sgemm_128x64_nn",
+      "group": "cuda_core_gemm",
+      "ms_per_step": 6.0219252999999995,
+      "calls_per_step": 11.0
+    },
+    {
+      "kernel_name": "void convolve_common_engine_float_NHWC<float, float, 128, 5, 5, 3, 3, 3, true, false, false, false, false>(int, int, int, float const*, float const*, int, float",
+      "group": "cuda_core_gemm",
+      "ms_per_step": 4.67751,
+      "calls_per_step": 1.0
+    },
+    {
+      "kernel_name": "_5x_cudnn_volta_scudnn_128x32_relu_small_nn_v1",
+      "group": "cuda_core_gemm",
+      "ms_per_step": 4.4591294,
+      "calls_per_step": 3.0
+    },
+    {
+      "kernel_name": "triton_poi_fused_cat_convolution_silu_view_7",
+      "group": "elementwise",
+      "ms_per_step": 4.1986437,
+      "calls_per_step": 1.0
+    },
+    {
+      "kernel_name": "void cudnn::winograd_nonfused::winogradForwardData4x4<float, float>(cudnn::winograd_nonfused::WinogradDataParams<float, float>)",
+      "group": "winograd",
+      "ms_per_step": 4.1142499,
+      "calls_per_step": 12.0
+    },
+    {
+      "kernel_name": "triton_poi_fused_cat_convolution_silu_split_4",
+      "group": "elementwise",
+      "ms_per_step": 3.8727910999999997,
+      "calls_per_step": 4.0
+    },
+    {
+      "kernel_name": "triton_poi_fused_cat_0",
+      "group": "elementwise",
+      "ms_per_step": 3.6773981,
+      "calls_per_step": 4.0
+    }
+  ],
+  "unclassified_kernels": [
+    "cask__5x_cudnn::computeBOffsetsKernel(cask__5x_cudnn::ComputeBOffsetsParams)",
+    "void cask__5x_cudnn::computeOffsetsKernel3D<false>(cask__5x_cudnn::ComputeOffsetsParams)",
+    "void cask__5x_cudnn::computeOffsetsKernel<false, false>(cask__5x_cudnn::ComputeOffsetsParams)"
+  ],
+  "env": {
+    "gpu": "Tesla T4",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cudnn": 92800,
+    "cudnn_allow_tf32": true,
+    "matmul_allow_tf32": false
+  },
+  "other_gpu_processes": []
+}

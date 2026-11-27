@@ -1,0 +1,12 @@
+{
+  "method": "nvml_total_energy",
+  "duration_s": 10.150585986999886,
+  "total_samples": 2296,
+  "iters_executed": 287,
+  "energy_j": 666.185,
+  "avg_power_w": 65.63020113845644,
+  "energy_j_per_sample": 0.2901502613240418,
+  "fps_per_watt": 3.4464900890893677,
+  "power_samples_count": 85,
+  "reason": null
+}

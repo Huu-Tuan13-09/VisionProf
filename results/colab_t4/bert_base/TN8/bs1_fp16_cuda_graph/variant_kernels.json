@@ -1,0 +1,107 @@
+{
+  "model": "bert_base",
+  "batch_size": 1,
+  "precision": "fp16",
+  "variant": "cuda_graph",
+  "n_steps": 10,
+  "kernels_per_step": 189.0,
+  "kernel_ms_per_step": 2.5700214999999997,
+  "tensor_core_pct": 82.861,
+  "cuda_core_gemm_pct": 0.459,
+  "winograd_pct": 0.0,
+  "layout_pct": 0.0,
+  "elementwise_pct": 16.68,
+  "other_pct": 0.0,
+  "sm_clock_mhz": 1590,
+  "build_s": 0.149,
+  "gpu_before": {
+    "sm_clock_mhz": 1215,
+    "mem_clock_mhz": 5000,
+    "temp_c": 77,
+    "util_pct": 99,
+    "throttle_mask": 4,
+    "throttled": false,
+    "power_capped": true
+  },
+  "gpu_after": {
+    "sm_clock_mhz": 1590,
+    "mem_clock_mhz": 5000,
+    "temp_c": 76,
+    "util_pct": 71,
+    "throttle_mask": 0,
+    "throttled": false,
+    "power_capped": false
+  },
+  "top_kernels": [
+    {
+      "kernel_name": "turing_fp16_s1688gemm_fp16_64x64_sliced1x4_ldg8_relu_f2f_tn",
+      "group": "tensor_core",
+      "ms_per_step": 0.9887786000000001,
+      "calls_per_step": 48.0
+    },
+    {
+      "kernel_name": "turing_fp16_s1688gemm_fp16_128x128_ldg8_relu_f2f_tn",
+      "group": "tensor_core",
+      "ms_per_step": 0.46796119999999997,
+      "calls_per_step": 12.0
+    },
+    {
+      "kernel_name": "turing_fp16_s1688gemm_fp16_128x128_ldg8_f2f_tn",
+      "group": "tensor_core",
+      "ms_per_step": 0.4626366,
+      "calls_per_step": 12.0
+    },
+    {
+      "kernel_name": "fmha_cutlassF_f16_aligned_64x64_rf_sm75(PyTorchMemEffAttention::AttentionKernel<cutlass::half_t, cutlass::arch::Sm75, true, 64, 64, 64, true, true>::Params)",
+      "group": "tensor_core",
+      "ms_per_step": 0.1992358,
+      "calls_per_step": 12.0
+    },
+    {
+      "kernel_name": "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<c10::Half, float, false>(int, float, c10::Half const*, c10::Half const*, c10::Half const*, ",
+      "group": "elementwise",
+      "ms_per_step": 0.1451733,
+      "calls_per_step": 25.0
+    },
+    {
+      "kernel_name": "void cublasLt::splitKreduce_kernel<32, 16, int, __half, __half, float, __half, false, __half, __half, __half, true, true, false, false>(cublasLt::cublasSplitKPa",
+      "group": "elementwise",
+      "ms_per_step": 0.0852588,
+      "calls_per_step": 12.0
+    },
+    {
+      "kernel_name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<c10::Half>, std::array<char*, 3ul>, false>(int, at::native::CUDAFunctor_add<c10::H",
+      "group": "elementwise",
+      "ms_per_step": 0.0746436,
+      "calls_per_step": 26.0
+    },
+    {
+      "kernel_name": "void at::native::vectorized_elementwise_kernel<4, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() cons",
+      "group": "elementwise",
+      "ms_per_step": 0.0584527,
+      "calls_per_step": 12.0
+    },
+    {
+      "kernel_name": "void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<long>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<long>, std::array<c",
+      "group": "elementwise",
+      "ms_per_step": 0.0456084,
+      "calls_per_step": 24.0
+    },
+    {
+      "kernel_name": "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __half, __half, __half, float, false, true, true, false, 8, false, cublasGemvParamsEx<int",
+      "group": "cuda_core_gemm",
+      "ms_per_step": 0.011734,
+      "calls_per_step": 1.0
+    }
+  ],
+  "unclassified_kernels": [],
+  "env": {
+    "gpu": "Tesla T4",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cudnn": 92800,
+    "cudnn_allow_tf32": true,
+    "matmul_allow_tf32": false
+  },
+  "other_gpu_processes": []
+}

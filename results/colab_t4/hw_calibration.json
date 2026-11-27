@@ -1,0 +1,493 @@
+{
+  "schema_version": 1,
+  "hw_id": "colab_t4",
+  "device_name": "Tesla T4",
+  "device_type": "cuda",
+  "timer": "cuda_event",
+  "created_at": "2026-11-27T06:26:44+00:00",
+  "protocol": {
+    "warmup": 15,
+    "iters": 50,
+    "repeats": 3,
+    "stat": "p50",
+    "tolerance_pct": 5.0,
+    "quick": false,
+    "cooldown_s": 60.0,
+    "cool_to_c": 57,
+    "prefill_ms": 5.0,
+    "prefill_late_intervals": {
+      "late": 0,
+      "total": 4050
+    }
+  },
+  "env": {
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cudnn": 92800,
+    "python": "3.13.16",
+    "driver": "580.82.07",
+    "allow_tf32": false,
+    "allow_fp16_reduced_precision_reduction": true,
+    "cpu": "x86_64",
+    "cpu_threads": 1,
+    "compute_capability": "7.5",
+    "sm_count": 40,
+    "total_memory_bytes": 15637086208,
+    "l2_cache_bytes": 4194304,
+    "sm_clock_mhz": 1590.0,
+    "mem_clock_mhz": 5001.0,
+    "mem_bus_width_bits": 256,
+    "bw_theory_gbs": 320.064
+  },
+  "compute": {
+    "fp32": {
+      "n": 4096,
+      "flop": 137438953472.0,
+      "gflops": 4125.638771829039,
+      "repeats": [
+        4181.3,
+        4125.6,
+        4056.7
+      ],
+      "spread_pct": 3.02
+    },
+    "tf32": null,
+    "fp16": {
+      "n": 4096,
+      "flop": 137438953472.0,
+      "gflops": 36219.23435766334,
+      "repeats": [
+        37075.0,
+        36219.2,
+        34594.4
+      ],
+      "spread_pct": 6.85
+    }
+  },
+  "bandwidth": {
+    "op": "copy_",
+    "bytes_counted": "read + write (2 x size)",
+    "l2_cache_bytes_reported": 4194304,
+    "l2_knee_bytes": 4194304,
+    "l2_knee_last_fit_bytes": 2965504,
+    "boundary_source": "measured_knee",
+    "boundary_bytes": 4194304,
+    "l2_gbs": 444.09281392375414,
+    "l2_gbs_spread_pct": 0.56,
+    "dram_gbs": 232.96673128501453,
+    "dram_gbs_spread_pct": 0.2,
+    "points": [
+      {
+        "size_bytes": 262144,
+        "working_set_bytes": 524288,
+        "copies_per_interval": 4096,
+        "gbs": 308.0380613607338,
+        "repeats": [
+          310.68,
+          307.81,
+          308.04
+        ],
+        "spread_pct": 0.93
+      },
+      {
+        "size_bytes": 372736,
+        "working_set_bytes": 745472,
+        "copies_per_interval": 2944,
+        "gbs": 370.3588461319302,
+        "repeats": [
+          372.6,
+          370.36,
+          369.84
+        ],
+        "spread_pct": 0.75
+      },
+      {
+        "size_bytes": 524288,
+        "working_set_bytes": 1048576,
+        "copies_per_interval": 2048,
+        "gbs": 444.09281392375414,
+        "repeats": [
+          446.36,
+          444.09,
+          443.89
+        ],
+        "spread_pct": 0.56
+      },
+      {
+        "size_bytes": 741376,
+        "working_set_bytes": 1482752,
+        "copies_per_interval": 1536,
+        "gbs": 525.0576761417353,
+        "repeats": [
+          527.25,
+          525.06,
+          524.81
+        ],
+        "spread_pct": 0.46
+      },
+      {
+        "size_bytes": 1048576,
+        "working_set_bytes": 2097152,
+        "copies_per_interval": 1024,
+        "gbs": 866.8828023612522,
+        "repeats": [
+          866.88,
+          867.11,
+          861.25
+        ],
+        "spread_pct": 0.68
+      },
+      {
+        "size_bytes": 1482752,
+        "working_set_bytes": 2965504,
+        "copies_per_interval": 768,
+        "gbs": 977.4506746817881,
+        "repeats": [
+          983.7,
+          977.24,
+          977.45
+        ],
+        "spread_pct": 0.66
+      },
+      {
+        "size_bytes": 2097152,
+        "working_set_bytes": 4194304,
+        "copies_per_interval": 512,
+        "gbs": 515.8093621045354,
+        "repeats": [
+          513.55,
+          515.96,
+          515.81
+        ],
+        "spread_pct": 0.47
+      },
+      {
+        "size_bytes": 2965504,
+        "working_set_bytes": 5931008,
+        "copies_per_interval": 384,
+        "gbs": 226.8350177823793,
+        "repeats": [
+          226.67,
+          226.84,
+          226.84
+        ],
+        "spread_pct": 0.07
+      },
+      {
+        "size_bytes": 4194304,
+        "working_set_bytes": 8388608,
+        "copies_per_interval": 256,
+        "gbs": 222.07652850561738,
+        "repeats": [
+          221.99,
+          222.08,
+          222.16
+        ],
+        "spread_pct": 0.07
+      },
+      {
+        "size_bytes": 5931008,
+        "working_set_bytes": 11862016,
+        "copies_per_interval": 256,
+        "gbs": 229.04010845677658,
+        "repeats": [
+          228.93,
+          229.04,
+          229.31
+        ],
+        "spread_pct": 0.17
+      },
+      {
+        "size_bytes": 8388608,
+        "working_set_bytes": 16777216,
+        "copies_per_interval": 128,
+        "gbs": 230.81136316940456,
+        "repeats": [
+          230.7,
+          230.81,
+          230.86
+        ],
+        "spread_pct": 0.07
+      },
+      {
+        "size_bytes": 11862016,
+        "working_set_bytes": 23724032,
+        "copies_per_interval": 91,
+        "gbs": 231.4788837345429,
+        "repeats": [
+          231.37,
+          231.48,
+          231.56
+        ],
+        "spread_pct": 0.08
+      },
+      {
+        "size_bytes": 16777216,
+        "working_set_bytes": 33554432,
+        "copies_per_interval": 64,
+        "gbs": 232.55540631312365,
+        "repeats": [
+          232.54,
+          232.56,
+          232.75
+        ],
+        "spread_pct": 0.09
+      },
+      {
+        "size_bytes": 23728128,
+        "working_set_bytes": 47456256,
+        "copies_per_interval": 46,
+        "gbs": 233.62134435585443,
+        "repeats": [
+          233.6,
+          233.62,
+          233.65
+        ],
+        "spread_pct": 0.02
+      },
+      {
+        "size_bytes": 33554432,
+        "working_set_bytes": 67108864,
+        "copies_per_interval": 32,
+        "gbs": 232.96673128501453,
+        "repeats": [
+          232.97,
+          233.03,
+          232.62
+        ],
+        "spread_pct": 0.18
+      },
+      {
+        "size_bytes": 47452160,
+        "working_set_bytes": 94904320,
+        "copies_per_interval": 23,
+        "gbs": 233.08473420689637,
+        "repeats": [
+          233.07,
+          233.08,
+          233.68
+        ],
+        "spread_pct": 0.26
+      },
+      {
+        "size_bytes": 67108864,
+        "working_set_bytes": 134217728,
+        "copies_per_interval": 16,
+        "gbs": 233.24770458574454,
+        "repeats": [
+          233.23,
+          233.28,
+          233.25
+        ],
+        "spread_pct": 0.02
+      },
+      {
+        "size_bytes": 94904320,
+        "working_set_bytes": 189808640,
+        "copies_per_interval": 12,
+        "gbs": 233.19847245452715,
+        "repeats": [
+          233.2,
+          233.17,
+          233.44
+        ],
+        "spread_pct": 0.12
+      },
+      {
+        "size_bytes": 134217728,
+        "working_set_bytes": 268435456,
+        "copies_per_interval": 8,
+        "gbs": 231.20696903381372,
+        "repeats": [
+          231.15,
+          231.21,
+          232.87
+        ],
+        "spread_pct": 0.74
+      },
+      {
+        "size_bytes": 189812736,
+        "working_set_bytes": 379625472,
+        "copies_per_interval": 6,
+        "gbs": 232.1277673882456,
+        "repeats": [
+          232.09,
+          232.13,
+          232.98
+        ],
+        "spread_pct": 0.38
+      },
+      {
+        "size_bytes": 268435456,
+        "working_set_bytes": 536870912,
+        "copies_per_interval": 4,
+        "gbs": 232.92024727377864,
+        "repeats": [
+          232.91,
+          232.92,
+          234.15
+        ],
+        "spread_pct": 0.53
+      },
+      {
+        "size_bytes": 379625472,
+        "working_set_bytes": 759250944,
+        "copies_per_interval": 3,
+        "gbs": 232.53082028576307,
+        "repeats": [
+          232.53,
+          232.53,
+          233.42
+        ],
+        "spread_pct": 0.39
+      },
+      {
+        "size_bytes": 536870912,
+        "working_set_bytes": 1073741824,
+        "copies_per_interval": 2,
+        "gbs": 245.5367052691058,
+        "repeats": [
+          245.42,
+          245.54,
+          246.05
+        ],
+        "spread_pct": 0.26
+      },
+      {
+        "size_bytes": 759250944,
+        "working_set_bytes": 1518501888,
+        "copies_per_interval": 2,
+        "gbs": 232.94679940644838,
+        "repeats": [
+          232.89,
+          232.95,
+          233.4
+        ],
+        "spread_pct": 0.22
+      },
+      {
+        "size_bytes": 1073741824,
+        "working_set_bytes": 2147483648,
+        "copies_per_interval": 1,
+        "gbs": 245.05523523315705,
+        "repeats": [
+          244.87,
+          245.06,
+          246.15
+        ],
+        "spread_pct": 0.53
+      }
+    ]
+  },
+  "event_floor": {
+    "empty_us_p50": 2.0800000056624413,
+    "empty_us_p90": 2.1440000273287296,
+    "empty_us_p99": 3.1683199084363873,
+    "tiny_kernel_us_p50": 3.8399999029934406,
+    "tiny_kernel_us_p99": 4.352320074103773,
+    "resolution_us": 2.016,
+    "prefill_ok": true,
+    "min_meaningful_us": 21.440000273287296,
+    "min_meaningful_us_spread_pct": 0.0
+  },
+  "gpu_state": [
+    {
+      "repeat": 0,
+      "cooldown_waited_s": 1.0,
+      "before": {
+        "sm_clock_mhz": 585,
+        "mem_clock_mhz": 5000,
+        "temp_c": 56,
+        "util_pct": 0,
+        "throttle_mask": 0,
+        "throttled": false,
+        "power_capped": false
+      },
+      "after_gemm": {
+        "sm_clock_mhz": 1155,
+        "mem_clock_mhz": 5000,
+        "temp_c": 59,
+        "util_pct": 99,
+        "throttle_mask": 4,
+        "throttled": false,
+        "power_capped": true
+      },
+      "after_copy": {
+        "sm_clock_mhz": 1590,
+        "mem_clock_mhz": 5000,
+        "temp_c": 66,
+        "util_pct": 99,
+        "throttle_mask": 0,
+        "throttled": false,
+        "power_capped": false
+      }
+    },
+    {
+      "repeat": 1,
+      "cooldown_waited_s": 60.4,
+      "before": {
+        "sm_clock_mhz": 585,
+        "mem_clock_mhz": 5000,
+        "temp_c": 64,
+        "util_pct": 0,
+        "throttle_mask": 0,
+        "throttled": false,
+        "power_capped": false
+      },
+      "after_gemm": {
+        "sm_clock_mhz": 1095,
+        "mem_clock_mhz": 5000,
+        "temp_c": 68,
+        "util_pct": 99,
+        "throttle_mask": 4,
+        "throttled": false,
+        "power_capped": true
+      },
+      "after_copy": {
+        "sm_clock_mhz": 1590,
+        "mem_clock_mhz": 5000,
+        "temp_c": 74,
+        "util_pct": 97,
+        "throttle_mask": 0,
+        "throttled": false,
+        "power_capped": false
+      }
+    },
+    {
+      "repeat": 2,
+      "cooldown_waited_s": 60.4,
+      "before": {
+        "sm_clock_mhz": 585,
+        "mem_clock_mhz": 5000,
+        "temp_c": 70,
+        "util_pct": 0,
+        "throttle_mask": 0,
+        "throttled": false,
+        "power_capped": false
+      },
+      "after_gemm": {
+        "sm_clock_mhz": 1095,
+        "mem_clock_mhz": 5000,
+        "temp_c": 74,
+        "util_pct": 100,
+        "throttle_mask": 4,
+        "throttled": false,
+        "power_capped": true
+      },
+      "after_copy": {
+        "sm_clock_mhz": 1590,
+        "mem_clock_mhz": 5000,
+        "temp_c": 80,
+        "util_pct": 100,
+        "throttle_mask": 0,
+        "throttled": false,
+        "power_capped": false
+      }
+    }
+  ],
+  "max_spread_pct": 6.85,
+  "stable": false,
+  "throttled": false,
+  "power_capped": true,
+  "gpu_shared": false
+}

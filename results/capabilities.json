@@ -1,0 +1,91 @@
+{
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "python_version": "3.13.16",
+  "dry_run": false,
+  "nvml": {
+    "supported": true,
+    "device_name": "Tesla T4",
+    "uuid": {
+      "supported": true,
+      "sample": "GPU-7ef71610-d801-67bd-5beb-d45dcf385141"
+    },
+    "power_mw": {
+      "supported": true,
+      "sample": "15470"
+    },
+    "total_energy_mj": {
+      "supported": true,
+      "sample": "49110528"
+    },
+    "sm_clock_mhz": {
+      "supported": true,
+      "sample": "300"
+    },
+    "mem_clock_mhz": {
+      "supported": true,
+      "sample": "405"
+    },
+    "temp_c": {
+      "supported": true,
+      "sample": "73"
+    },
+    "throttle_reasons": {
+      "supported": true,
+      "sample": "1"
+    }
+  },
+  "torch": {
+    "supported": true,
+    "torch_version": "2.14.1+cu130",
+    "cuda_available": true,
+    "cudnn_version": 92800,
+    "channels_last": {
+      "supported": true
+    },
+    "cuda_graph": {
+      "supported": true,
+      "output_shape": [
+        1,
+        8,
+        16,
+        16
+      ]
+    },
+    "torch_compile_inductor": {
+      "supported": true
+    },
+    "torch_compile_no_cudagraphs": {
+      "supported": false,
+      "reason": "Either mode or options can be specified, but both can't be specified at the same time."
+    },
+    "device_name": "Tesla T4",
+    "compute_capability": "7.5"
+  },
+  "packages": {
+    "torchvision": {
+      "supported": true,
+      "version": "0.29.1+cu130"
+    },
+    "ultralytics": {
+      "supported": true,
+      "version": "8.4.220"
+    },
+    "transformers": {
+      "supported": true,
+      "version": "5.22.1"
+    },
+    "datasets": {
+      "supported": true,
+      "version": "4.8.5"
+    },
+    "yaml": {
+      "supported": true,
+      "version": "6.0.3"
+    },
+    "bert_sst2_checkpoint": {
+      "supported": true,
+      "repo_id": "textattack/bert-base-uncased-SST-2",
+      "revision": "95f0f6f859b35c8ff0863ae3cd4e2dbc702c0ae2"
+    }
+  }
+}

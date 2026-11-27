@@ -1,0 +1,109 @@
+{
+  "model": "yolov8n",
+  "batch_size": 1,
+  "precision": "fp32",
+  "variant": "eager",
+  "n_steps": 10,
+  "kernels_per_step": 264.0,
+  "kernel_ms_per_step": 3.7863445000000002,
+  "tensor_core_pct": 0.0,
+  "cuda_core_gemm_pct": 31.072,
+  "winograd_pct": 38.806,
+  "layout_pct": 0.533,
+  "elementwise_pct": 29.152,
+  "other_pct": 0.437,
+  "sm_clock_mhz": 900,
+  "build_s": 0.0,
+  "gpu_before": {
+    "sm_clock_mhz": 1335,
+    "mem_clock_mhz": 5000,
+    "temp_c": 76,
+    "util_pct": 40,
+    "throttle_mask": 0,
+    "throttled": false,
+    "power_capped": false
+  },
+  "gpu_after": {
+    "sm_clock_mhz": 900,
+    "mem_clock_mhz": 5000,
+    "temp_c": 75,
+    "util_pct": 0,
+    "throttle_mask": 0,
+    "throttled": false,
+    "power_capped": false
+  },
+  "top_kernels": [
+    {
+      "kernel_name": "_5x_cudnn_volta_scudnn_winograd_128x128_ldg1_ldg4_relu_tile148t_nt_v1",
+      "group": "winograd",
+      "ms_per_step": 1.354178,
+      "calls_per_step": 32.0
+    },
+    {
+      "kernel_name": "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::silu_kernel(at::TensorIteratorBase&)::{lambda()#1}::operator()() const::{la",
+      "group": "elementwise",
+      "ms_per_step": 0.28089780000000003,
+      "calls_per_step": 57.0
+    },
+    {
+      "kernel_name": "void cudnn::bn_fw_inf_1C11_kernel_NCHW_flat<float, float, 4, true>(float, float, float const*, float*, float const*, float const*, float const*, float const*, f",
+      "group": "elementwise",
+      "ms_per_step": 0.21513670000000001,
+      "calls_per_step": 15.0
+    },
+    {
+      "kernel_name": "volta_sgemm_128x64_nn",
+      "group": "cuda_core_gemm",
+      "ms_per_step": 0.1921415,
+      "calls_per_step": 7.0
+    },
+    {
+      "kernel_name": "volta_sgemm_128x32_nn",
+      "group": "cuda_core_gemm",
+      "ms_per_step": 0.1888203,
+      "calls_per_step": 8.0
+    },
+    {
+      "kernel_name": "void at::native::(anonymous namespace)::CatArrayBatchedCopy_vectorized<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned int, 2, 128, 1, 16, 4>(char*,",
+      "group": "elementwise",
+      "ms_per_step": 0.1843568,
+      "calls_per_step": 14.0
+    },
+    {
+      "kernel_name": "void cudnn::bn_fw_inf_1C11_kernel_NCHW<float, float, true, 1>(float, float, cudnnTensorStruct, float const*, cudnnTensorStruct, float*, cudnnTensorStruct, float",
+      "group": "elementwise",
+      "ms_per_step": 0.17220180000000002,
+      "calls_per_step": 42.0
+    },
+    {
+      "kernel_name": "void implicit_convolve_sgemm<float, float, int, 128, 5, 5, 3, 3, 3, 1, false, false, true>(int, int, int, float const*, int, float*, float const*, kernel_conv_p",
+      "group": "cuda_core_gemm",
+      "ms_per_step": 0.1695951,
+      "calls_per_step": 4.0
+    },
+    {
+      "kernel_name": "_5x_cudnn_volta_scudnn_128x64_relu_xregs_large_nn_v1",
+      "group": "cuda_core_gemm",
+      "ms_per_step": 0.1481527,
+      "calls_per_step": 2.0
+    },
+    {
+      "kernel_name": "void cudnn::winograd::generateWinogradTilesKernel<0, float, float>(cudnn::winograd::GenerateWinogradTilesParams<float, float>)",
+      "group": "winograd",
+      "ms_per_step": 0.1149335,
+      "calls_per_step": 32.0
+    }
+  ],
+  "unclassified_kernels": [
+    "void cask__5x_cudnn::computeOffsetsKernel<false, false>(cask__5x_cudnn::ComputeOffsetsParams)"
+  ],
+  "env": {
+    "gpu": "Tesla T4",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cudnn": 92800,
+    "cudnn_allow_tf32": true,
+    "matmul_allow_tf32": false
+  },
+  "other_gpu_processes": []
+}
