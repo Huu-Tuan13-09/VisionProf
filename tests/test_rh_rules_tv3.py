@@ -105,3 +105,21 @@ def test_engine_evaluates_rh_rules_from_mock_tn8_dir() -> None:
         assert results["RH-03"].status == RuleStatus.PASS
         assert results["RH-04"].status == RuleStatus.WARN
         assert results["RH-05"].status == RuleStatus.WARN
+
+
+def test_engine_verifies_real_rtx4060_tv1_case_studies() -> None:
+    """RH-02 and RH-05 match real TV1 RTX 4060 findings on Case A and Case C."""
+    base = Path("results/rtx4060_laptop")
+    if not base.exists():
+        return
+    eng = DiagnosticEngine()
+
+    res_a_eager = {r.rule_id: r for r in eng.evaluate_directory(base / "resnet50/TN8/bs1_fp16_eager")}
+    assert res_a_eager["RH-02"].status == RuleStatus.FAIL
+    assert res_a_eager["RH-05"].status == RuleStatus.PASS  # explained by TV1 reason_detail
+
+    res_a_cl = {r.rule_id: r for r in eng.evaluate_directory(base / "resnet50/TN8/bs1_fp16_channels_last")}
+    assert res_a_cl["RH-02"].status == RuleStatus.PASS
+
+    res_c_eager = {r.rule_id: r for r in eng.evaluate_directory(base / "bert_base/TN8/bs1_fp16_eager")}
+    assert res_c_eager["RH-02"].status == RuleStatus.PASS

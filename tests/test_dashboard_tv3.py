@@ -44,3 +44,29 @@ def test_case_studies_cover_three_core_models() -> None:
     """Case Study page defines all 3 core shared models (A, B, C)."""
     models = {info["model"] for info in CASE_STUDIES.values()}
     assert models == {"resnet50", "yolov8n", "bert_base"}
+
+
+def test_roofline_reads_real_tv1_nested_calibration_and_csv() -> None:
+    """_resolve_roofline_ceilings and make_roofline_chart accept real TV1 rtx4060 data."""
+    import json
+    from pathlib import Path
+
+    cal_path = Path("results/rtx4060_laptop/hw_calibration.json")
+    roof_path = Path("results/rtx4060_laptop/resnet50/TN8/bs1_fp16_eager/roofline.csv")
+    if not (cal_path.exists() and roof_path.exists()):
+        return
+
+    cal = json.loads(cal_path.read_text(encoding="utf-8"))
+    peak, bw, lbl = _resolve_roofline_ceilings({"name": "RTX 4060"}, precision="fp16", hw_calibration=cal)
+    assert peak > 25000.0
+    assert 150.0 < bw < 200.0
+    assert "FP16" in lbl
+
+    try:
+        import pandas as pd
+    except ImportError:
+        return
+    df = pd.read_csv(roof_path)
+    fig = make_roofline_chart(df, {"name": "RTX 4060 Laptop"}, precision="fp16", hw_calibration=cal)
+    if fig is not None:
+        assert "FP16 Tensor Core" in fig.layout.title.text

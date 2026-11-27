@@ -1,10 +1,15 @@
 """Hardware diagnostic rules (RH-01 to RH-05) for VisionProf (T3.4)."""
 
-import csv
-import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from src.analyzer.rules.hw_artifacts import (
+    infer_precision_and_variant,
+    load_kernel_group_pcts,
+    load_over_roof_layers,
+    load_sm_clock_p50,
+    read_json_safe,
+)
 from src.core.constants import RuleStatus
 from src.core.types import RuleResult
 
@@ -164,7 +169,7 @@ def check_rh05_nominal_roof_outlier(
     if over_roof_layers is None:
         return RuleResult(
             "RH-05", RuleStatus.SKIPPED, "Nominal Roofline Outliers",
-            "Requires layers_summary.csv with efficiency_pct.",
+            "Requires roofline.csv or layers_summary.csv with efficiency_pct.",
         )
     ab_ref = "TN8: eager vs channels_last/compile (T1.3 & T1.5 kernel attribution)"
     if not over_roof_layers:
@@ -199,52 +204,21 @@ def check_rh05_nominal_roof_outlier(
     )
 
 
-def _read_json_safe(path: Path) -> Dict[str, Any]:
-    if not path.exists() or path.stat().st_size == 0:
-        return {}
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-
-
 def evaluate_hardware_rules(
     run_dir: Path, summary_data: Dict[str, Any], config_data: Dict[str, Any]
 ) -> List[RuleResult]:
-    """Load TN8/T1 artifacts in run_dir and evaluate RH-01 to RH-05."""
-    layer_meta = _read_json_safe(run_dir / "layer_meta.json")
+    """Load TV1/TV2 artifacts in run_dir and evaluate RH-01 to RH-05."""
+    vk_data = read_json_safe(run_dir / "variant_kernels.json")
+    precision, variant = infer_precision_and_variant(run_dir, summary_data, config_data, vk_data)
     gpu_idle = summary_data.get("gpu_idle_pct")
-    variant = str(summary_data.get("variant", "eager"))
-    precision = str(config_data.get("precision", summary_data.get("precision", "fp32")))
-
-    tc_pct = layer_meta.get("tensor_core_pct")
-    layout_pct = layer_meta.get("layout_pct")
-    if tc_pct is None and (run_dir / "kernels.csv").exists():
-        tc_pct, layout_pct = _aggregate_kernels_csv(run_dir / "kernels.csv")
-
-    over_roof: Optional[List[Tuple[str, float, str]]] = None
-    ls_path = run_dir / "layers_summary.csv"
-    if ls_path.exists() and ls_path.stat().st_size > 0:
-        over_roof = []
-        with open(ls_path, "r", encoding="utf-8") as fh:
-            for row in csv.DictReader(fh):
-                eff = float(row.get("efficiency_pct") or 0.0)
-                if eff > 100.0:
-                    reason = row.get("over_roof_reason") or row.get("reason") or ""
-                    over_roof.append((row.get("layer_name", ""), eff, reason))
+    tc_pct, layout_pct = load_kernel_group_pcts(run_dir)
+    sm_clock = load_sm_clock_p50(run_dir, summary_data, vk_data)
+    over_roof = load_over_roof_layers(run_dir)
 
     return [
         check_rh01_launch_bound(float(gpu_idle) if gpu_idle is not None else None, variant),
-        check_rh02_tensor_core_usage(
-            float(tc_pct) if tc_pct is not None else None,
-            float(layout_pct) if layout_pct is not None else None,
-            precision,
-        ),
-        check_rh03_thermal_throttle(
-            summary_data.get("throttled"),
-            float(summary_data["sm_clock_mhz_p50"])
-            if summary_data.get("sm_clock_mhz_p50") is not None else None,
-        ),
+        check_rh02_tensor_core_usage(tc_pct, layout_pct, precision),
+        check_rh03_thermal_throttle(summary_data.get("throttled"), sm_clock),
         check_rh04_energy_efficiency(
             float(summary_data["energy_j_per_sample"])
             if summary_data.get("energy_j_per_sample") is not None else None,
@@ -255,22 +229,3 @@ def evaluate_hardware_rules(
         ),
         check_rh05_nominal_roof_outlier(over_roof),
     ]
-
-
-def _aggregate_kernels_csv(kernels_path: Path) -> Tuple[Optional[float], Optional[float]]:
-    """Fallback compute tensor_core_pct and layout_pct directly from kernels.csv."""
-    total = 0.0
-    tc = 0.0
-    layout = 0.0
-    with open(kernels_path, "r", encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            dur = float(row.get("duration_ms") or row.get("dur_ms") or 0.0)
-            grp = str(row.get("group") or "").lower()
-            total += dur
-            if grp == "tensor_core":
-                tc += dur
-            elif grp == "layout":
-                layout += dur
-    if total <= 0.0:
-        return None, None
-    return round(100.0 * tc / total, 2), round(100.0 * layout / total, 2)
