@@ -6,11 +6,24 @@ from html import escape
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-import pandas as pd
-import plotly.express as px
-import plotly.graph_objects as go
-import plotly.io as pio
-import streamlit as st
+try:
+    import pandas as pd
+except ImportError:  # pragma: no cover
+    pd = None  # type: ignore[assignment]
+
+try:
+    import plotly.express as px
+    import plotly.graph_objects as go
+    import plotly.io as pio
+except ImportError:  # pragma: no cover
+    px = None  # type: ignore[assignment]
+    go = None  # type: ignore[assignment]
+    pio = None  # type: ignore[assignment]
+
+try:
+    import streamlit as st
+except ImportError:  # pragma: no cover
+    st = None  # type: ignore[assignment]
 
 from src.dashboard.styles import apply_styles
 

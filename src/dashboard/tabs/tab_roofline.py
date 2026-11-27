@@ -71,10 +71,30 @@ def render(results_dir: Path) -> None:
             st.warning(f"Không đọc được dữ liệu đồ thị Roofline: {exc}")
             return
         if meta.get("hardware"):
+            cfg_path = selected_file.with_name("config.json")
+            precision = meta.get("precision", "fp16" if "fp16" in path_str.lower() else "fp32")
+            if cfg_path.exists():
+                try:
+                    precision = json.loads(cfg_path.read_text(encoding="utf-8")).get("precision", precision)
+                except (OSError, ValueError):
+                    pass
+            cal_data = None
+            for cal_cand in (
+                selected_file.with_name("hw_calibration.json"),
+                results_dir / device / "hw_calibration.json",
+            ):
+                if cal_cand.exists():
+                    try:
+                        cal_data = json.loads(cal_cand.read_text(encoding="utf-8"))
+                        break
+                    except (OSError, ValueError):
+                        pass
             st.subheader("Layer trên đường Roofline")
-            st.caption("Mỗi điểm là một layer. Di chuột để xem FLOPs, thời gian và hiệu suất; "
-                       "đường trần biểu diễn giới hạn phần cứng.")
-            fig = make_roofline_chart(summary, meta["hardware"])
+            st.caption("Mỗi điểm là một layer. Di chuột để xem FLOPs, thời gian, hiệu suất "
+                       "và giải thích nếu vượt trần danh nghĩa.")
+            fig = make_roofline_chart(
+                summary, meta["hardware"], precision=precision, hw_calibration=cal_data
+            )
             if fig is not None:
                 show_chart(fig, key="roofline_detail")
             st.caption("Thẻ số dùng trung bình mỗi pass; đồ thị dùng bảng layers_summary.csv đã lưu.")

@@ -1,6 +1,7 @@
 """Dashboard tabs package containing view modules for VisionProf."""
 
 from src.dashboard.tabs.tab_ab_test import render as render_ab_test
+from src.dashboard.tabs.tab_case_study import render as render_case_study
 from src.dashboard.tabs.tab_cpu_vs_gpu import render as render_cpu_vs_gpu
 from src.dashboard.tabs.tab_diagnostics import render as render_diagnostics
 from src.dashboard.tabs.tab_layer import render as render_layer
@@ -18,4 +19,5 @@ __all__ = [
     "render_pipeline",
     "render_diagnostics",
     "render_ab_test",
+    "render_case_study",
 ]

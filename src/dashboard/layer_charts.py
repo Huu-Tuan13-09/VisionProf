@@ -2,9 +2,22 @@
 
 from typing import Any, Dict, Optional
 
-import pandas as pd
-import plotly.graph_objects as go
-import streamlit as st
+from typing import Any, Dict, Optional
+
+try:
+    import pandas as pd
+except ImportError:  # pragma: no cover
+    pd = None  # type: ignore[assignment]
+
+try:
+    import plotly.graph_objects as go
+except ImportError:  # pragma: no cover
+    go = None  # type: ignore[assignment]
+
+try:
+    import streamlit as st
+except ImportError:  # pragma: no cover
+    st = None  # type: ignore[assignment]
 
 CPU_HW, GPU_HW = "cpu_laptop", "colab_t4"
 DEVICE_LABELS = {CPU_HW: "CPU laptop", GPU_HW: "GPU Colab T4"}
@@ -62,40 +75,90 @@ def _fig_type_share(share: pd.DataFrame) -> Optional[Any]:
     return fig
 
 
-def make_roofline_chart(summary: pd.DataFrame, hardware: Dict[str, Any]) -> Optional[Any]:
-    """Vẽ Roofline từ bảng layer đã phân tích, giữ nguyên dữ liệu và đỉnh phần cứng."""
+def _resolve_roofline_ceilings(
+    hardware: Dict[str, Any],
+    precision: str = "fp32",
+    hw_calibration: Optional[Dict[str, Any]] = None,
+) -> tuple[float, float, str]:
+    """Resolve peak GFLOP/s and memory bandwidth matching run precision and measured calibration."""
+    cal = hw_calibration or {}
+    prec = (precision or "fp32").lower()
+    is_fp16 = prec == "fp16"
+
+    if is_fp16:
+        peak = (
+            cal.get("peak_gflops_fp16")
+            or cal.get("fp16_tensor_core_gflops")
+            or hardware.get("peak_gflops_fp16")
+            or hardware.get("fp16_tensor_core_gflops")
+            or hardware.get("peak_gflops_fp32", 8100.0)
+        )
+    else:
+        peak = (
+            cal.get("peak_gflops_fp32")
+            or cal.get("fp32_gflops")
+            or hardware.get("peak_gflops_fp32", 8100.0)
+        )
+    bw = (
+        cal.get("bandwidth_gbs")
+        or cal.get("dram_bandwidth_gbs")
+        or hardware.get("bandwidth_gbs", 320.0)
+    )
+    source = "đo thật" if cal else "tham số máy"
+    label = f"{'FP16 Tensor Core' if is_fp16 else 'FP32'} ({source})"
+    return float(peak), float(bw), label
+
+
+def make_roofline_chart(
+    summary: pd.DataFrame,
+    hardware: Dict[str, Any],
+    precision: str = "fp32",
+    hw_calibration: Optional[Dict[str, Any]] = None,
+) -> Optional[Any]:
+    """Vẽ Roofline theo đúng precision và trần đo thật từ hw_calibration.json."""
     if go is None:
         return None
     df = summary[(summary["flops_source"] == "counter") & (summary["time_ms"] > 0)].copy()
     df["group"] = df["layer_type"].map(GROUP_OF).fillna("Khác")
-    peak, bw = hardware.get("peak_gflops_fp32", 8100.0), hardware.get("bandwidth_gbs", 320.0)
+    peak, bw, ceil_label = _resolve_roofline_ceilings(hardware, precision, hw_calibration)
     ridge = peak / bw if bw > 0 else 1.0
     lo = max(min(df["arithmetic_intensity"].min(), 1.0) / 2, 0.05) if not df.empty else 0.1
     hi = max(df["arithmetic_intensity"].max() * 2, ridge * 4) if not df.empty else 1000
     colors = _colors()
     fig = go.Figure()
     fig.add_scatter(
-        x=[lo, ridge, hi], y=[bw * lo, peak, peak], mode="lines", name="Trần Roofline",
+        x=[lo, ridge, hi], y=[bw * lo, peak, peak], mode="lines", name=f"Trần {ceil_label}",
         line=dict(color=_ROOF_INK[_mode()], width=2), hoverinfo="skip",
     )
     for g in GROUPS:
         sub = df[df["group"] == g]
         if sub.empty:
             continue
+        reason_col = (
+            sub["over_roof_reason"].fillna("")
+            if "over_roof_reason" in sub.columns
+            else pd.Series([""] * len(sub), index=sub.index)
+        )
+        sub_cd = sub[["layer_name", "layer_type", "time_ms", "efficiency_pct", "bound"]].copy()
+        sub_cd["reason"] = reason_col
         fig.add_scatter(
             x=sub["arithmetic_intensity"], y=sub["achieved_gflops"], mode="markers", name=g,
             marker=dict(size=10, color=colors[g], line=dict(width=2, color="rgba(0,0,0,0)")),
-            customdata=sub[["layer_name", "layer_type", "time_ms", "efficiency_pct", "bound"]],
+            customdata=sub_cd,
             hovertemplate=("<b>%{customdata[0]}</b> (%{customdata[1]})<br>"
                            "AI: %{x:.1f} FLOP/byte · %{y:.0f} GFLOP/s<br>"
-                           "%{customdata[2]:.3f} ms · hiệu suất %{customdata[3]:.0f}% · %{customdata[4]}-bound<extra></extra>"),
+                           "%{customdata[2]:.3f} ms · hiệu suất %{customdata[3]:.0f}% · %{customdata[4]}-bound"
+                           "<br>%{customdata[5]}<extra></extra>"),
         )
     fig.update_layout(
         height=460, margin=dict(l=20, r=20, t=100, b=25),
         xaxis=dict(type="log", dtick=1, exponentformat="none", title="Cường độ tính toán (FLOP / byte)"),
         yaxis=dict(type="log", dtick=1, exponentformat="none", title="Tốc độ tính đạt được (GFLOP/s)"),
         legend=dict(orientation="h", y=1.04, x=0),
-        title=dict(text=f"{hardware.get('name', 'Device')} · trần {peak / 1000:.1f} TFLOP/s, {bw:.0f} GB/s · điểm gãy ≈ {ridge:.0f} FLOP/byte", font=dict(size=13)),
+        title=dict(
+            text=f"{hardware.get('name', 'Device')} · {ceil_label}: {peak / 1000:.1f} TFLOP/s, {bw:.0f} GB/s · điểm gãy ≈ {ridge:.0f} FLOP/byte",
+            font=dict(size=13),
+        ),
     )
     return fig
 

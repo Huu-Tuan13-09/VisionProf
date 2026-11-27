@@ -22,11 +22,11 @@ class TestDiagnosticEngine:
     """Tests for DiagnosticEngine evaluate_directory() with various artifact combinations."""
 
     def test_empty_dir_returns_19_rules(self) -> None:
-        """All 19 rules must be returned even when no artifacts exist."""
+        """All 24 rules (19 v2.0 + 5 RH hardware rules) must be returned when no artifacts exist."""
         with tempfile.TemporaryDirectory() as tmp_dir:
             engine = DiagnosticEngine()
             results = engine.evaluate_directory(Path(tmp_dir))
-        assert len(results) == 19
+        assert len(results) == 24
 
     def test_missing_layers_csv_skipped(self) -> None:
         """Layer-dependent rules must be SKIPPED when layers.csv is absent."""
