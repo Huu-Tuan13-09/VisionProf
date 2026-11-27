@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "metric_name": "mAP50_95_pct",
+  "dataset_name": "coco128",
+  "sample_count": 128,
+  "sample_list_hash": "31251d53864d51cf",
+  "baseline_score": 44.0372,
+  "variant_score": 44.0372,
+  "score_drop": 0.0,
+  "map50_baseline": 59.0233,
+  "map50_variant": 59.0233,
+  "map50_drop": 0.0,
+  "agreement_pct": null,
+  "cosine_similarity": 1.000003,
+  "reason": null
+}

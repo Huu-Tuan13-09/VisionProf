@@ -1,0 +1,103 @@
+{
+  "device": "rtx4060_laptop",
+  "precision": "fp32",
+  "num_images": 128,
+  "rounds": 3,
+  "measure_per_round": 50,
+  "ab_pinned_vs_baseline": {
+    "speedup": 1.006,
+    "cliffs_delta": 0.1785,
+    "mann_whitney_u": 13258.0,
+    "p_value": 0.007535197555930689,
+    "statistically_significant": true,
+    "sample_count_a": 150,
+    "sample_count_b": 150,
+    "median_a_ms": 12.8151,
+    "median_b_ms": 12.3123,
+    "median_diff_ms": 0.5028,
+    "ci_low_ms": 0.0354,
+    "ci_high_ms": 0.984,
+    "ci_level": 0.95,
+    "ci_contains_zero": false,
+    "statistically_faster": true,
+    "num_rounds": 3,
+    "meets_min_rounds": true,
+    "round_median_diffs_ms": [
+      -0.0072,
+      0.8349,
+      -0.4985
+    ],
+    "consistent_faster_rounds": 1
+  },
+  "ab_gpu_pipeline_vs_baseline": {
+    "speedup": 1.0945,
+    "cliffs_delta": 0.4779,
+    "mann_whitney_u": 16626.0,
+    "p_value": 8.341860965505834e-13,
+    "statistically_significant": true,
+    "sample_count_a": 150,
+    "sample_count_b": 150,
+    "median_a_ms": 12.8151,
+    "median_b_ms": 11.5511,
+    "median_diff_ms": 1.264,
+    "ci_low_ms": 0.7953,
+    "ci_high_ms": 1.7018,
+    "ci_level": 0.95,
+    "ci_contains_zero": false,
+    "statistically_faster": true,
+    "num_rounds": 3,
+    "meets_min_rounds": true,
+    "round_median_diffs_ms": [
+      0.4628,
+      1.7132,
+      1.5467
+    ],
+    "consistent_faster_rounds": 3
+  },
+  "detection_parity": {
+    "pinned_async": {
+      "num_images": 50,
+      "ref_total_boxes": 249,
+      "cand_total_boxes": 249,
+      "matched_boxes": 249,
+      "box_match_rate": 1.0,
+      "mean_score_diff": 0.0,
+      "iou_threshold": 0.9
+    },
+    "gpu_pipeline": {
+      "num_images": 50,
+      "ref_total_boxes": 249,
+      "cand_total_boxes": 249,
+      "matched_boxes": 249,
+      "box_match_rate": 1.0,
+      "mean_score_diff": 0.00026,
+      "iou_threshold": 0.9
+    }
+  },
+  "stage_summaries_ms": {
+    "cpu_baseline": {
+      "disk_read": 0.0997,
+      "decode": 2.0997,
+      "preprocess": 0.9085,
+      "nms_postprocess": 1.7825,
+      "h2d_transfer": 1.2204,
+      "model_forward": 10.7484
+    },
+    "pinned_async": {
+      "disk_read": 0.0811,
+      "decode": 1.7191,
+      "preprocess": 0.6252,
+      "nms_postprocess": 1.5239,
+      "h2d_transfer": 1.0659,
+      "model_forward": 7.3722
+    },
+    "gpu_pipeline": {
+      "disk_read": 0.0736,
+      "decode": 1.9231,
+      "h2d_transfer": 0.6224,
+      "preprocess": 0.4335,
+      "model_forward": 7.7827,
+      "nms_postprocess": 1.6913
+    }
+  }
+}

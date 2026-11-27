@@ -5,88 +5,93 @@
   "variant": "compile",
   "n_steps": 10,
   "kernels_per_step": 161.0,
-  "kernel_ms_per_step": 60.131688000000004,
-  "tensor_core_pct": 54.87,
-  "cuda_core_gemm_pct": 2.506,
+  "kernel_ms_per_step": 51.835958500000004,
+  "tensor_core_pct": 53.81,
+  "cuda_core_gemm_pct": 2.72,
   "winograd_pct": 0.0,
-  "layout_pct": 1.123,
-  "elementwise_pct": 34.81,
-  "other_pct": 6.69,
-  "sm_clock_mhz": 2505.0,
-  "build_s": 15.135,
+  "layout_pct": 1.263,
+  "elementwise_pct": 35.159,
+  "other_pct": 7.048,
+  "sm_clock_mhz": 2505,
+  "builder": "tn8",
+  "build_s": 10.067,
   "gpu_before": {
-    "sm_clock_mhz": 2505.0,
-    "mem_clock_mhz": 6001.0,
-    "temp_c": 73.0,
-    "util_pct": 98.0,
-    "power_w": 68.96
+    "sm_clock_mhz": 2505,
+    "mem_clock_mhz": 6001,
+    "temp_c": 69,
+    "util_pct": 98,
+    "throttle_mask": 4,
+    "throttled": false,
+    "power_capped": true
   },
   "gpu_after": {
-    "sm_clock_mhz": 2505.0,
-    "mem_clock_mhz": 6001.0,
-    "temp_c": 67.0,
-    "util_pct": 78.0,
-    "power_w": 63.61
+    "sm_clock_mhz": 2505,
+    "mem_clock_mhz": 6001,
+    "temp_c": 69,
+    "util_pct": 98,
+    "throttle_mask": 4,
+    "throttled": false,
+    "power_capped": true
   },
   "top_kernels": [
     {
       "kernel_name": "sm80_xmma_fprop_implicit_gemm_tf32f32_tf32f32_f32_nhwckrsc_nhwc_tilesize128x128x16_stage4_warpsize2x2x1_g1_tensor16x8x8_execute_kernel__5x_cudnn",
       "group": "tensor_core",
-      "ms_per_step": 11.154222100000002,
+      "ms_per_step": 9.5757868,
       "calls_per_step": 14.0
     },
     {
       "kernel_name": "void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_64x256_16x4_tn_align4>(cutlass_80_tensorop_s1688gemm_64x256_16x4_tn_align4::Params)",
       "group": "tensor_core",
-      "ms_per_step": 8.894919699999999,
+      "ms_per_step": 7.3691417,
       "calls_per_step": 15.0
     },
     {
       "kernel_name": "triton_poi_fused__native_batch_norm_legit_no_training_add_relu_7",
       "group": "elementwise",
-      "ms_per_step": 4.6534733,
+      "ms_per_step": 4.1074164,
       "calls_per_step": 2.0
     },
     {
       "kernel_name": "void cudnn::engines_precompiled::convertTensor_kernel<float, float, float, (cudnnKernelDataType_t)2>(float, float const*, float, float*, unsigned long)",
       "group": "other",
-      "ms_per_step": 4.0362706,
+      "ms_per_step": 3.6554290000000003,
       "calls_per_step": 36.0
     },
     {
       "kernel_name": "void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_128x128_16x5_tn_align4>(cutlass_80_tensorop_s1688gemm_128x128_16x5_tn_align4::Params)",
       "group": "tensor_core",
-      "ms_per_step": 3.4736615,
+      "ms_per_step": 3.1405385,
       "calls_per_step": 4.0
     },
     {
       "kernel_name": "triton_poi_fused__native_batch_norm_legit_no_training_add_relu_12",
       "group": "elementwise",
-      "ms_per_step": 3.4724120999999997,
+      "ms_per_step": 2.9893422999999997,
       "calls_per_step": 3.0
     },
     {
       "kernel_name": "triton_poi_fused__native_batch_norm_legit_no_training_add_relu_17",
       "group": "elementwise",
-      "ms_per_step": 2.4574784000000003,
+      "ms_per_step": 2.2155924,
       "calls_per_step": 5.0
     },
     {
       "kernel_name": "triton_poi_fused__native_batch_norm_legit_no_training_add_relu_6",
       "group": "elementwise",
-      "ms_per_step": 2.283353,
+      "ms_per_step": 1.9429146,
       "calls_per_step": 1.0
     },
     {
       "kernel_name": "void cutlass__5x_cudnn::Kernel<cutlass_tensorop_s1688fprop_optimized_tf32_128x64_16x6_nhwc_align4>(cutlass_tensorop_s1688fprop_optimized_tf32_128x64_16x6_nhwc_a",
       "group": "tensor_core",
-      "ms_per_step": 2.2321971,
+      "ms_per_step": 1.7852483,
       "calls_per_step": 3.0
     },
     {
       "kernel_name": "void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_64x128_32x3_tn_align4>(cutlass_80_tensorop_s1688gemm_64x128_32x3_tn_align4::Params)",
       "group": "tensor_core",
-      "ms_per_step": 1.8359278999999997,
+      "ms_per_step": 1.5651427,
       "calls_per_step": 5.0
     }
   ],
@@ -101,7 +106,5 @@
     "cudnn_allow_tf32": true,
     "matmul_allow_tf32": false
   },
-  "other_gpu_processes": [
-    4114191
-  ]
+  "other_gpu_processes": []
 }

@@ -4,94 +4,99 @@
   "precision": "fp32",
   "variant": "compile",
   "n_steps": 10,
-  "kernels_per_step": 225.0,
-  "kernel_ms_per_step": 89.3061685,
-  "tensor_core_pct": 31.327,
-  "cuda_core_gemm_pct": 13.205,
-  "winograd_pct": 3.801,
-  "layout_pct": 8.374,
-  "elementwise_pct": 43.275,
-  "other_pct": 0.018,
-  "sm_clock_mhz": 2490.0,
-  "build_s": 37.123,
+  "kernels_per_step": 274.0,
+  "kernel_ms_per_step": 95.8235865,
+  "tensor_core_pct": 41.886,
+  "cuda_core_gemm_pct": 2.9,
+  "winograd_pct": 0.0,
+  "layout_pct": 1.558,
+  "elementwise_pct": 39.516,
+  "other_pct": 14.14,
+  "sm_clock_mhz": 2520,
+  "builder": "tn8",
+  "build_s": 48.809,
   "gpu_before": {
-    "sm_clock_mhz": 2490.0,
-    "mem_clock_mhz": 6001.0,
-    "temp_c": 81.0,
-    "util_pct": 99.0,
-    "power_w": 90.28
+    "sm_clock_mhz": 2505,
+    "mem_clock_mhz": 6001,
+    "temp_c": 70,
+    "util_pct": 98,
+    "throttle_mask": 4,
+    "throttled": false,
+    "power_capped": true
   },
   "gpu_after": {
-    "sm_clock_mhz": 2490.0,
-    "mem_clock_mhz": 6001.0,
-    "temp_c": 82.0,
-    "util_pct": 82.0,
-    "power_w": 80.27
+    "sm_clock_mhz": 2520,
+    "mem_clock_mhz": 6001,
+    "temp_c": 61,
+    "util_pct": 71,
+    "throttle_mask": 4,
+    "throttled": false,
+    "power_capped": true
   },
   "top_kernels": [
     {
-      "kernel_name": "sm86_xmma_fprop_implicit_gemm_indexed_tf32f32_tf32f32_f32_nhwckrsc_nchw_tilesize128x64x32_stage4_warpsize2x2x1_g1_tensor16x8x8_alignc4_execute_kernel__5x_cudnn",
+      "kernel_name": "void cudnn::engines_precompiled::convertTensor_kernel<float, float, float, (cudnnKernelDataType_t)2>(float, float const*, float, float*, unsigned long)",
+      "group": "other",
+      "ms_per_step": 13.5174962,
+      "calls_per_step": 76.0
+    },
+    {
+      "kernel_name": "void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_64x256_16x4_tn_align4>(cutlass_80_tensorop_s1688gemm_64x256_16x4_tn_align4::Params)",
       "group": "tensor_core",
-      "ms_per_step": 10.3180096,
-      "calls_per_step": 14.0
-    },
-    {
-      "kernel_name": "void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_256x64_16x4_nn_align4>(cutlass_80_tensorop_s1688gemm_256x64_16x4_nn_align4::Params)",
-      "group": "tensor_core",
-      "ms_per_step": 10.0838364,
-      "calls_per_step": 22.0
-    },
-    {
-      "kernel_name": "void cudnn::engines_precompiled::nchwToNhwcKernel<float, float, float, false, true, (cudnnKernelDataType_t)2>(cudnn::engines_precompiled::nchw2nhwc_params_t<flo",
-      "group": "layout",
-      "ms_per_step": 5.2110074,
-      "calls_per_step": 54.0
-    },
-    {
-      "kernel_name": "_5x_cudnn_ampere_scudnn_128x32_relu_small_nn_v1",
-      "group": "cuda_core_gemm",
-      "ms_per_step": 4.3547142,
-      "calls_per_step": 3.0
-    },
-    {
-      "kernel_name": "triton_poi_fused_cat_0",
-      "group": "elementwise",
-      "ms_per_step": 3.6731376000000004,
-      "calls_per_step": 4.0
-    },
-    {
-      "kernel_name": "triton_poi_fused__native_batch_norm_legit_no_training_0",
-      "group": "elementwise",
-      "ms_per_step": 3.39844,
-      "calls_per_step": 8.0
-    },
-    {
-      "kernel_name": "_5x_cudnn_ampere_scudnn_winograd_128x128_ldg1_ldg4_relu_tile148t_nt_v1",
-      "group": "winograd",
-      "ms_per_step": 3.3684722000000002,
-      "calls_per_step": 6.0
-    },
-    {
-      "kernel_name": "sm80_xmma_fprop_implicit_gemm_tf32f32_tf32f32_f32_nhwckrsc_nchw_tilesize128x128x16_stage4_warpsize2x2x1_g1_tensor16x8x8_alignc4_execute_kernel__5x_cudnn",
-      "group": "tensor_core",
-      "ms_per_step": 3.3199765,
-      "calls_per_step": 8.0
+      "ms_per_step": 10.526281,
+      "calls_per_step": 17.0
     },
     {
       "kernel_name": "sm80_xmma_fprop_implicit_gemm_indexed_wo_smem_tf32f32_tf32f32_f32_nhwckrsc_nhwc_tilesize128x32x64_stage1_warpsize4x1x1_g1_tensor16x8x8_alignc4_execute_kernel__5",
       "group": "tensor_core",
-      "ms_per_step": 3.2124340000000005,
-      "calls_per_step": 2.0
+      "ms_per_step": 7.769479700000001,
+      "calls_per_step": 12.0
+    },
+    {
+      "kernel_name": "void cutlass__5x_cudnn::Kernel<cutlass_tensorop_s1688fprop_optimized_tf32_128x64_16x6_nhwc_align4>(cutlass_tensorop_s1688fprop_optimized_tf32_128x64_16x6_nhwc_a",
+      "group": "tensor_core",
+      "ms_per_step": 7.533309600000001,
+      "calls_per_step": 15.0
+    },
+    {
+      "kernel_name": "sm80_xmma_fprop_implicit_gemm_tf32f32_tf32f32_f32_nhwckrsc_nhwc_tilesize128x128x16_stage4_warpsize2x2x1_g1_tensor16x8x8_execute_kernel__5x_cudnn",
+      "group": "tensor_core",
+      "ms_per_step": 6.257348200000001,
+      "calls_per_step": 4.0
+    },
+    {
+      "kernel_name": "sm80_xmma_fprop_implicit_gemm_indexed_wo_smem_tf32f32_tf32f32_f32_nhwckrsc_nhwc_tilesize128x32x64_stage1_warpsize4x1x1_g1_tensor16x8x8_aligna4_alignc8_execute_k",
+      "group": "tensor_core",
+      "ms_per_step": 3.3399233,
+      "calls_per_step": 1.0
     },
     {
       "kernel_name": "triton_poi_fused__native_batch_norm_legit_no_training_silu_2",
       "group": "elementwise",
-      "ms_per_step": 2.5698544,
+      "ms_per_step": 2.5755914,
       "calls_per_step": 1.0
+    },
+    {
+      "kernel_name": "triton_poi_fused__native_batch_norm_legit_no_training_silu_4",
+      "group": "elementwise",
+      "ms_per_step": 2.5441431999999997,
+      "calls_per_step": 2.0
+    },
+    {
+      "kernel_name": "triton_poi_fused__native_batch_norm_legit_no_training_silu_13",
+      "group": "elementwise",
+      "ms_per_step": 2.4517286,
+      "calls_per_step": 4.0
+    },
+    {
+      "kernel_name": "void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_64x64_16x6_tn_align4>(cutlass_80_tensorop_s1688gemm_64x64_16x6_tn_align4::Params)",
+      "group": "tensor_core",
+      "ms_per_step": 2.3211096,
+      "calls_per_step": 7.0
     }
   ],
   "unclassified_kernels": [
-    "void cask__5x_cudnn::computeOffsetsKernel<false, false>(cask__5x_cudnn::ComputeOffsetsParams)"
+    "void cudnn::engines_precompiled::convertTensor_kernel<float, float, float, (cudnnKernelDataType_t)2>(float, float const*, float, float*, unsigned long)"
   ],
   "env": {
     "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
@@ -101,7 +106,5 @@
     "cudnn_allow_tf32": true,
     "matmul_allow_tf32": false
   },
-  "other_gpu_processes": [
-    4114191
-  ]
+  "other_gpu_processes": []
 }

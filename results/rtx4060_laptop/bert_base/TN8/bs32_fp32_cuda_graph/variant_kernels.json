@@ -4,90 +4,95 @@
   "precision": "fp32",
   "variant": "cuda_graph",
   "n_steps": 10,
-  "kernels_per_step": 179.0,
-  "kernel_ms_per_step": 137.38910149999998,
+  "kernels_per_step": 231.0,
+  "kernel_ms_per_step": 120.2086615,
   "tensor_core_pct": 0.0,
-  "cuda_core_gemm_pct": 90.857,
+  "cuda_core_gemm_pct": 89.535,
   "winograd_pct": 0.0,
   "layout_pct": 0.0,
-  "elementwise_pct": 9.143,
+  "elementwise_pct": 10.465,
   "other_pct": 0.0,
-  "sm_clock_mhz": 2310.0,
-  "build_s": 1.99,
+  "sm_clock_mhz": 2205,
+  "builder": "tn8",
+  "build_s": 2.063,
   "gpu_before": {
-    "sm_clock_mhz": 1800.0,
-    "mem_clock_mhz": 6001.0,
-    "temp_c": 81.0,
-    "util_pct": 100.0,
-    "power_w": 86.9
+    "sm_clock_mhz": 2145,
+    "mem_clock_mhz": 6001,
+    "temp_c": 81,
+    "util_pct": 100,
+    "throttle_mask": 36,
+    "throttled": true,
+    "power_capped": true
   },
   "gpu_after": {
-    "sm_clock_mhz": 2310.0,
-    "mem_clock_mhz": 6001.0,
-    "temp_c": 84.0,
-    "util_pct": 93.0,
-    "power_w": 77.59
+    "sm_clock_mhz": 2205,
+    "mem_clock_mhz": 6001,
+    "temp_c": 80,
+    "util_pct": 33,
+    "throttle_mask": 4,
+    "throttled": false,
+    "power_capped": true
   },
   "top_kernels": [
     {
       "kernel_name": "ampere_sgemm_128x64_tn",
       "group": "cuda_core_gemm",
-      "ms_per_step": 117.67892669999999,
+      "ms_per_step": 101.2363535,
       "calls_per_step": 72.0
     },
     {
       "kernel_name": "fmha_cutlassF_f32_aligned_64x64_rf_sm80(PyTorchMemEffAttention::AttentionKernel<float, cutlass::arch::Sm80, true, 64, 64, 64, true, true>::Params)",
       "group": "cuda_core_gemm",
-      "ms_per_step": 8.7241232,
+      "ms_per_step": 7.6523921999999995,
       "calls_per_step": 12.0
     },
     {
       "kernel_name": "void at::native::vectorized_elementwise_kernel<4, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() cons",
       "group": "elementwise",
-      "ms_per_step": 7.1153115,
+      "ms_per_step": 7.0972891,
       "calls_per_step": 12.0
     },
     {
       "kernel_name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, false>(int, at::native::CUDAFunctor_add<float>, st",
       "group": "elementwise",
-      "ms_per_step": 3.5211945,
+      "ms_per_step": 3.4932822999999997,
       "calls_per_step": 25.0
     },
     {
       "kernel_name": "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<float, float, false>(int, float, float const*, float const*, float const*, float*, float*, ",
       "group": "elementwise",
-      "ms_per_step": 1.8440172999999997,
+      "ms_per_step": 1.659085,
       "calls_per_step": 25.0
+    },
+    {
+      "kernel_name": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambd",
+      "group": "elementwise",
+      "ms_per_step": 0.2004064,
+      "calls_per_step": 12.0
     },
     {
       "kernel_name": "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
       "group": "elementwise",
-      "ms_per_step": 0.1288779,
+      "ms_per_step": 0.11840460000000001,
       "calls_per_step": 3.0
     },
     {
       "kernel_name": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<float> >(at::TensorIteratorBase&, at::native::CUDAFun",
       "group": "elementwise",
-      "ms_per_step": 0.0754914,
+      "ms_per_step": 0.07014210000000001,
       "calls_per_step": 1.0
-    },
-    {
-      "kernel_name": "void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<long>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<long>, std::array<c",
-      "group": "elementwise",
-      "ms_per_step": 0.0275935,
-      "calls_per_step": 24.0
     },
     {
       "kernel_name": "ampere_sgemm_64x32_sliced1x4_tn",
       "group": "cuda_core_gemm",
-      "ms_per_step": 0.0274265,
+      "ms_per_step": 0.026909899999999997,
       "calls_per_step": 1.0
     },
     {
-      "kernel_name": "void cublasLt::splitKreduce_kernel<32, 16, int, float, float, float, float, false, float, float, float, true, true, false, false>(cublasLt::cublasSplitKParams<f",
+      "kernel_name": "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<float>, std::array",
       "group": "elementwise",
-      "ms_per_step": 0.0036368000000000004,
-      "calls_per_step": 1.0
+      "ms_per_step": 0.0239071,
+      "calls_per_step": 24.0
     }
   ],
   "unclassified_kernels": [],
@@ -99,7 +104,5 @@
     "cudnn_allow_tf32": true,
     "matmul_allow_tf32": false
   },
-  "other_gpu_processes": [
-    4114191
-  ]
+  "other_gpu_processes": []
 }

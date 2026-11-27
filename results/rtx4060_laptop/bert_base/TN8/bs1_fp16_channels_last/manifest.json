@@ -1,0 +1,15 @@
+{
+  "schema_version": "tn8-v1",
+  "status": "unsupported",
+  "config_hash": "97320a6db659c6a5",
+  "env_fingerprint": "937bce736d4384c6",
+  "session_id": "4380fe62fa7c",
+  "timestamp_utc": "2026-11-27T09:03:23.977193+00:00",
+  "reason": "channels_last is unsupported for NLP/sequence model 'bert_base'.",
+  "artifacts": [
+    "config.json",
+    "env.json",
+    "manifest.json",
+    "complete.json"
+  ]
+}

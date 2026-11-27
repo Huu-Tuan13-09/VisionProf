@@ -4,89 +4,94 @@
   "precision": "fp32",
   "variant": "compile",
   "n_steps": 10,
-  "kernels_per_step": 148.0,
-  "kernel_ms_per_step": 124.6052465,
+  "kernels_per_step": 153.0,
+  "kernel_ms_per_step": 120.8249465,
   "tensor_core_pct": 0.0,
-  "cuda_core_gemm_pct": 92.105,
+  "cuda_core_gemm_pct": 91.903,
   "winograd_pct": 0.0,
-  "layout_pct": 0.0,
-  "elementwise_pct": 7.895,
+  "layout_pct": 0.048,
+  "elementwise_pct": 8.049,
   "other_pct": 0.0,
-  "sm_clock_mhz": 1950.0,
-  "build_s": 7.244,
+  "sm_clock_mhz": 2010,
+  "builder": "tn8",
+  "build_s": 9.318,
   "gpu_before": {
-    "sm_clock_mhz": 1815.0,
-    "mem_clock_mhz": 6001.0,
-    "temp_c": 84.0,
-    "util_pct": 90.0,
-    "power_w": 85.74
+    "sm_clock_mhz": 2160,
+    "mem_clock_mhz": 6001,
+    "temp_c": 81,
+    "util_pct": 98,
+    "throttle_mask": 36,
+    "throttled": true,
+    "power_capped": true
   },
   "gpu_after": {
-    "sm_clock_mhz": 1950.0,
-    "mem_clock_mhz": 6001.0,
-    "temp_c": 84.0,
-    "util_pct": 62.0,
-    "power_w": 81.69
+    "sm_clock_mhz": 2010,
+    "mem_clock_mhz": 6001,
+    "temp_c": 78,
+    "util_pct": 58,
+    "throttle_mask": 4,
+    "throttled": false,
+    "power_capped": true
   },
   "top_kernels": [
     {
       "kernel_name": "ampere_sgemm_64x64_tn",
       "group": "cuda_core_gemm",
-      "ms_per_step": 80.64437290000001,
+      "ms_per_step": 78.953529,
       "calls_per_step": 36.0
     },
     {
       "kernel_name": "ampere_sgemm_128x64_tn",
       "group": "cuda_core_gemm",
-      "ms_per_step": 26.698420400000003,
+      "ms_per_step": 25.1436756,
       "calls_per_step": 36.0
     },
     {
       "kernel_name": "fmha_cutlassF_f32_aligned_64x64_rf_sm80(PyTorchMemEffAttention::AttentionKernel<float, cutlass::arch::Sm80, true, 64, 64, 64, true, true>::Params)",
       "group": "cuda_core_gemm",
-      "ms_per_step": 7.3454415,
+      "ms_per_step": 7.6878853000000005,
       "calls_per_step": 12.0
     },
     {
-      "kernel_name": "triton_poi_fused_addmm_gelu_view_2",
+      "kernel_name": "triton_poi_fused_addmm_gelu_view_3",
       "group": "elementwise",
-      "ms_per_step": 7.0520959,
+      "ms_per_step": 7.050298699999999,
       "calls_per_step": 12.0
     },
     {
-      "kernel_name": "triton_per_fused_add_addmm_native_layer_norm_view_1",
+      "kernel_name": "triton_per_fused_add_addmm_native_layer_norm_view_2",
       "group": "elementwise",
-      "ms_per_step": 2.7013203,
+      "ms_per_step": 2.6716073000000002,
       "calls_per_step": 24.0
+    },
+    {
+      "kernel_name": "triton_poi_fused__scaled_dot_product_efficient_attention__to_copy_add_arange_bitwise_and_expand_ge_index_new_ones_scalar_tensor_transpose_unsqueeze_view_where_1",
+      "group": "layout",
+      "ms_per_step": 0.044286000000000006,
+      "calls_per_step": 2.0
     },
     {
       "kernel_name": "triton_per_fused_add_embedding_expand_gather_native_layer_norm_slice_0",
       "group": "elementwise",
-      "ms_per_step": 0.0480093,
+      "ms_per_step": 0.034904399999999995,
       "calls_per_step": 1.0
     },
     {
       "kernel_name": "void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<long>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<long>, std::array<c",
       "group": "elementwise",
-      "ms_per_step": 0.027198099999999996,
+      "ms_per_step": 0.0284802,
       "calls_per_step": 24.0
     },
     {
       "kernel_name": "ampere_sgemm_128x32_tn",
       "group": "cuda_core_gemm",
-      "ms_per_step": 0.0202083,
+      "ms_per_step": 0.020666200000000003,
       "calls_per_step": 1.0
     },
     {
-      "kernel_name": "void cublasLt::splitKreduce_kernel<32, 16, int, float, float, float, float, false, float, float, float, true, false, false, false>(cublasLt::cublasSplitKParams<",
-      "group": "elementwise",
-      "ms_per_step": 0.0022949999999999997,
-      "calls_per_step": 1.0
-    },
-    {
-      "kernel_name": "triton_poi_fused_addmm_tanh_3",
-      "group": "elementwise",
-      "ms_per_step": 0.0020591999999999997,
+      "kernel_name": "triton_poi_fused__scaled_dot_product_efficient_attention__to_copy_add_arange_bitwise_and_expand_ge_index_new_ones_scalar_tensor_transpose_unsqueeze_view_where_4",
+      "group": "layout",
+      "ms_per_step": 0.0141516,
       "calls_per_step": 1.0
     }
   ],
@@ -99,7 +104,5 @@
     "cudnn_allow_tf32": true,
     "matmul_allow_tf32": false
   },
-  "other_gpu_processes": [
-    4114191
-  ]
+  "other_gpu_processes": []
 }
