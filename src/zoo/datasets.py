@@ -218,7 +218,7 @@ def load_sst2_validation(
     from datasets import load_dataset  # type: ignore
     from transformers import AutoTokenizer
 
-    ds = load_dataset("glue", "sst2", split="validation")
+    ds = load_dataset("nyu-mll/glue", "sst2", split="validation")  # datasets >= 4 bỏ tên cũ "glue"
     tokenizer = AutoTokenizer.from_pretrained(checkpoint_id, revision=revision)
 
     inputs: List[Dict[str, Any]] = []
