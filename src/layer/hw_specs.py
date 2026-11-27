@@ -62,7 +62,10 @@ def estimate_cpu_spec(
     cores = n_cores or (psutil.cpu_count(logical=False) if HAS_PSUTIL else 4) or 4
     freq = max_freq_ghz
     if freq is None and HAS_PSUTIL:
-        f = psutil.cpu_freq()
+        try:
+            f = psutil.cpu_freq()
+        except Exception:
+            f = None
         freq = (f.max or f.current) / 1000.0 if f else 2.5
     freq = freq or 2.5
     peak = cores * freq * flops_per_cycle_per_core

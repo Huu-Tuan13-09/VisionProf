@@ -9,6 +9,16 @@ class DeviceType(str, Enum):
     COLAB_CPU = "colab_cpu"
     COLAB_T4 = "colab_t4"
     CPU_LAPTOP = "cpu_laptop"
+    RTX_4060_LAPTOP = "rtx4060_laptop"
+
+
+class VariantType(str, Enum):
+    """Standard TN8 optimization variants."""
+    EAGER = "eager"
+    CHANNELS_LAST = "channels_last"
+    CUDA_GRAPH = "cuda_graph"
+    COMPILE = "compile"
+    CUDA_GRAPH_CHANNELS_LAST = "cuda_graph+channels_last"
 
 
 class ModelFamily(str, Enum):

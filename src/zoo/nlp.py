@@ -1,7 +1,7 @@
 """Natural Language Processing model adapters: DistilBERT, BERT-base."""
 
 import logging
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 from src.zoo.base import BaseTorchAdapter
 
 logger = logging.getLogger(__name__)
@@ -55,20 +55,39 @@ class BERTBaseAdapter(BaseTorchAdapter):
     name: str = "bert_base"
     family: str = "nlp"
 
-    def load(self, device: str, precision: str = "fp32") -> Any:
+    def load(
+        self,
+        device: str,
+        precision: str = "fp32",
+        weights_mode: str = "random",
+        checkpoint_id: str = "textattack/bert-base-uncased-SST-2",
+        revision: Optional[str] = None,
+    ) -> Any:
         dev = "cuda" if "cuda" in device.lower() or "t4" in device.lower() else "cpu"
-        try:
-            from transformers import BertConfig, BertModel
-            config = BertConfig()
-            model = BertModel(config)
-        except Exception:
-            model = nn.Sequential(
-                nn.Embedding(1000, 256),
-                nn.TransformerEncoder(
-                    nn.TransformerEncoderLayer(d_model=256, nhead=8, batch_first=True),
-                    num_layers=4,
-                ),
-            )
+        if weights_mode == "pretrained":
+            try:
+                from transformers import AutoModelForSequenceClassification
+
+                model = AutoModelForSequenceClassification.from_pretrained(
+                    checkpoint_id, revision=revision
+                )
+            except Exception as exc:
+                raise RuntimeError(
+                    f"Failed to load pretrained BERT SST-2 '{checkpoint_id}': {exc}"
+                ) from exc
+        else:
+            try:
+                from transformers import BertConfig, BertModel
+                config = BertConfig()
+                model = BertModel(config)
+            except Exception:
+                model = nn.Sequential(
+                    nn.Embedding(1000, 256),
+                    nn.TransformerEncoder(
+                        nn.TransformerEncoderLayer(d_model=256, nhead=8, batch_first=True),
+                        num_layers=4,
+                    ),
+                )
         model = model.to(dev)
         if precision == "fp16" and dev == "cuda":
             model = model.half()
