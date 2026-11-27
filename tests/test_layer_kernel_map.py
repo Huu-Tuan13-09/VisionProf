@@ -1,5 +1,8 @@
 """T1.3: kernel grouping by name, kernel -> layer mapping from a trace, kernel vs CUDA Event."""
 
+import tempfile
+from pathlib import Path
+
 import pandas as pd
 import pytest
 import torch
@@ -12,7 +15,7 @@ from src.layer.kernel_trace import (
 )
 
 # Names copied from real traces (RTX 4060 Laptop) plus T4 / Volta-era names cuDNN still ships.
-@pytest.mark.parametrize("name, group", [
+KERNEL_GROUP_CASES = [
     ("void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_256x64_16x4_nn_align4>(...)", "tensor_core"),
     ("sm80_xmma_fprop_implicit_gemm_tf32f32_tf32f32_f32_nhwckrsc_nchw_tilesize128x128x16_stage4", "tensor_core"),
     ("turing_fp16_s1688gemm_fp16_128x128_ldg8_f2f_nn", "tensor_core"),
@@ -34,9 +37,12 @@ from src.layer.kernel_trace import (
     ("triton_per_fused_mean_relu_threshold_backward_52", "elementwise"),
     ("triton_poi_fused_clone_permute_3", "layout"),
     ("void cask__5x_cudnn::computeOffsetsKernel<false, false>(...)", "other"),
-])
-def test_classify_kernel(name, group):
-    assert classify_kernel(name) == group
+]
+
+
+def test_classify_kernel() -> None:
+    wrong = [(n, g, classify_kernel(n)) for n, g in KERNEL_GROUP_CASES if classify_kernel(n) != g]
+    assert not wrong, wrong
 
 
 def test_group_share_and_unknown():
@@ -129,16 +135,18 @@ def test_compare_with_events():
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="needs CUDA")
-def test_profile_kernels_on_gpu(tmp_path):
-    from src.layer.kernel_map import profile_kernels
+def test_profile_kernels_on_gpu() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_path = Path(tmp)
+        from src.layer.kernel_map import profile_kernels
 
-    act = nn.ReLU()
-    model = nn.Sequential(nn.Conv2d(3, 16, 3), act, nn.Conv2d(16, 16, 3), act).cuda().eval()
-    k = profile_kernels(model, torch.randn(4, 3, 32, 32, device="cuda"), tmp_path / "t.json", 2, 3)
-    assert set(k["step"]) and k["step"].nunique() == 3
-    named = k[k["layer_name"] != ""]
-    assert {"0", "2"} <= set(named["layer_name"]) and set(named.loc[named["layer_name"] == "1", "call_index"]) == {0, 1}
-    assert len(named) / len(k) > 0.9
+        act = nn.ReLU()
+        model = nn.Sequential(nn.Conv2d(3, 16, 3), act, nn.Conv2d(16, 16, 3), act).cuda().eval()
+        k = profile_kernels(model, torch.randn(4, 3, 32, 32, device="cuda"), tmp_path / "t.json", 2, 3)
+        assert set(k["step"]) and k["step"].nunique() == 3
+        named = k[k["layer_name"] != ""]
+        assert {"0", "2"} <= set(named["layer_name"]) and set(named.loc[named["layer_name"] == "1", "call_index"]) == {0, 1}
+        assert len(named) / len(k) > 0.9
 
 
 def test_match_stats_empty_is_none():
