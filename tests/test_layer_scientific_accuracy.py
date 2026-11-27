@@ -196,6 +196,9 @@ def test_cuda_layer_time_matches_reference_event() -> None:
         plugin.attach(model, "cuda")
         for i in range(20):
             torch.cuda.synchronize()
+            # Prefill như plugin: không có _sleep, start ghi lúc GPU rảnh nên tham chiếu cộng thêm
+            # quãng chờ CPU gửi lệnh (WSL dao động 0–0.7 ms) và test trượt ~2/5 lần.
+            torch.cuda._sleep(2_000_000)
             start.record()
             layer(x)          # hook không ghi ngoài start()/stop()
             end.record()
@@ -206,12 +209,12 @@ def test_cuda_layer_time_matches_reference_event() -> None:
             plugin.stop()
         plugin.detach()
 
-    df = plugin.to_dataframe()
-    measured = float(df["raw_time_ms"].median())
-    reference = float(torch.tensor(refs).median())
+    df = plugin.to_dataframe().sort_values("iteration")
+    # So từng cặp liền nhau (cùng xung nhịp, cùng mức tranh GPU với tiến trình khác), lấy trung vị tỉ lệ.
+    ratios = torch.tensor(df["raw_time_ms"].tolist()) / torch.tensor(refs)
     assert len(df) == 20
     assert set(df["timing_backend"]) == {"cuda_event"}
-    assert measured == pytest.approx(reference, rel=0.15)
+    assert float(ratios.median()) == pytest.approx(1.0, rel=0.15)
 
 
 @pytest.mark.skipif(not CUDA, reason="Không có GPU CUDA")
