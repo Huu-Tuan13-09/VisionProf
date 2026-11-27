@@ -1,0 +1,74 @@
+schema_version: tn8-v1
+total_configs: 52
+precision_mode: model_half
+bert_checkpoint_id: textattack/bert-base-uncased-SST-2
+bert_checkpoint_revision: null # Pin exact commit SHA after Task 1 Colab T4 probe
+
+blocks:
+  1:
+    name: resnet50_core
+    configs:
+      - {model: resnet50, batch_size: 1, precision: fp32, variant: eager}
+      - {model: resnet50, batch_size: 1, precision: fp32, variant: channels_last}
+      - {model: resnet50, batch_size: 1, precision: fp32, variant: cuda_graph}
+      - {model: resnet50, batch_size: 1, precision: fp32, variant: compile}
+      - {model: resnet50, batch_size: 1, precision: fp32, variant: "cuda_graph+channels_last"}
+      - {model: resnet50, batch_size: 1, precision: fp16, variant: eager}
+      - {model: resnet50, batch_size: 1, precision: fp16, variant: channels_last}
+      - {model: resnet50, batch_size: 1, precision: fp16, variant: cuda_graph}
+      - {model: resnet50, batch_size: 1, precision: fp16, variant: compile}
+      - {model: resnet50, batch_size: 1, precision: fp16, variant: "cuda_graph+channels_last"}
+      - {model: resnet50, batch_size: 32, precision: fp32, variant: eager}
+      - {model: resnet50, batch_size: 32, precision: fp32, variant: channels_last}
+      - {model: resnet50, batch_size: 32, precision: fp32, variant: compile}
+      - {model: resnet50, batch_size: 32, precision: fp16, variant: eager}
+      - {model: resnet50, batch_size: 32, precision: fp16, variant: channels_last}
+      - {model: resnet50, batch_size: 32, precision: fp16, variant: cuda_graph}
+      - {model: resnet50, batch_size: 32, precision: fp16, variant: compile}
+
+  2:
+    name: yolov8n_core
+    configs:
+      - {model: yolov8n, batch_size: 1, precision: fp32, variant: eager}
+      - {model: yolov8n, batch_size: 1, precision: fp32, variant: channels_last}
+      - {model: yolov8n, batch_size: 1, precision: fp32, variant: cuda_graph}
+      - {model: yolov8n, batch_size: 1, precision: fp32, variant: compile}
+      - {model: yolov8n, batch_size: 1, precision: fp32, variant: "cuda_graph+channels_last"}
+      - {model: yolov8n, batch_size: 1, precision: fp16, variant: eager}
+      - {model: yolov8n, batch_size: 1, precision: fp16, variant: channels_last}
+      - {model: yolov8n, batch_size: 1, precision: fp16, variant: cuda_graph}
+      - {model: yolov8n, batch_size: 1, precision: fp16, variant: compile}
+      - {model: yolov8n, batch_size: 1, precision: fp16, variant: "cuda_graph+channels_last"}
+      - {model: yolov8n, batch_size: 32, precision: fp32, variant: eager}
+      - {model: yolov8n, batch_size: 32, precision: fp32, variant: channels_last}
+      - {model: yolov8n, batch_size: 32, precision: fp32, variant: compile}
+      - {model: yolov8n, batch_size: 32, precision: fp16, variant: eager}
+      - {model: yolov8n, batch_size: 32, precision: fp16, variant: channels_last}
+      - {model: yolov8n, batch_size: 32, precision: fp16, variant: cuda_graph}
+      - {model: yolov8n, batch_size: 32, precision: fp16, variant: compile}
+
+  3:
+    name: bert_base_core
+    configs:
+      - {model: bert_base, batch_size: 1, seq_len: 128, precision: fp32, variant: eager}
+      - {model: bert_base, batch_size: 1, seq_len: 128, precision: fp32, variant: channels_last}
+      - {model: bert_base, batch_size: 1, seq_len: 128, precision: fp32, variant: cuda_graph}
+      - {model: bert_base, batch_size: 1, seq_len: 128, precision: fp32, variant: compile}
+      - {model: bert_base, batch_size: 1, seq_len: 128, precision: fp16, variant: eager}
+      - {model: bert_base, batch_size: 1, seq_len: 128, precision: fp16, variant: channels_last}
+      - {model: bert_base, batch_size: 1, seq_len: 128, precision: fp16, variant: cuda_graph}
+      - {model: bert_base, batch_size: 1, seq_len: 128, precision: fp16, variant: compile}
+      - {model: bert_base, batch_size: 16, seq_len: 128, precision: fp32, variant: eager}
+      - {model: bert_base, batch_size: 16, seq_len: 128, precision: fp32, variant: compile}
+      - {model: bert_base, batch_size: 16, seq_len: 128, precision: fp16, variant: eager}
+      - {model: bert_base, batch_size: 16, seq_len: 128, precision: fp16, variant: compile}
+
+  4:
+    name: batch8_eager_bridge
+    configs:
+      - {model: resnet50, batch_size: 8, precision: fp32, variant: eager}
+      - {model: resnet50, batch_size: 8, precision: fp16, variant: eager}
+      - {model: yolov8n, batch_size: 8, precision: fp32, variant: eager}
+      - {model: yolov8n, batch_size: 8, precision: fp16, variant: eager}
+      - {model: bert_base, batch_size: 8, seq_len: 128, precision: fp32, variant: eager}
+      - {model: bert_base, batch_size: 8, seq_len: 128, precision: fp16, variant: eager}

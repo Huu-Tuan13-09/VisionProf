@@ -36,3 +36,12 @@ docs/research/*.pdf
 
 # Tài liệu tham khảo của nhóm khác: chỉ giữ trên máy, không đưa lên repo
 Blue Modern Robotics Automation Engineering Group Project Presentation.pdf
+
+# TN8 weights, datasets, raw traces, and compiler cache
+data/
+datasets/
+weights/
+*.pt
+*.pth
+results/**/trace*.json
+.torch_inductor_cache/
