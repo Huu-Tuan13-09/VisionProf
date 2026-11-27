@@ -13,5 +13,5 @@
   "experiment": "TN8",
   "with_trace": true,
   "checkpoint_id": "textattack/bert-base-uncased-SST-2",
-  "checkpoint_revision": null
+  "checkpoint_revision": "95f0f6f859b35c8ff0863ae3cd4e2dbc702c0ae2"
 }

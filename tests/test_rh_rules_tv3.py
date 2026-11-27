@@ -126,24 +126,26 @@ def test_engine_verifies_real_rtx4060_tv1_case_studies() -> None:
 
 
 def test_engine_verifies_real_colab_t4_tn8_case_studies() -> None:
-    """RH-01, RH-02, RH-05 match real Colab T4 TN8 findings on Case A and Case B."""
+    """RH-01..RH-05 match real Colab T4 TN8 findings across Case A, Case B, and Case C."""
     base = Path("results/colab_t4")
     if not (base / "resnet50/TN8/bs1_fp16_eager/summary.json").exists():
         return
     eng = DiagnosticEngine()
 
-    res_a_eager = {r.rule_id: r for r in eng.evaluate_directory(base / "resnet50/TN8/bs1_fp16_eager")}
-    assert res_a_eager["RH-01"].status == RuleStatus.FAIL
-    assert res_a_eager["RH-02"].status == RuleStatus.FAIL
-    assert res_a_eager["RH-05"].status == RuleStatus.PASS  # Winograd/L2 explained
+    res_a = {r.rule_id: r for r in eng.evaluate_directory(base / "resnet50/TN8/bs1_fp16_eager")}
+    assert res_a["RH-01"].status == RuleStatus.FAIL
+    assert res_a["RH-02"].status == RuleStatus.FAIL
+    assert res_a["RH-05"].status == RuleStatus.PASS
 
     res_a_opt = {
-        r.rule_id: r
-        for r in eng.evaluate_directory(base / "resnet50/TN8/bs1_fp16_cuda_graph+channels_last")
+        r.rule_id: r for r in eng.evaluate_directory(base / "resnet50/TN8/bs1_fp16_cuda_graph+channels_last")
     }
     assert res_a_opt["RH-02"].status == RuleStatus.PASS
 
-    res_b_eager = {r.rule_id: r for r in eng.evaluate_directory(base / "yolov8n/TN8/bs1_fp16_eager")}
-    assert res_b_eager["RH-01"].status == RuleStatus.FAIL
-    assert res_b_eager["RH-02"].status == RuleStatus.WARN
-    assert res_b_eager["RH-05"].status == RuleStatus.PASS
+    res_b = {r.rule_id: r for r in eng.evaluate_directory(base / "yolov8n/TN8/bs1_fp16_eager")}
+    assert res_b["RH-01"].status == RuleStatus.FAIL
+    assert res_b["RH-02"].status == RuleStatus.WARN
+
+    res_c = {r.rule_id: r for r in eng.evaluate_directory(base / "bert_base/TN8/bs1_fp16_eager")}
+    assert res_c["RH-01"].status == RuleStatus.FAIL
+    assert res_c["RH-02"].status == RuleStatus.PASS

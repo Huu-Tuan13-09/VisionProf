@@ -7,15 +7,15 @@
     "device_name": "Tesla T4",
     "uuid": {
       "supported": true,
-      "sample": "GPU-7ef71610-d801-67bd-5beb-d45dcf385141"
+      "sample": "GPU-5dc027c6-e14f-d690-fa3f-dff1a680836f"
     },
     "power_mw": {
       "supported": true,
-      "sample": "15470"
+      "sample": "13412"
     },
     "total_energy_mj": {
       "supported": true,
-      "sample": "49110528"
+      "sample": "4395049"
     },
     "sm_clock_mhz": {
       "supported": true,
@@ -27,7 +27,7 @@
     },
     "temp_c": {
       "supported": true,
-      "sample": "73"
+      "sample": "41"
     },
     "throttle_reasons": {
       "supported": true,
