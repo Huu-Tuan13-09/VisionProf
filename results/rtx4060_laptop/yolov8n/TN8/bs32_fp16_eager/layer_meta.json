@@ -1,0 +1,95 @@
+{
+  "n_steps": 10,
+  "kernels_per_step": 457.0,
+  "kernel_ms_per_step": 67.86009069999999,
+  "tensor_core_pct": 30.66535114430672,
+  "layout_pct": 13.855752479859277,
+  "group_pct": {
+    "tensor_core": 30.66535114430672,
+    "cuda_core_gemm": 5.5260144236736215,
+    "winograd": 0.0,
+    "layout": 13.855752479859277,
+    "elementwise": 49.942107725476376,
+    "other": 0.010774226684020631
+  },
+  "outside_layer_pct": 12.856726111036574,
+  "kernel_event_match": {
+    "tolerance_pct": 10,
+    "min_event_ms": 0.25,
+    "cpu_gpu_clock_ratio": 1.1008451536448447,
+    "all_calls": {
+      "n_calls": 187,
+      "match_pct": 79.14438502673798,
+      "match_time_pct": 73.20340213192938,
+      "kernel_over_event": 1.0688720769621824,
+      "ratio_p50": 1.0449628300435783,
+      "ratio_p10": 0.873022994613607,
+      "ratio_p90": 1.0971391973287477
+    },
+    "calls_ge_min": {
+      "n_calls": 65,
+      "match_pct": 78.46153846153847,
+      "match_time_pct": 71.88740003301233,
+      "kernel_over_event": 1.0931093736454285,
+      "ratio_p50": 1.0871173973143762,
+      "ratio_p10": 1.0738484668674926,
+      "ratio_p90": 1.1402714532581733
+    },
+    "clock_corrected_ge_min": {
+      "n_calls": 65,
+      "match_pct": 90.76923076923077,
+      "match_time_pct": 91.21386651108953,
+      "kernel_over_event": 0.9929728718214332,
+      "ratio_p50": 0.9875298026384394,
+      "ratio_p10": 0.975476399484553,
+      "ratio_p90": 1.0358145734509436
+    }
+  },
+  "unclassified_kernels": [
+    "void cask__5x_cudnn::computeOffsetsKernel<false, false>(cask__5x_cudnn::ComputeOffsetsParams)"
+  ],
+  "env": {
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cudnn": 92400,
+    "cudnn_allow_tf32": true,
+    "matmul_allow_tf32": false
+  },
+  "other_gpu_processes": [
+    4114191
+  ],
+  "roofline": {
+    "spec_source": "measured",
+    "roofs_gflops": {
+      "fp32": 7558.794011939532,
+      "tf32": 14720.084155673649,
+      "fp16": 30280.366554658813
+    },
+    "dram_gbs": 169.35050516250956,
+    "dram_theory_gbs": 192.03199999999998,
+    "fp32_theory_gflops": 15390.72,
+    "l2_gbs": 1301.77029396725,
+    "l2_bytes": 33554432,
+    "event_floor_us": 225.2800017595291,
+    "roof_used": {
+      "fp16": 187
+    },
+    "flops_basis": "nominal",
+    "n_calls": 187,
+    "n_over_roof": 107,
+    "over_roof_reasons": {
+      "l2_resident": 82,
+      "l2_input_resident": 15,
+      "above_copy_roof": 9,
+      "l2_input_partial": 1
+    },
+    "n_roof_not_measured": 0,
+    "unexplained_layers": [],
+    "tf32_flags": {
+      "conv": true,
+      "matmul": false
+    },
+    "kernel_evidence": "kernels.csv.gz"
+  }
+}

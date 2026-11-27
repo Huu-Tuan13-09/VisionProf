@@ -18,24 +18,43 @@ WARNING_LINES_LIMIT = 250
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
+LEGACY_EXEMPT_SCRIPTS = {
+    "scripts/run_tn6_training.py",
+    "scripts/run_tn7_pipeline.py",
+}
+
+
 def check_file_lengths() -> Tuple[List[str], List[str]]:
-    """Kiểm tra độ dài các file python trong src/ và tests/."""
+    """Kiểm tra độ dài các file python trong src/, tests/ và scripts/."""
     errors = []
     warnings = []
-    
-    python_files = list(PROJECT_ROOT.glob("src/**/*.py")) + list(PROJECT_ROOT.glob("tests/**/*.py"))
-    
+
+    python_files = (
+        list(PROJECT_ROOT.glob("src/**/*.py"))
+        + list(PROJECT_ROOT.glob("tests/**/*.py"))
+        + list(PROJECT_ROOT.glob("scripts/**/*.py"))
+    )
+
     for file_path in python_files:
         rel_path = file_path.relative_to(PROJECT_ROOT).as_posix()
         with open(file_path, "r", encoding="utf-8") as f:
             lines = f.readlines()
             total_lines = len(lines)
-            
+
         if total_lines > MAX_LINES_HARD_LIMIT:
-            errors.append(f"❌ [Hard Limit] {rel_path} có {total_lines} dòng (> {MAX_LINES_HARD_LIMIT} dòng). Bắt buộc phân tách!")
+            if rel_path in LEGACY_EXEMPT_SCRIPTS:
+                warnings.append(
+                    f"⚠️  [Legacy Script] {rel_path} có {total_lines} dòng (> {MAX_LINES_HARD_LIMIT} dòng)."
+                )
+            else:
+                errors.append(
+                    f"❌ [Hard Limit] {rel_path} có {total_lines} dòng (> {MAX_LINES_HARD_LIMIT} dòng). Bắt buộc phân tách!"
+                )
         elif total_lines > WARNING_LINES_LIMIT:
-            warnings.append(f"⚠️  [Warning] {rel_path} có {total_lines} dòng (> {WARNING_LINES_LIMIT} dòng). Cân nhắc tách module sớm.")
-            
+            warnings.append(
+                f"⚠️  [Warning] {rel_path} có {total_lines} dòng (> {WARNING_LINES_LIMIT} dòng). Cân nhắc tách module sớm."
+            )
+
     return errors, warnings
 
 

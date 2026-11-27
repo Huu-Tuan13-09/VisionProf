@@ -1,0 +1,108 @@
+{
+  "model": "resnet50",
+  "batch_size": 1,
+  "precision": "fp32",
+  "variant": "compile",
+  "n_steps": 10,
+  "kernels_per_step": 169.0,
+  "kernel_ms_per_step": 2.8170335,
+  "tensor_core_pct": 46.659,
+  "cuda_core_gemm_pct": 9.167,
+  "winograd_pct": 0.0,
+  "layout_pct": 1.622,
+  "elementwise_pct": 22.642,
+  "other_pct": 19.91,
+  "sm_clock_mhz": 2520.0,
+  "build_s": 20.749,
+  "gpu_before": {
+    "sm_clock_mhz": 2520.0,
+    "mem_clock_mhz": 6001.0,
+    "temp_c": 67.0,
+    "util_pct": 70.0,
+    "power_w": 41.66
+  },
+  "gpu_after": {
+    "sm_clock_mhz": 2520.0,
+    "mem_clock_mhz": 6001.0,
+    "temp_c": 67.0,
+    "util_pct": 25.0,
+    "power_w": 28.31
+  },
+  "top_kernels": [
+    {
+      "kernel_name": "sm86_xmma_fprop_implicit_gemm_tf32f32_tf32f32_f32_nhwckrsc_nhwc_tilesize64x32x64_stage4_warpsize2x2x1_g1_tensor16x8x8_t1r3s3_execute_kernel__5x_cudnn",
+      "group": "tensor_core",
+      "ms_per_step": 0.6008690999999999,
+      "calls_per_step": 13.0
+    },
+    {
+      "kernel_name": "void cudnn::engines_precompiled::convertTensor_kernel<float, float, float, (cudnnKernelDataType_t)2>(float, float const*, float, float*, unsigned long)",
+      "group": "other",
+      "ms_per_step": 0.5816384,
+      "calls_per_step": 33.0
+    },
+    {
+      "kernel_name": "void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_64x64_16x6_tn_align4>(cutlass_80_tensorop_s1688gemm_64x64_16x6_tn_align4::Params)",
+      "group": "tensor_core",
+      "ms_per_step": 0.4149294,
+      "calls_per_step": 22.0
+    },
+    {
+      "kernel_name": "triton_poi_fused__native_batch_norm_legit_no_training_convolution_relu_19",
+      "group": "elementwise",
+      "ms_per_step": 0.3544677,
+      "calls_per_step": 3.0
+    },
+    {
+      "kernel_name": "void precomputed_convolve_sgemm<float, int, 1024, 5, 5, 4, 3, 3, 1, false>(int, int, int, float const*, int, float*, float const*, kernel_conv_params, unsigned ",
+      "group": "cuda_core_gemm",
+      "ms_per_step": 0.15584800000000001,
+      "calls_per_step": 2.0
+    },
+    {
+      "kernel_name": "void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_128x64_16x6_tn_align4>(cutlass_80_tensorop_s1688gemm_128x64_16x6_tn_align4::Params)",
+      "group": "tensor_core",
+      "ms_per_step": 0.1501668,
+      "calls_per_step": 7.0
+    },
+    {
+      "kernel_name": "sm86_xmma_fprop_implicit_gemm_indexed_tf32f32_tf32f32_f32_nhwckrsc_nhwc_tilesize64x64x64_stage3_warpsize2x2x1_g1_tensor16x8x8_execute_kernel__5x_cudnn",
+      "group": "tensor_core",
+      "ms_per_step": 0.12490409999999999,
+      "calls_per_step": 4.0
+    },
+    {
+      "kernel_name": "triton_poi_fused__native_batch_norm_legit_no_training_convolution_relu_14",
+      "group": "elementwise",
+      "ms_per_step": 0.10519780000000001,
+      "calls_per_step": 6.0
+    },
+    {
+      "kernel_name": "void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_64x256_16x4_tn_align4>(cutlass_80_tensorop_s1688gemm_64x256_16x4_tn_align4::Params)",
+      "group": "tensor_core",
+      "ms_per_step": 0.08037280000000001,
+      "calls_per_step": 4.0
+    },
+    {
+      "kernel_name": "void convolve_common_engine_float_NHWC<float, float, 128, 5, 5, 3, 3, 3, true, false, false, false, false>(int, int, int, float const*, float const*, int, float",
+      "group": "cuda_core_gemm",
+      "ms_per_step": 0.060633900000000004,
+      "calls_per_step": 1.0
+    }
+  ],
+  "unclassified_kernels": [
+    "void cudnn::cnn::kern_precompute_indices<false>(int*, int, int, int, int, int)",
+    "void cudnn::engines_precompiled::convertTensor_kernel<float, float, float, (cudnnKernelDataType_t)2>(float, float const*, float, float*, unsigned long)"
+  ],
+  "env": {
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cudnn": 92400,
+    "cudnn_allow_tf32": true,
+    "matmul_allow_tf32": false
+  },
+  "other_gpu_processes": [
+    4114191
+  ]
+}
