@@ -85,6 +85,19 @@ DRAM ≈ 169 GB/s. Khi chạy CUDA, bộ nhớ chỉ lên 6001 MHz (trần lý t
 phải 256 GB/s ở 8001 MHz). Băng thông giữ ~1,47 TB/s tới 23 MB dữ liệu, còn ~730 GB/s ở 32 MB và 182 GB/s ở
 46 MB, nên L2 dùng được gần 32 MB (số máy báo) hơn là 24 MB.
 
+### Thời gian GPU bận (T1.4, cho cột `gpu_idle_pct` của TN8)
+
+```python
+from src.layer import gpu_busy_ms, gpu_busy_per_step, gpu_idle_pct
+
+busy = gpu_busy_per_step("trace.json")   # {số step: ms} từ trace torch.profiler (export_chrome_trace)
+gpu_idle_pct(busy[2], p50_ms)             # % GPU ngồi chờ; p50_ms lấy từ lượt đo sạch, không profiler
+```
+
+- Bận = **hợp** các khoảng kernel, kernel chạy chồng trên nhiều stream chỉ tính một lần.
+- Mỗi step dùng khung `gpu_user_annotation` `ProfilerStep#N` (phía GPU), vì kernel chạy trễ hơn
+  lúc CPU gửi lệnh. Profiler chỉ ghi kernel ở step `active` của `schedule`.
+
 ### Dùng như plugin trong script chạy chung
 
 `scripts/run_experiment.py --profilers layer` đã gọi sẵn plugin theo hợp đồng chung:
