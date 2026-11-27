@@ -5,7 +5,7 @@ import importlib
 import inspect
 import sys
 from pathlib import Path
-from typing import List, Tuple
+from typing import Any, List, Tuple
 
 # Ensure project root is in sys.path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -45,9 +45,31 @@ def discover_and_run_tests() -> Tuple[int, int, List[str]]:
             for name, func in inspect.getmembers(mod, inspect.isfunction)
             if name.startswith("test_")
         ]
+        test_classes = [
+            (cls_name, cls)
+            for cls_name, cls in inspect.getmembers(mod, inspect.isclass)
+            if cls_name.startswith("Test") and cls.__module__ == module_name
+        ]
+        class_methods: List[Tuple[str, Any]] = []
+        for cls_name, cls in test_classes:
+            for meth_name, _ in inspect.getmembers(cls, inspect.isfunction):
+                if meth_name.startswith("test_"):
+                    def _make_runner(c: Any = cls, m: str = meth_name) -> Any:
+                        def _run() -> None:
+                            inst = c()
+                            if hasattr(inst, "setUp"):
+                                inst.setUp()
+                            try:
+                                getattr(inst, m)()
+                            finally:
+                                if hasattr(inst, "tearDown"):
+                                    inst.tearDown()
+                        return _run
+                    class_methods.append((f"{cls_name}.{meth_name}", _make_runner()))
 
-        print(f"\n📂 {test_file.name} ({len(test_functions)} tests):")
-        for func_name, func in test_functions:
+        all_tests = test_functions + class_methods
+        print(f"\n📂 {test_file.name} ({len(all_tests)} tests):")
+        for func_name, func in all_tests:
             try:
                 func()
                 print(f"  ✅ {func_name} — PASS")
@@ -57,6 +79,9 @@ def discover_and_run_tests() -> Tuple[int, int, List[str]]:
                 failed += 1
                 failures.append(f"{module_name}.{func_name}: {ae}")
             except Exception as e:
+                if type(e).__name__ in ("Skipped", "SkipTest"):
+                    print(f"  ⏭️  {func_name} — SKIPPED: {e}")
+                    continue
                 print(f"  ❌ {func_name} — ERROR: {e}")
                 failed += 1
                 failures.append(f"{module_name}.{func_name}: {e}")

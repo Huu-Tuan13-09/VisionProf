@@ -52,9 +52,14 @@ class ResourceRecord:
     timestamp: float
     cpu_pct: float
     rss_mb: float
-    gpu_util_pct: float = 0.0
-    vram_mb: float = 0.0
-    power_w: float = 0.0
+    gpu_util_pct: Optional[float] = None
+    gpu_mem_util_pct: Optional[float] = None
+    vram_mb: Optional[float] = None
+    power_w: Optional[float] = None
+    sm_clock_mhz: Optional[float] = None
+    mem_clock_mhz: Optional[float] = None
+    temp_c: Optional[float] = None
+    throttle_reasons: Optional[int] = None
 
     def to_dict(self) -> Dict[str, Any]:
         """Convert record to dictionary."""
