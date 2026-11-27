@@ -2,6 +2,7 @@
 
 from src.layer.analysis import compare_top_k, compare_type_share, load_layers, per_layer_time, to_markdown, top_k_layers, type_share
 from src.layer.events import DeferredCudaDispatcher
+from src.layer.gpu_busy import gpu_busy_ms, gpu_busy_per_step, gpu_idle_pct
 from src.layer.flops import FlopsCalculator, analyze_layers, model_total_flops, run_model
 from src.layer.hw_specs import HardwareSpec, calculate_roofline_efficiency, detect_hardware, get_hardware_specs
 from src.layer.memory import ActivationMemoryTracker
@@ -26,6 +27,9 @@ __all__ = [
     "model_total_flops",
     "run_model",
     "add_efficiency",
+    "gpu_busy_ms",
+    "gpu_busy_per_step",
+    "gpu_idle_pct",
     "estimate_timer_bias",
     "calibrate_overhead_details",
     "load_layers",

@@ -48,6 +48,19 @@ Layer nhỏ dạng elementwise (ReLU, GELU, SiLU) vẫn có thể vượt 100% t
 gọn trong L2 (T4: 4 MB) vì layer trước vừa ghi ra. Đó là cache hit có thật, không phải đếm sai;
 T1.2 đo băng thông L2, T1.5 gắn nhãn lý do.
 
+### Thời gian GPU bận (T1.4, cho cột `gpu_idle_pct` của TN8)
+
+```python
+from src.layer import gpu_busy_ms, gpu_busy_per_step, gpu_idle_pct
+
+busy = gpu_busy_per_step("trace.json")   # {số step: ms} từ trace torch.profiler (export_chrome_trace)
+gpu_idle_pct(busy[2], p50_ms)             # % GPU ngồi chờ; p50_ms lấy từ lượt đo sạch, không profiler
+```
+
+- Bận = **hợp** các khoảng kernel, kernel chạy chồng trên nhiều stream chỉ tính một lần.
+- Mỗi step dùng khung `gpu_user_annotation` `ProfilerStep#N` (phía GPU), vì kernel chạy trễ hơn
+  lúc CPU gửi lệnh. Profiler chỉ ghi kernel ở step `active` của `schedule`.
+
 ### Dùng như plugin trong script chạy chung
 
 `scripts/run_experiment.py --profilers layer` đã gọi sẵn plugin theo hợp đồng chung:
