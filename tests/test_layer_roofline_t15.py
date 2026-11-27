@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import sys
+import tempfile
 from pathlib import Path
+from unittest import mock
 
 import pytest
 
@@ -115,8 +118,14 @@ def test_spec_from_calibration_reads_tf32_l2_and_floor() -> None:
     assert math.isnan(spec_from_calibration(_calibration(tf32=False)).peak_gflops("tf32"))
 
 
-def test_measured_file_wins_over_datasheet(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("VISIONPROF_RESULTS", str(tmp_path))
+def test_measured_file_wins_over_datasheet() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_path = Path(tmp)
+        with mock.patch.dict(os.environ, {"VISIONPROF_RESULTS": str(tmp_path)}):
+            _measured_file_wins(tmp_path)
+
+
+def _measured_file_wins(tmp_path: Path) -> None:
     assert load_measured_spec("colab_t4") is None
     assert detect_hardware("colab_t4").source == "datasheet"
     (tmp_path / "colab_t4").mkdir()
@@ -126,15 +135,18 @@ def test_measured_file_wins_over_datasheet(tmp_path: Path, monkeypatch: pytest.M
     assert spec.source == "measured" and spec.bandwidth_gbs == 169.0
 
 
-def test_unknown_gpu_gets_no_borrowed_t4_numbers(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    torch = pytest.importorskip("torch")
-    monkeypatch.setenv("VISIONPROF_RESULTS", str(tmp_path))
-    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
-    monkeypatch.setattr(torch.cuda, "get_device_name", lambda *_: "NVIDIA Imaginary 9999")
-    monkeypatch.setattr(torch.cuda, "get_device_properties", lambda *_: type("P", (), {"major": 9, "minor": 0})())
-    spec = detect_hardware("cuda")
-    assert spec.source == "unknown" and spec.hw_id == "nvidia_imaginary_9999"
-    assert math.isnan(spec.peak_gflops_fp32) and spec.peak_gflops_fp32 != hw_specs.KNOWN_GPUS["T4"].peak_gflops_fp32
+def test_unknown_gpu_gets_no_borrowed_t4_numbers() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_path = Path(tmp)
+        torch = pytest.importorskip("torch")
+        props = type("P", (), {"major": 9, "minor": 0})()
+        with mock.patch.dict(os.environ, {"VISIONPROF_RESULTS": str(tmp_path)}), \
+                mock.patch.object(torch.cuda, "is_available", lambda: True), \
+                mock.patch.object(torch.cuda, "get_device_name", lambda *_: "NVIDIA Imaginary 9999"), \
+                mock.patch.object(torch.cuda, "get_device_properties", lambda *_: props):
+            spec = detect_hardware("cuda")
+        assert spec.source == "unknown" and spec.hw_id == "nvidia_imaginary_9999"
+        assert math.isnan(spec.peak_gflops_fp32) and spec.peak_gflops_fp32 != hw_specs.KNOWN_GPUS["T4"].peak_gflops_fp32
 
 
 def test_reasons_for_copy_roof_l2_input_and_gemm_roof() -> None:

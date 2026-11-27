@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -70,39 +71,45 @@ def test_summarize_bandwidth_uses_measured_knee_then_reported_l2() -> None:
     assert summarize_bandwidth(flat, l2_reported=4 * MB)["boundary_source"] == "reported_l2"
 
 
-def test_cpu_quick_calibration_schema_and_roundtrip(tmp_path: Path) -> None:
-    data = calibrate("cpu", hw_id="cpu_test", repeats=2, quick=True)
-    assert data["timer"] == "perf_counter" and data["device_type"] == "cpu"
-    assert data["compute"]["fp32"]["gflops"] > 0 and data["compute"]["fp16"] is None
-    assert len(data["compute"]["fp32"]["repeats"]) == 2
-    assert all(p["gbs"] > 0 for p in data["bandwidth"]["points"])
-    assert data["event_floor"]["min_meaningful_us"] > 0
-    for key in ("allow_tf32", "allow_fp16_reduced_precision_reduction", "torch"):
-        assert key in data["env"]
-    path = save_calibration(data, tmp_path / "hw_calibration.json")
-    loaded = load_calibration(path)
-    assert loaded["hw_id"] == "cpu_test"
-    spec = spec_from_calibration(path)
-    assert isinstance(spec, HardwareSpec) and spec.source == "measured"
-    assert spec.peak_gflops_fp32 == pytest.approx(data["compute"]["fp32"]["gflops"])
-    assert spec.peak_gflops_fp16 == spec.peak_gflops_fp32  # no FP16 on CPU -> falls back to FP32
-    assert spec.bandwidth_gbs > 0
-    diff = compare_calibrations(loaded, loaded)
-    assert diff["fp32_gflops_pct"] == 0.0
+def test_cpu_quick_calibration_schema_and_roundtrip() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_path = Path(tmp)
+        data = calibrate("cpu", hw_id="cpu_test", repeats=2, quick=True)
+        assert data["timer"] == "perf_counter" and data["device_type"] == "cpu"
+        assert data["compute"]["fp32"]["gflops"] > 0 and data["compute"]["fp16"] is None
+        assert len(data["compute"]["fp32"]["repeats"]) == 2
+        assert all(p["gbs"] > 0 for p in data["bandwidth"]["points"])
+        assert data["event_floor"]["min_meaningful_us"] > 0
+        for key in ("allow_tf32", "allow_fp16_reduced_precision_reduction", "torch"):
+            assert key in data["env"]
+        path = save_calibration(data, tmp_path / "hw_calibration.json")
+        loaded = load_calibration(path)
+        assert loaded["hw_id"] == "cpu_test"
+        spec = spec_from_calibration(path)
+        assert isinstance(spec, HardwareSpec) and spec.source == "measured"
+        assert spec.peak_gflops_fp32 == pytest.approx(data["compute"]["fp32"]["gflops"])
+        assert spec.peak_gflops_fp16 == spec.peak_gflops_fp32  # no FP16 on CPU -> falls back to FP32
+        assert spec.bandwidth_gbs > 0
+        diff = compare_calibrations(loaded, loaded)
+        assert diff["fp32_gflops_pct"] == 0.0
 
 
-def test_load_rejects_unknown_schema(tmp_path: Path) -> None:
-    path = tmp_path / "bad.json"
-    path.write_text(json.dumps({"schema_version": 99}))
-    with pytest.raises(ValueError):
-        load_calibration(path)
+def test_load_rejects_unknown_schema() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_path = Path(tmp)
+        path = tmp_path / "bad.json"
+        path.write_text(json.dumps({"schema_version": 99}))
+        with pytest.raises(ValueError):
+            load_calibration(path)
 
 
-def test_cli_skips_existing_result(tmp_path: Path) -> None:
-    out = tmp_path / "hw_calibration.json"
-    out.write_text("{}")
-    assert main(["--device", "cpu", "--quick", "--out", str(out)]) == 0
-    assert out.read_text() == "{}"
+def test_cli_skips_existing_result() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_path = Path(tmp)
+        out = tmp_path / "hw_calibration.json"
+        out.write_text("{}")
+        assert main(["--device", "cpu", "--quick", "--out", str(out)]) == 0
+        assert out.read_text() == "{}"
 
 
 @pytest.mark.skipif(not HAS_CUDA, reason="needs a CUDA GPU")

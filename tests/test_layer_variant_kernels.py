@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import tempfile
 from pathlib import Path
 
 import pandas as pd
@@ -57,35 +58,39 @@ def test_before_after_against_eager_of_same_config() -> None:
     assert math.isnan(t.loc[(32, "compile"), "d_kernels_per_step_ratio"])
 
 
-def test_profile_step_kernels_sees_kernels_inside_a_cuda_graph(tmp_path: Path) -> None:
-    torch = pytest.importorskip("torch")
-    if not torch.cuda.is_available():
-        pytest.skip("needs a CUDA GPU")
-    from src.layer.kernel_map import profile_step_kernels
-    lin = torch.nn.Sequential(torch.nn.Linear(256, 256), torch.nn.ReLU()).cuda().eval()
-    x = torch.randn(64, 256, device="cuda")
-    with torch.no_grad():
-        side = torch.cuda.Stream()
-        side.wait_stream(torch.cuda.current_stream())
-        with torch.cuda.stream(side):
-            for _ in range(3):
+def test_profile_step_kernels_sees_kernels_inside_a_cuda_graph() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_path = Path(tmp)
+        torch = pytest.importorskip("torch")
+        if not torch.cuda.is_available():
+            pytest.skip("needs a CUDA GPU")
+        from src.layer.kernel_map import profile_step_kernels
+        lin = torch.nn.Sequential(torch.nn.Linear(256, 256), torch.nn.ReLU()).cuda().eval()
+        x = torch.randn(64, 256, device="cuda")
+        with torch.no_grad():
+            side = torch.cuda.Stream()
+            side.wait_stream(torch.cuda.current_stream())
+            with torch.cuda.stream(side):
+                for _ in range(3):
+                    lin(x)
+            torch.cuda.current_stream().wait_stream(side)
+            graph = torch.cuda.CUDAGraph()
+            with torch.cuda.graph(graph):
                 lin(x)
-        torch.cuda.current_stream().wait_stream(side)
-        graph = torch.cuda.CUDAGraph()
-        with torch.cuda.graph(graph):
-            lin(x)
-        eager = profile_step_kernels(lambda: lin(x), tmp_path / "eager.json", n_active=3)
-        replay = profile_step_kernels(graph.replay, tmp_path / "graph.json", n_active=3)
-    s_e, s_g = variant_summary(eager), variant_summary(replay)
-    assert s_e["n_steps"] == 3 and s_g["n_steps"] == 3
-    assert s_g["kernels_per_step"] == s_e["kernels_per_step"] >= 2  # same kernels, one graph launch
-    assert (replay["layer_name"] == "").all()
+            eager = profile_step_kernels(lambda: lin(x), tmp_path / "eager.json", n_active=3)
+            replay = profile_step_kernels(graph.replay, tmp_path / "graph.json", n_active=3)
+        s_e, s_g = variant_summary(eager), variant_summary(replay)
+        assert s_e["n_steps"] == 3 and s_g["n_steps"] == 3
+        assert s_g["kernels_per_step"] == s_e["kernels_per_step"] >= 2  # same kernels, one graph launch
+        assert (replay["layer_name"] == "").all()
 
 
-def test_trace_with_kineto_broken_negative_span_still_loads(tmp_path: Path) -> None:
-    from src.layer.kernel_trace import kernels_from_trace
-    text = ('{"traceEvents": [{"ph": "X", "cat": "Trace", "name": "PyTorch Profiler (0)", "ts": 10.5,'
-            ' "dur": -2614466.-165}]}')
-    path = tmp_path / "t.json"
-    path.write_text(text)
-    assert kernels_from_trace(path).empty
+def test_trace_with_kineto_broken_negative_span_still_loads() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_path = Path(tmp)
+        from src.layer.kernel_trace import kernels_from_trace
+        text = ('{"traceEvents": [{"ph": "X", "cat": "Trace", "name": "PyTorch Profiler (0)", "ts": 10.5,'
+                ' "dur": -2614466.-165}]}')
+        path = tmp_path / "t.json"
+        path.write_text(text)
+        assert kernels_from_trace(path).empty
