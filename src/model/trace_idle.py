@@ -3,22 +3,21 @@
 from __future__ import annotations
 
 import logging
+import statistics
+import tempfile
+from pathlib import Path
 from typing import Any, Dict, Optional
 
 logger = logging.getLogger(__name__)
 
 
 def _resolve_t14_gpu_busy_fn() -> Optional[Any]:
-    """Locate Quân's T1.4 gpu_busy_ms() function if implemented in src.layer."""
-    for mod_name in ("src.layer.gpu_busy", "src.layer.events", "src.layer.plugin"):
-        try:
-            mod = __import__(mod_name, fromlist=["gpu_busy_ms"])
-            fn = getattr(mod, "gpu_busy_ms", None)
-            if callable(fn):
-                return fn
-        except Exception:
-            continue
-    return None
+    """Locate Quân's T1.4 gpu_busy_per_step() (busy ms per ProfilerStep of a Chrome trace)."""
+    try:
+        from src.layer.gpu_busy import gpu_busy_per_step
+    except Exception:
+        return None
+    return gpu_busy_per_step
 
 
 def compute_gpu_idle_pct(
@@ -74,13 +73,23 @@ def evaluate_trace_idle(
         activities = [torch.profiler.ProfilerActivity.CPU]
         if runtime_device.startswith("cuda") and torch.cuda.is_available():
             activities.append(torch.profiler.ProfilerActivity.CUDA)
-        with torch.profiler.profile(activities=activities) as prof:
-            with torch.inference_mode():
-                for _ in range(trace_iters):
-                    forward_fn()
-            if runtime_device.startswith("cuda") and torch.cuda.is_available():
-                torch.cuda.synchronize()
-        busy = float(fn(prof))
+        # One ProfilerStep per call, so busy time is read per iteration and compared with
+        # the per-iteration clean P50 (the trace of all calls summed would be trace_iters times too big).
+        schedule = torch.profiler.schedule(wait=0, warmup=1, active=trace_iters)
+        with tempfile.TemporaryDirectory() as tmp:
+            trace_path = Path(tmp) / "trace_idle.json"
+            with torch.profiler.profile(activities=activities, schedule=schedule) as prof:
+                with torch.inference_mode():
+                    for _ in range(trace_iters + 1):
+                        forward_fn()
+                        if runtime_device.startswith("cuda") and torch.cuda.is_available():
+                            torch.cuda.synchronize()
+                        prof.step()
+            prof.export_chrome_trace(str(trace_path))
+            per_step = fn(trace_path)
+        if not per_step:
+            return {"gpu_busy_ms": None, "gpu_idle_pct": None, "gpu_idle_reason": "t1_4_no_profiler_steps"}
+        busy = float(statistics.median(per_step.values()))
         return compute_gpu_idle_pct(busy, clean_p50_ms)
     except Exception as exc:
         logger.warning("Failed to compute T1.4 gpu_busy_ms: %s", exc)
