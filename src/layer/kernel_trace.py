@@ -10,6 +10,7 @@ thread, is the parent. Kernels launched outside every layer (functional ops such
 
 import bisect
 import json
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
@@ -39,9 +40,21 @@ def parse_range_name(label: str) -> Tuple[str, int]:
     return (name, int(idx)) if name and idx.isdigit() else (body, 0)
 
 
+# Kineto writes a negative span as "-2614466.-165" when the WSL clock steps back (seen 26/11 on the
+# "PyTorch Profiler" span, never on kernels): invalid JSON, repaired to -2614466.165 before parsing.
+_BROKEN_NEGATIVE = re.compile(r"(-?\d+)\.-(\d+)")
+
+
+def _parse(text: str) -> Any:
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        return json.loads(_BROKEN_NEGATIVE.sub(r"\1.\2", text))
+
+
 def _load(trace: TraceLike) -> List[Dict[str, Any]]:
     if isinstance(trace, (str, Path)):
-        trace = json.loads(Path(trace).read_text(encoding="utf-8"))
+        trace = _parse(Path(trace).read_text(encoding="utf-8"))
     return list(trace.get("traceEvents", [])) if isinstance(trace, dict) else list(trace)
 
 

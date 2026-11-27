@@ -1,0 +1,105 @@
+{
+  "model": "bert_base",
+  "batch_size": 1,
+  "precision": "fp16",
+  "variant": "cuda_graph",
+  "n_steps": 10,
+  "kernels_per_step": 153.0,
+  "kernel_ms_per_step": 1.5755974999999998,
+  "tensor_core_pct": 89.361,
+  "cuda_core_gemm_pct": 0.662,
+  "winograd_pct": 0.0,
+  "layout_pct": 0.0,
+  "elementwise_pct": 9.977,
+  "other_pct": 0.0,
+  "sm_clock_mhz": 2490.0,
+  "build_s": 0.123,
+  "gpu_before": {
+    "sm_clock_mhz": 2490.0,
+    "mem_clock_mhz": 6001.0,
+    "temp_c": 81.0,
+    "util_pct": 95.0,
+    "power_w": 90.88
+  },
+  "gpu_after": {
+    "sm_clock_mhz": 2490.0,
+    "mem_clock_mhz": 6001.0,
+    "temp_c": 81.0,
+    "util_pct": 26.0,
+    "power_w": 81.08
+  },
+  "top_kernels": [
+    {
+      "kernel_name": "void cutlass::Kernel2<cutlass_80_wmma_tensorop_f16_s161616gemm_f16_32x32_64x1_tn_align8>(cutlass_80_wmma_tensorop_f16_s161616gemm_f16_32x32_64x1_tn_align8::Para",
+      "group": "tensor_core",
+      "ms_per_step": 0.5266,
+      "calls_per_step": 48.0
+    },
+    {
+      "kernel_name": "ampere_fp16_s16816gemm_fp16_128x64_ldg8_relu_f2f_stages_64x4_tn",
+      "group": "tensor_core",
+      "ms_per_step": 0.40872719999999996,
+      "calls_per_step": 12.0
+    },
+    {
+      "kernel_name": "void cutlass::Kernel2<cutlass_80_tensorop_f16_s16816gemm_relu_f16_64x64_32x6_tn_align8>(cutlass_80_tensorop_f16_s16816gemm_relu_f16_64x64_32x6_tn_align8::Params",
+      "group": "tensor_core",
+      "ms_per_step": 0.3920966,
+      "calls_per_step": 12.0
+    },
+    {
+      "kernel_name": "void pytorch_flash::flash_fwd_kernel<Flash_fwd_kernel_traits<64, 128, 128, 4, false, false, cutlass::half_t, Flash_kernel_traits<64, 128, 128, 4, cutlass::half_",
+      "group": "tensor_core",
+      "ms_per_step": 0.0806554,
+      "calls_per_step": 12.0
+    },
+    {
+      "kernel_name": "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<c10::Half, float, false>(int, float, c10::Half const*, c10::Half const*, c10::Half const*, ",
+      "group": "elementwise",
+      "ms_per_step": 0.0767926,
+      "calls_per_step": 25.0
+    },
+    {
+      "kernel_name": "void at::native::vectorized_elementwise_kernel<4, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() cons",
+      "group": "elementwise",
+      "ms_per_step": 0.038698899999999994,
+      "calls_per_step": 12.0
+    },
+    {
+      "kernel_name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<c10::Half>, std::array<char*, 3ul>, false>(int, at::native::CUDAFunctor_add<c10::H",
+      "group": "elementwise",
+      "ms_per_step": 0.0319583,
+      "calls_per_step": 26.0
+    },
+    {
+      "kernel_name": "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __half, __half, __half, float, false, true, true, false, 7, false, cublasGemvParamsEx<int",
+      "group": "cuda_core_gemm",
+      "ms_per_step": 0.0104338,
+      "calls_per_step": 1.0
+    },
+    {
+      "kernel_name": "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+      "group": "elementwise",
+      "ms_per_step": 0.0066885,
+      "calls_per_step": 3.0
+    },
+    {
+      "kernel_name": "void at::native::_scatter_gather_elementwise_kernel<128, 8, at::native::_cuda_scatter_gather_internal_kernel<false, at::native::OpaqueType<8>, long>::operator()",
+      "group": "elementwise",
+      "ms_per_step": 0.0017173000000000002,
+      "calls_per_step": 1.0
+    }
+  ],
+  "unclassified_kernels": [],
+  "env": {
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cudnn": 92400,
+    "cudnn_allow_tf32": true,
+    "matmul_allow_tf32": false
+  },
+  "other_gpu_processes": [
+    4114191
+  ]
+}

@@ -30,6 +30,9 @@ from src.layer.kernel_trace import (
     ("void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float> >(...)", "elementwise"),
     ("void at::native::(anonymous namespace)::max_pool_forward_nchw<float, int>(...)", "elementwise"),
     ("void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float> >(...)", "elementwise"),
+    ("triton_poi_fused__native_batch_norm_legit_no_training_convolution_relu_19", "elementwise"),
+    ("triton_per_fused_mean_relu_threshold_backward_52", "elementwise"),
+    ("triton_poi_fused_clone_permute_3", "layout"),
     ("void cask__5x_cudnn::computeOffsetsKernel<false, false>(...)", "other"),
 ])
 def test_classify_kernel(name, group):

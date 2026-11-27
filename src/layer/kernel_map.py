@@ -65,38 +65,48 @@ class LayerRangeHooks:
         self._handles.clear()
 
 
+def profile_step_kernels(step: Callable[[], Any], trace_path: Path, n_active: int = 5) -> pd.DataFrame:
+    """Record ``n_active`` calls of ``step`` under torch.profiler, return the kernels table.
+
+    Each call is followed by a synchronize, so the kernels of one step never spill into the
+    next ``ProfilerStep`` range. The caller warms up first.
+    """
+    if not HAS_TORCH or not torch.cuda.is_available():
+        raise RuntimeError("profiling kernels needs a CUDA device")
+    trace_path = Path(trace_path)
+    trace_path.parent.mkdir(parents=True, exist_ok=True)
+    torch.cuda.synchronize()
+    with profile(
+        activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA],
+        schedule=schedule(wait=0, warmup=1, active=n_active, repeat=1),
+        on_trace_ready=lambda p: p.export_chrome_trace(str(trace_path)),
+    ) as prof:
+        for _ in range(n_active + 1):
+            step()
+            torch.cuda.synchronize()
+            prof.step()
+    return kernels_from_trace(trace_path)
+
+
 def profile_kernels(
     model: Any, inputs: Any, trace_path: Path, n_warmup: int = 10, n_active: int = 5,
 ) -> pd.DataFrame:
-    """Warm up, record ``n_active`` forwards under torch.profiler, return the kernels table.
-
-    Each forward is followed by a synchronize, so the kernels of one step never spill into the
-    next ``ProfilerStep`` range.
-    """
+    """Warm up, record ``n_active`` forwards with layer ranges, return the kernels table."""
     if not HAS_TORCH or not torch.cuda.is_available():
         raise RuntimeError("profile_kernels needs a CUDA device")
     hooks = LayerRangeHooks(model).attach()
-    trace_path = Path(trace_path)
-    trace_path.parent.mkdir(parents=True, exist_ok=True)
+
+    def step() -> None:
+        hooks.new_iteration()
+        run_model(model, inputs)
+
     try:
         with torch.no_grad():
             for _ in range(n_warmup):
-                hooks.new_iteration()
-                run_model(model, inputs)
-            torch.cuda.synchronize()
-            with profile(
-                activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA],
-                schedule=schedule(wait=0, warmup=1, active=n_active),
-                on_trace_ready=lambda p: p.export_chrome_trace(str(trace_path)),
-            ) as prof:
-                for _ in range(n_active + 1):
-                    hooks.new_iteration()
-                    run_model(model, inputs)
-                    torch.cuda.synchronize()
-                    prof.step()
+                step()
+            return profile_step_kernels(step, trace_path, n_active)
     finally:
         hooks.detach()
-    return kernels_from_trace(trace_path)
 
 
 def cpu_gpu_clock_ratio(seconds: float = 1.0, n: int = 1024) -> float:

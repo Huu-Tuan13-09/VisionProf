@@ -140,6 +140,19 @@ import os; os.environ["VISIONPROF_RESULTS"] = "/content/drive/MyDrive/VisionProf
 !python experiments/tn2_validate_profiler.py --device cuda
 ```
 
+**Bộ TV1 trên T4, đúng thứ tự** (bước sau dùng kết quả bước trước). Nhánh chưa merge vào `main` thì clone
+`-b feat/tv1-variant-kernels` (nhánh trên cùng, có đủ T1.2 → T1.6). Kết quả ghi thẳng lên Drive; Colab ngắt giữa
+chừng thì mount lại, clone lại, chạy lại **đúng các ô dưới**: mỗi bước bỏ qua cấu hình đã có kết quả.
+
+```python
+!python -m src.layer.hw_calibrate --device cuda                              # T1.2 trần đo thật (~2–3 phút)
+!python experiments/tv1_kernel_map.py --hw-id colab_t4 --min-event-ms 0.05   # T1.3 layer → kernel (~5 phút)
+!python experiments/tv1_roofline.py --hw-id colab_t4                         # T1.5 roofline + lý do vượt trần
+!python experiments/tv1_variant_kernels.py --hw-id colab_t4                  # T1.6 kernel trước → sau tối ưu
+```
+
+Xong thì tải thư mục `results/colab_t4/` trên Drive về máy (trace gốc `trace_kernels.json` không đưa lên git).
+
 ### Layer nào chạy kernel gì (T1.3)
 
 ```bash
@@ -215,11 +228,7 @@ chính nó trên WSL):
   chạy riêng): 95% lần gọi ≥ 0,25 ms khớp ±10%, tỉ lệ kernel/Event đều 1,066–1,10 ở mọi layer (đúng
   bằng lệch đồng hồ).
 
-Chạy trên Colab T4 (khoảng 5 phút):
-
-```python
-!python experiments/tv1_kernel_map.py --hw-id colab_t4 --min-event-ms 0.05
-```
+Chạy trên Colab T4: lệnh T1.3 trong bộ TV1 ở mục "Chạy trên Google Colab".
 
 ### Roofline đúng mái, lý do vượt trần (T1.5)
 
@@ -281,10 +290,63 @@ lượt đo vì layer sát mái nhảy qua lại 100%: lượt trước ResNet b
 - Lần đo trần này `gpu_shared=true`: lượt 3 thấy GPU bận 8% ngay trước khi đo (xung đang nghỉ 300 MHz, nhiều khả năng
   là số dư của lượt chép trước); 3 lượt lệch nhau ≤ 1,64% nên không ảnh hưởng số.
 
+### Kernel trước → sau tối ưu (T1.6)
+
+```bash
+python experiments/tv1_variant_kernels.py      # ma trận TN8 rút gọn: 46 cấu hình
+python experiments/tv1_variant_kernels.py --models resnet50 --batch-sizes 1 --precisions fp16 --variants eager compile
+```
+
+Biến thể: ResNet-50, YOLOv8n chạy `eager`, `channels_last`, `cuda_graph`, `compile` (thêm `cuda_graph+channels_last`
+ở FP16 bs1); BERT-base chạy `eager`, `cuda_graph`, `compile`. Mỗi biến thể khởi động ≥ 15 vòng và ≥ 3 giây (bs1 mà
+khởi động ít thì xung còn thấp: lượt thử đầu `channels_last` chậm 2,6 lần chỉ vì vậy), rồi ghi 10 vòng bằng `torch.profiler`.
+
+- **Chỉ phân nhóm theo kernel, không gán về layer**: CUDA Graph phát lại không chạy hook, `torch.compile` gộp nhiều
+  layer vào một kernel Triton. Kernel Triton gộp (`triton_poi_`, `triton_red_`, `triton_per_`) xếp nhóm `elementwise`.
+- Ghi vào thư mục T1.3 `results/<máy>/<model>/TN8/bs<B>_<prec>_<variant>/`: `variant_kernels.csv.gz` (1 dòng / kernel
+  / vòng), `variant_kernels.json` (số kernel mỗi vòng, ms kernel mỗi vòng, % từng nhóm, top-10 kernel, xung SM và lý
+  do hạ xung trước, sau khi ghi). Bảng gộp `results/<máy>/tv1_variant_kernels.csv`, cột `d_*` so với eager cùng cấu
+  hình: số kernel và ms là tỉ lệ (0,36 = còn 36%), % nhóm là điểm %.
+- Cấu hình đã có `variant_kernels.json` thì bỏ qua (Colab ngắt: chạy lại đúng lệnh); `--force` để đo lại.
+- Biến thể dựng ngay trong script vì T2.2 (`benchmark.py` của Trí) chưa có. T2.2 merge thì chạy lại theo cách dựng
+  của T2.2 để số kernel khớp đúng biến thể Trí đo độ trễ.
+- Trace Kineto đôi khi hỏng khi đồng hồ WSL nhảy lùi (số âm dạng `-2614466.-165`, trace mất hết kernel):
+  `kernel_trace` sửa chuỗi đó trước khi đọc, script ghi lại khi thiếu vòng (tối đa 3 lần).
+
+**Số RTX 4060 Laptop** (26/11, 46 cấu hình, đủ 10 vòng mỗi cấu hình). Số kernel mỗi vòng, % thời gian kernel ở
+Tensor Core / layout (chuyển NCHW ↔ NHWC):
+
+| Cấu hình | eager | channels_last | cuda_graph | compile |
+| :--- | :--- | :--- | :--- | :--- |
+| ResNet-50 FP16 bs1 | 345 · TC 48% · layout 22% | 282 · 64% · 0% | 345 · 48% · 25% | **124** · 74% · 0% |
+| ResNet-50 FP16 bs32 | 347 · 40% · 11% | 282 · 47% · 0% | 347 · 40% · 11% | **124** · 67% · 0% |
+| ResNet-50 FP32 bs32 | 222 · 37% · 6% | 213 · 38% · 1% | 222 · 37% · 6% | 161 · 55% · 1% |
+| YOLOv8n FP16 bs1 | 447 · 45% · 15% | 362 · 46% · 0% | 447 · 44% · 15% | 266 · 49% · 16% |
+| YOLOv8n FP16 bs32 | 457 · 30% · 14% | 362 · 38% · 0% | 457 · 30% · 14% | 267 · 34% · 15% |
+| BERT-base FP16 bs32 | 154 · 83% · 0% | — | 154 · 83% · 0% | 123 · 86% · 0% |
+
+Đầy đủ 46 dòng trong `tv1_variant_kernels.csv`. Đọc ra:
+
+- **CUDA Graph không đổi kernel nào** (tỉ lệ số kernel 1,00 ở cả 12 cấu hình): nó bỏ chi phí CPU phát lệnh, không bỏ
+  việc GPU. Lợi của nó chỉ thấy ở độ trễ đầu-cuối (T2.2, TN8), không thấy ở bảng kernel.
+- **`torch.compile` giảm số kernel nhiều nhất**: ResNet FP16 còn 0,36 lần (345 → 124), YOLOv8n FP16 0,58–0,60, BERT
+  0,80–0,90. Inductor tự chọn channels_last cho conv của ResNet nên layout cũng về 0%; với YOLOv8n thì không (layout FP16 vẫn 15–16%).
+- **`channels_last` ở FP16 xóa hẳn kernel chuyển layout** (ResNet bs1 22% → 0%, YOLOv8n 15% → 0%), bớt ~18% kernel.
+- **`channels_last` ở FP32 chỉ chuyển chỗ chi phí**: kernel `nchwToNhwc` biến mất (layout 6% → 1%) nhưng cuDNN thêm
+  36 kernel `convertTensor_kernel` mỗi vòng (làm tròn FP32 → TF32 cho Tensor Core, nằm ở nhóm `other`, 3,8 ms/vòng
+  ở ResNet bs32). YOLOv8n FP32 còn tăng số kernel (1,10–1,12 lần).
+- **ms kernel mỗi vòng chỉ để tham khảo, sai số tới ~±20%** trên laptop này: (1) xung SM giữa các lượt từ 1350 tới
+  2520 MHz (cột `sm_clock_mhz`); (2) GPU dùng chung với tiến trình khác (`other_gpu_processes`): ResNet FP32 bs32
+  `cuda_graph` cùng bộ kernel với eager mà các vòng nhảy 77 → 91 ms, mọi kernel cùng chậm; (3) trace lấy giờ theo
+  đồng hồ CPU của WSL, nhanh ~9% so với GPU (T1.3), nên ms bị thổi lên đều (tỉ lệ giữa biến thể không đổi).
+  Ở cấu hình cùng xung ≥ 2490 MHz: ResNet FP16 bs32 `compile` còn 0,51 lần, `channels_last` 0,80 lần. Số thời gian
+  dùng trong báo cáo lấy từ CUDA Event của T2.2, không lấy từ bảng này.
+
 ### Kiểm thử
 
 ```bash
-pytest tests/test_layer_profiler.py tests/test_layer_flops_roofline.py tests/test_layer_scientific_accuracy.py tests/test_layer_hw_calibrate.py tests/test_layer_roofline_t15.py -q
+pytest tests/test_layer_profiler.py tests/test_layer_flops_roofline.py tests/test_layer_scientific_accuracy.py tests/test_layer_hw_calibrate.py tests/test_layer_roofline_t15.py \
+       tests/test_layer_kernel_map.py tests/test_layer_variant_kernels.py -q
 ```
 
 ### Lưu ý
