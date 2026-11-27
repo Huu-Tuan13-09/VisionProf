@@ -101,7 +101,8 @@ def _c2(D: Dict[str, Any], S: Callable[..., str]) -> str:
              body=('<table class="t"><tr><th>Mô hình</th><th class="n">Batch</th><th>Nhanh nhất</th><th class="n">P50 (ms)</th>'
                    f'<th class="n">So với FP32 thường</th><th class="n">Hòa vốn (lần gọi)</th></tr>{trs}</table>') if trs else MISSING,
              src="scripts/build_c2.py của Trí; cấu hình nhanh nhất cũng là cấu hình ít điện nhất ở cả 9 dòng, và giữ nguyên dự đoán so với FP32. Lượt chỉ có cờ NVML 1 (GPU rảnh) "
-                 "hay 4 (trần công suất laptop) vẫn tính. ‡ FP32 của BERT batch 8, 16 bị hạ xung vì nhiệt nên chưa so.")
+                 "hay 4 (trần công suất laptop) vẫn tính. ‡ FP32 của BERT batch 8, 16 bị hạ xung vì nhiệt nên chưa so. "
+                 "Colab T4 (Tuân chạy) cho cùng khuyến nghị batch 1: Graph + channels_last FP16, ResNet-50 2,2×, YOLOv8n 2,0×.")
 
 
 def build(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:

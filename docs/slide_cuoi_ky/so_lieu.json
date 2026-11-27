@@ -3072,6 +3072,57 @@
  "tn6_rtx": {},
  "c2": [
   {
+   "device": "colab_t4",
+   "model": "bert_base",
+   "batch_size": "1",
+   "baseline_config": "fp16_cuda_graph",
+   "baseline_p50_ms": "5.0626",
+   "recommended_variant": "fp16_cuda_graph",
+   "recommended_p50_ms": "5.0626",
+   "recommended_p99_ms": "13.8617",
+   "speedup_vs_fp32_eager": "1.0",
+   "break_even_calls": "không hòa vốn",
+   "best_green_variant": "fp16_cuda_graph",
+   "best_fps_per_watt": "5.384604107721403",
+   "energy_j_per_sample": "0.1857146746528723",
+   "validation_passed": "True",
+   "gpu_idle_pct": "43.3425"
+  },
+  {
+   "device": "colab_t4",
+   "model": "resnet50",
+   "batch_size": "1",
+   "baseline_config": "fp32_eager",
+   "baseline_p50_ms": "6.6364",
+   "recommended_variant": "fp16_cuda_graph+channels_last",
+   "recommended_p50_ms": "3.013",
+   "recommended_p99_ms": "3.071",
+   "speedup_vs_fp32_eager": "2.203",
+   "break_even_calls": "5",
+   "best_green_variant": "fp16_cuda_graph+channels_last",
+   "best_fps_per_watt": "7.7904602273397945",
+   "energy_j_per_sample": "0.1283621212121212",
+   "validation_passed": "True",
+   "gpu_idle_pct": "43.794"
+  },
+  {
+   "device": "colab_t4",
+   "model": "yolov8n",
+   "batch_size": "1",
+   "baseline_config": "fp32_eager",
+   "baseline_p50_ms": "7.8889",
+   "recommended_variant": "fp16_cuda_graph+channels_last",
+   "recommended_p50_ms": "3.9785",
+   "recommended_p99_ms": "4.0239",
+   "speedup_vs_fp32_eager": "1.983",
+   "break_even_calls": "4",
+   "best_green_variant": "fp16_cuda_graph+channels_last",
+   "best_fps_per_watt": "5.746255815013803",
+   "energy_j_per_sample": "0.17402636293831586",
+   "validation_passed": "True",
+   "gpu_idle_pct": ""
+  },
+  {
    "device": "rtx4060_laptop",
    "model": "bert_base",
    "batch_size": "1",
@@ -3264,9 +3315,7 @@
    "RH-03": "FAIL",
    "RH-04": "WARN",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "bert_base/bs1_fp16_cuda_graph": {
    "RH-01": "PASS",
@@ -3274,9 +3323,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "bert_base/bs1_fp16_eager": {
    "RH-01": "FAIL",
@@ -3284,9 +3331,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "PASS",
-   "fed": [
-    "RH-05 đọc roofline.csv (T1.5)"
-   ]
+   "fed": []
   },
   "bert_base/bs1_fp32_compile": {
    "RH-01": "WARN",
@@ -3294,9 +3339,7 @@
    "RH-03": "FAIL",
    "RH-04": "WARN",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "bert_base/bs1_fp32_cuda_graph": {
    "RH-01": "PASS",
@@ -3304,9 +3347,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "bert_base/bs1_fp32_eager": {
    "RH-01": "FAIL",
@@ -3314,9 +3355,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "PASS",
-   "fed": [
-    "RH-05 đọc roofline.csv (T1.5)"
-   ]
+   "fed": []
   },
   "bert_base/bs8_fp16_eager": {
    "RH-01": "PASS",
@@ -3340,9 +3379,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "resnet50/bs1_fp16_compile": {
    "RH-01": "WARN",
@@ -3350,9 +3387,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "resnet50/bs1_fp16_cuda_graph+channels_last": {
    "RH-01": "WARN",
@@ -3360,9 +3395,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "resnet50/bs1_fp16_cuda_graph": {
    "RH-01": "WARN",
@@ -3370,9 +3403,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "resnet50/bs1_fp16_eager": {
    "RH-01": "FAIL",
@@ -3380,9 +3411,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "PASS",
-   "fed": [
-    "RH-05 đọc roofline.csv (T1.5)"
-   ]
+   "fed": []
   },
   "resnet50/bs1_fp32_channels_last": {
    "RH-01": "WARN",
@@ -3390,9 +3419,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "resnet50/bs1_fp32_compile": {
    "RH-01": "WARN",
@@ -3400,9 +3427,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "resnet50/bs1_fp32_cuda_graph+channels_last": {
    "RH-01": "PASS",
@@ -3418,9 +3443,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "resnet50/bs1_fp32_eager": {
    "RH-01": "FAIL",
@@ -3428,9 +3451,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "PASS",
-   "fed": [
-    "RH-05 đọc roofline.csv (T1.5)"
-   ]
+   "fed": []
   },
   "resnet50/bs32_fp16_channels_last": {
    "RH-01": "PASS",
@@ -3438,9 +3459,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "resnet50/bs32_fp16_compile": {
    "RH-01": "PASS",
@@ -3448,9 +3467,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "resnet50/bs32_fp16_cuda_graph": {
    "RH-01": "PASS",
@@ -3458,9 +3475,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "resnet50/bs32_fp16_eager": {
    "RH-01": "PASS",
@@ -3468,9 +3483,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "PASS",
-   "fed": [
-    "RH-05 đọc roofline.csv (T1.5)"
-   ]
+   "fed": []
   },
   "resnet50/bs32_fp32_channels_last": {
    "RH-01": "PASS",
@@ -3478,9 +3491,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "resnet50/bs32_fp32_compile": {
    "RH-01": "PASS",
@@ -3488,9 +3499,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "resnet50/bs32_fp32_eager": {
    "RH-01": "PASS",
@@ -3498,9 +3507,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "PASS",
-   "fed": [
-    "RH-05 đọc roofline.csv (T1.5)"
-   ]
+   "fed": []
   },
   "resnet50/bs8_fp16_eager": {
    "RH-01": "WARN",
@@ -3524,9 +3531,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "yolov8n/bs1_fp16_compile": {
    "RH-01": "WARN",
@@ -3534,9 +3539,7 @@
    "RH-03": "FAIL",
    "RH-04": "WARN",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "yolov8n/bs1_fp16_cuda_graph+channels_last": {
    "RH-01": "SKIPPED",
@@ -3544,9 +3547,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "yolov8n/bs1_fp16_cuda_graph": {
    "RH-01": "PASS",
@@ -3554,9 +3555,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "yolov8n/bs1_fp16_eager": {
    "RH-01": "FAIL",
@@ -3564,9 +3563,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "PASS",
-   "fed": [
-    "RH-05 đọc roofline.csv (T1.5)"
-   ]
+   "fed": []
   },
   "yolov8n/bs1_fp32_channels_last": {
    "RH-01": "WARN",
@@ -3574,9 +3571,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "yolov8n/bs1_fp32_compile": {
    "RH-01": "WARN",
@@ -3584,9 +3579,7 @@
    "RH-03": "FAIL",
    "RH-04": "WARN",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "yolov8n/bs1_fp32_cuda_graph+channels_last": {
    "RH-01": "SKIPPED",
@@ -3602,9 +3595,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "yolov8n/bs1_fp32_eager": {
    "RH-01": "FAIL",
@@ -3612,9 +3603,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "PASS",
-   "fed": [
-    "RH-05 đọc roofline.csv (T1.5)"
-   ]
+   "fed": []
   },
   "yolov8n/bs32_fp16_channels_last": {
    "RH-01": "PASS",
@@ -3622,9 +3611,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "yolov8n/bs32_fp16_compile": {
    "RH-01": "PASS",
@@ -3632,9 +3619,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "yolov8n/bs32_fp16_cuda_graph": {
    "RH-01": "PASS",
@@ -3642,9 +3627,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "yolov8n/bs32_fp16_eager": {
    "RH-01": "PASS",
@@ -3652,9 +3635,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "PASS",
-   "fed": [
-    "RH-05 đọc roofline.csv (T1.5)"
-   ]
+   "fed": []
   },
   "yolov8n/bs32_fp32_channels_last": {
    "RH-01": "PASS",
@@ -3662,9 +3643,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "yolov8n/bs32_fp32_compile": {
    "RH-01": "PASS",
@@ -3672,9 +3651,7 @@
    "RH-03": "FAIL",
    "RH-04": "WARN",
    "RH-05": "SKIPPED",
-   "fed": [
-    "RH-02 đọc variant_kernels.json (T1.6)"
-   ]
+   "fed": []
   },
   "yolov8n/bs32_fp32_eager": {
    "RH-01": "SKIPPED",
@@ -3682,9 +3659,7 @@
    "RH-03": "FAIL",
    "RH-04": "PASS",
    "RH-05": "PASS",
-   "fed": [
-    "RH-05 đọc roofline.csv (T1.5)"
-   ]
+   "fed": []
   },
   "yolov8n/bs8_fp16_eager": {
    "RH-01": "PASS",

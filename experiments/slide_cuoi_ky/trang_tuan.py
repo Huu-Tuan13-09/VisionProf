@@ -151,6 +151,5 @@ def build_end(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
                    '<li><b>Vì sao:</b> đo bằng trần thật của máy và tên kernel thật, không bằng số trên giấy</li>'
                    f'<li><b>Lấy lại bao nhiêu:</b> {how}, kết quả đầu ra giữ nguyên, có khoảng tin cậy</li>'
                    '<li><b>Phụ thuộc máy:</b> cùng một cách sửa lợi nhiều hay ít tùy chỗ nghẽn của từng máy: phải đo lại, không chép kết luận</li></ul>'
-                   '<ul class="pts"><li><b>Hạn chế:</b> hook không chạy trong CUDA Graph; compile gộp layer; đồng hồ WSL nhanh 9%; GPU laptop chạm trần công suất; '
-                   'TN8 trên T4 chưa chạy</li>'
+                   '<ul class="pts"><li><b>Hạn chế:</b> hook không chạy trong CUDA Graph; compile gộp layer; đồng hồ WSL nhanh 9%; GPU laptop chạm trần công suất</li>'
                    '<li><b>Hướng tiếp:</b> mái L2 bằng Nsight Compute; INT8 trên T4; tự chọn cấu hình theo bảng khuyến nghị</li></ul></div>')]
