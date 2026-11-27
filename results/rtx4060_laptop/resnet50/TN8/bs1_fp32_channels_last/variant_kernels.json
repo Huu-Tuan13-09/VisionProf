@@ -1,0 +1,108 @@
+{
+  "model": "resnet50",
+  "batch_size": 1,
+  "precision": "fp32",
+  "variant": "channels_last",
+  "n_steps": 10,
+  "kernels_per_step": 221.0,
+  "kernel_ms_per_step": 3.6776324999999996,
+  "tensor_core_pct": 45.843,
+  "cuda_core_gemm_pct": 8.167,
+  "winograd_pct": 0.0,
+  "layout_pct": 1.362,
+  "elementwise_pct": 20.157,
+  "other_pct": 24.471,
+  "sm_clock_mhz": 1545.0,
+  "build_s": 0.0,
+  "gpu_before": {
+    "sm_clock_mhz": 1995.0,
+    "mem_clock_mhz": 6001.0,
+    "temp_c": 59.0,
+    "util_pct": 37.0,
+    "power_w": 22.61
+  },
+  "gpu_after": {
+    "sm_clock_mhz": 1545.0,
+    "mem_clock_mhz": 6001.0,
+    "temp_c": 57.0,
+    "util_pct": 9.0,
+    "power_w": 12.88
+  },
+  "top_kernels": [
+    {
+      "kernel_name": "void cudnn::engines_precompiled::convertTensor_kernel<float, float, float, (cudnnKernelDataType_t)2>(float, float const*, float, float*, unsigned long)",
+      "group": "other",
+      "ms_per_step": 0.9026276,
+      "calls_per_step": 33.0
+    },
+    {
+      "kernel_name": "sm86_xmma_fprop_implicit_gemm_tf32f32_tf32f32_f32_nhwckrsc_nhwc_tilesize64x32x64_stage4_warpsize2x2x1_g1_tensor16x8x8_t1r3s3_execute_kernel__5x_cudnn",
+      "group": "tensor_core",
+      "ms_per_step": 0.7618564999999999,
+      "calls_per_step": 13.0
+    },
+    {
+      "kernel_name": "void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_64x64_16x6_tn_align4>(cutlass_80_tensorop_s1688gemm_64x64_16x6_tn_align4::Params)",
+      "group": "tensor_core",
+      "ms_per_step": 0.4943272,
+      "calls_per_step": 22.0
+    },
+    {
+      "kernel_name": "void cudnn::bn_fw_inf_1C11_kernel_NHWC<float, float, true, true>(float, float, cudnnTensorStruct, float const*, cudnnTensorStruct, float*, cudnnTensorStruct, fl",
+      "group": "elementwise",
+      "ms_per_step": 0.4853314,
+      "calls_per_step": 53.0
+    },
+    {
+      "kernel_name": "void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_128x64_16x6_tn_align4>(cutlass_80_tensorop_s1688gemm_128x64_16x6_tn_align4::Params)",
+      "group": "tensor_core",
+      "ms_per_step": 0.1852188,
+      "calls_per_step": 7.0
+    },
+    {
+      "kernel_name": "void precomputed_convolve_sgemm<float, int, 1024, 5, 5, 4, 3, 3, 1, false>(int, int, int, float const*, int, float*, float const*, kernel_conv_params, unsigned ",
+      "group": "cuda_core_gemm",
+      "ms_per_step": 0.1706453,
+      "calls_per_step": 2.0
+    },
+    {
+      "kernel_name": "sm86_xmma_fprop_implicit_gemm_indexed_tf32f32_tf32f32_f32_nhwckrsc_nhwc_tilesize64x64x64_stage3_warpsize2x2x1_g1_tensor16x8x8_execute_kernel__5x_cudnn",
+      "group": "tensor_core",
+      "ms_per_step": 0.1568925,
+      "calls_per_step": 4.0
+    },
+    {
+      "kernel_name": "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::launch_clamp_scalar(at::TensorIteratorBase&, c10::Scalar, c10::Scalar, at::",
+      "group": "elementwise",
+      "ms_per_step": 0.1308574,
+      "calls_per_step": 49.0
+    },
+    {
+      "kernel_name": "void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_64x256_16x4_tn_align4>(cutlass_80_tensorop_s1688gemm_64x256_16x4_tn_align4::Params)",
+      "group": "tensor_core",
+      "ms_per_step": 0.10082169999999999,
+      "calls_per_step": 4.0
+    },
+    {
+      "kernel_name": "void convolve_common_engine_float_NHWC<float, float, 128, 5, 5, 3, 3, 3, true, false, false, false, false>(int, int, int, float const*, float const*, int, float",
+      "group": "cuda_core_gemm",
+      "ms_per_step": 0.0777509,
+      "calls_per_step": 1.0
+    }
+  ],
+  "unclassified_kernels": [
+    "void cudnn::cnn::kern_precompute_indices<false>(int*, int, int, int, int, int)",
+    "void cudnn::engines_precompiled::convertTensor_kernel<float, float, float, (cudnnKernelDataType_t)2>(float, float const*, float, float*, unsigned long)"
+  ],
+  "env": {
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cudnn": 92400,
+    "cudnn_allow_tf32": true,
+    "matmul_allow_tf32": false
+  },
+  "other_gpu_processes": [
+    4114191
+  ]
+}

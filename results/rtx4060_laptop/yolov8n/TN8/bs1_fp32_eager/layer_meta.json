@@ -1,0 +1,91 @@
+{
+  "n_steps": 10,
+  "kernels_per_step": 290.0,
+  "kernel_ms_per_step": 2.4733459000000004,
+  "tensor_core_pct": 46.98592703915773,
+  "layout_pct": 8.760230423088014,
+  "group_pct": {
+    "tensor_core": 46.98592703915773,
+    "cuda_core_gemm": 6.509109785250821,
+    "winograd": 12.122877758424327,
+    "layout": 8.760230423088014,
+    "elementwise": 25.62185499407911,
+    "other": 0.0
+  },
+  "outside_layer_pct": 4.484694195017364,
+  "kernel_event_match": {
+    "tolerance_pct": 10,
+    "min_event_ms": 0.25,
+    "cpu_gpu_clock_ratio": 1.1006457483987164,
+    "all_calls": {
+      "n_calls": 187,
+      "match_pct": 2.6737967914438503,
+      "match_time_pct": 3.4410151581157917,
+      "kernel_over_event": 0.37324821554237464,
+      "ratio_p50": 0.3118294360385145,
+      "ratio_p10": 0.07831269405871372,
+      "ratio_p90": 0.6835163094451799
+    },
+    "calls_ge_min": {
+      "n_calls": 0,
+      "match_pct": null,
+      "match_time_pct": null,
+      "kernel_over_event": null,
+      "ratio_p50": null,
+      "ratio_p10": null,
+      "ratio_p90": null
+    },
+    "clock_corrected_ge_min": {
+      "n_calls": 0,
+      "match_pct": null,
+      "match_time_pct": null,
+      "kernel_over_event": null,
+      "ratio_p50": null,
+      "ratio_p10": null,
+      "ratio_p90": null
+    }
+  },
+  "unclassified_kernels": [],
+  "env": {
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cudnn": 92400,
+    "cudnn_allow_tf32": true,
+    "matmul_allow_tf32": false
+  },
+  "other_gpu_processes": [
+    4114191
+  ],
+  "roofline": {
+    "spec_source": "measured",
+    "roofs_gflops": {
+      "fp32": 7558.794011939532,
+      "tf32": 14720.084155673649,
+      "fp16": 30280.366554658813
+    },
+    "dram_gbs": 169.35050516250956,
+    "dram_theory_gbs": 192.03199999999998,
+    "fp32_theory_gflops": 15390.72,
+    "l2_gbs": 1301.77029396725,
+    "l2_bytes": 33554432,
+    "event_floor_us": 225.2800017595291,
+    "roof_used": {
+      "fp32": 123,
+      "tf32": 64
+    },
+    "flops_basis": "nominal",
+    "n_calls": 187,
+    "n_over_roof": 40,
+    "over_roof_reasons": {
+      "l2_resident": 40
+    },
+    "n_roof_not_measured": 0,
+    "unexplained_layers": [],
+    "tf32_flags": {
+      "conv": true,
+      "matmul": false
+    },
+    "kernel_evidence": "kernels.csv.gz"
+  }
+}
