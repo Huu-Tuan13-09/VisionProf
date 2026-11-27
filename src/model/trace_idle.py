@@ -78,14 +78,17 @@ def evaluate_trace_idle(
         schedule = torch.profiler.schedule(wait=0, warmup=1, active=trace_iters)
         with tempfile.TemporaryDirectory() as tmp:
             trace_path = Path(tmp) / "trace_idle.json"
-            with torch.profiler.profile(activities=activities, schedule=schedule) as prof:
+            # Events are cleared when the scheduled cycle ends: write the trace in on_trace_ready.
+            with torch.profiler.profile(
+                activities=activities, schedule=schedule,
+                on_trace_ready=lambda p: p.export_chrome_trace(str(trace_path)),
+            ) as prof:
                 with torch.inference_mode():
                     for _ in range(trace_iters + 1):
                         forward_fn()
                         if runtime_device.startswith("cuda") and torch.cuda.is_available():
                             torch.cuda.synchronize()
                         prof.step()
-            prof.export_chrome_trace(str(trace_path))
             per_step = fn(trace_path)
         if not per_step:
             return {"gpu_busy_ms": None, "gpu_idle_pct": None, "gpu_idle_reason": "t1_4_no_profiler_steps"}
