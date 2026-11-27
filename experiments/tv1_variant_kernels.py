@@ -6,8 +6,9 @@ phân nhóm **theo kernel** (CUDA Graph không chạy hook, compile gộp nhiề
 Ma trận theo TN8 rút gọn (kế hoạch mục 8): ResNet-50, YOLOv8n: eager, channels_last, cuda_graph, compile,
 thêm cuda_graph+channels_last ở FP16 bs1; BERT-base: eager, cuda_graph, compile.
 
-Biến thể dựng ngay trong file này (`build_step`) vì T2.2 (benchmark.py của Trí) chưa có. Khi T2.2 merge,
-chạy lại với cách dựng của T2.2 để số kernel khớp đúng biến thể Trí đo thời gian.
+Mặc định dựng biến thể bằng cách của TN8 (`--builder tn8`, file tv1_variant_build_tn8.py: trọng số đã
+train, dữ liệu thật, `prepare_variant` của Trí), để số kernel khớp đúng biến thể TN8 đo thời gian.
+`--builder own` giữ cách dựng cũ trong file này (`build_step`, trọng số ngẫu nhiên), dùng trước khi có T2.2.
 
 Ghi vào results/{máy}/{model}/TN8/bs{B}_{prec}_{variant}/:
   variant_kernels.csv.gz 1 dòng / kernel / vòng (layer_name để trống: không gán về layer)
@@ -33,6 +34,7 @@ import torch
 
 from tv1_common import RESULTS_DIR, load_model, run_model
 from tv1_kernel_map import CASE_MODELS, env_info, other_gpu_processes
+from tv1_variant_build_tn8 import build_step_tn8
 
 from src.layer.hw_env import default_hw_id, nvml_state
 from src.layer.kernel_groups import GROUPS, unknown_names
@@ -104,7 +106,8 @@ def run_one(name: str, bs: int, prec: str, variant: str, hw: str, args) -> dict:
         meta = json.loads(done.read_text(encoding="utf-8"))
         return {k: meta.get(k) for k in ["model", "batch_size", "precision", "variant", *ROW_KEYS]}
     with torch.no_grad():
-        step, build_s, keep = build_step(name, bs, prec, variant, args.warmup, args.warmup_s)
+        build = build_step_tn8 if args.builder == "tn8" else build_step
+        step, build_s, keep = build(name, bs, prec, variant, args.warmup, args.warmup_s)
         before = nvml_state()  # xung SM, nhiệt, lý do hạ xung; ngoài vùng ghi kernel
         trace = out / "variant_trace.json"
         for attempt in range(3):  # đồng hồ WSL nhảy lùi làm lệch mốc trace: lượt thiếu vòng thì đo lại
@@ -120,7 +123,7 @@ def run_one(name: str, bs: int, prec: str, variant: str, hw: str, args) -> dict:
         trace.unlink(missing_ok=True)
     row = {"model": name, "batch_size": bs, "precision": prec, "variant": variant, **variant_summary(kernels),
            "sm_clock_mhz": after.get("sm_clock_mhz")}
-    meta = {**row, "build_s": round(build_s, 3), "gpu_before": before, "gpu_after": after,
+    meta = {**row, "builder": args.builder, "build_s": round(build_s, 3), "gpu_before": before, "gpu_after": after,
             "top_kernels": top_kernels(kernels),
             "unclassified_kernels": unknown_names(kernels["kernel_name"]),
             "env": env_info(), "other_gpu_processes": other_gpu_processes()}
@@ -144,6 +147,8 @@ def main() -> None:
     ap.add_argument("--keep-trace", action="store_true", help="giữ variant_trace.json để soát tay")
     ap.add_argument("--active", type=int, default=10, help="số vòng ghi kernel")
     ap.add_argument("--hw-id", default=None, help="tên thư mục máy; mặc định đoán từ tên GPU")
+    ap.add_argument("--builder", choices=["tn8", "own"], default="tn8",
+                    help="tn8: dựng biến thể như TN8 (Trí); own: cách dựng cũ, trọng số ngẫu nhiên")
     args = ap.parse_args()
     if not torch.cuda.is_available():
         raise SystemExit("T1.6 cần GPU CUDA")
