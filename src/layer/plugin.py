@@ -17,6 +17,7 @@ from src.layer.flops import analyze_layers, model_total_flops, select_targets
 from src.layer.hw_specs import HardwareSpec, detect_hardware
 from src.layer.memory import ActivationMemoryTracker
 from src.layer.overhead import estimate_timer_bias
+from src.layer.roof_reasons import explain_over_roof, roofline_summary
 from src.layer.roofline import add_efficiency
 
 logger = logging.getLogger(__name__)
@@ -209,7 +210,8 @@ class LayerProfilerPlugin(ProfilerPlugin):
                 logger.warning("analyze_layers failed: %s", e)
 
         if not analysis_df.empty:
-            df_raw = df_raw.merge(analysis_df[["layer_name", "flops", "flops_source"]], on="layer_name", how="left")
+            keys = ["layer_name", "call_index"]
+            df_raw = df_raw.merge(analysis_df[keys + ["flops", "flops_source"]], on=keys, how="left")
             df_raw["flops"] = df_raw["flops"].fillna(0.0)
             df_raw["flops_source"] = df_raw["flops_source"].fillna("none")
         else:
@@ -218,7 +220,8 @@ class LayerProfilerPlugin(ProfilerPlugin):
         df_raw[[c for c in _LAYER_CSV_COLS if c in df_raw.columns]].to_csv(out_dir / "layers.csv", index=False)
 
         spec = self.hw_spec or detect_hardware(self.device)
-        summary_df = add_efficiency(df_raw, analysis_df, spec, precision=self.precision, time_col="time_ms")
+        summary_df = explain_over_roof(
+            add_efficiency(df_raw, analysis_df, spec, precision=self.precision, time_col="time_ms"), spec)
         if not summary_df.empty:
             summary_df.to_csv(out_dir / "layers_summary.csv", index=False)
 
@@ -235,6 +238,7 @@ class LayerProfilerPlugin(ProfilerPlugin):
             "iteration_total_ms": self._iter_totals,
             "gpu_prefill_ok_ratio": sum(prefill.values()) / len(prefill) if prefill else None,
             "hardware": spec.to_dict(),
+            "roofline": roofline_summary(summary_df, spec) if not summary_df.empty else None,
         }
         with open(out_dir / "layer_meta.json", "w", encoding="utf-8") as f:
             json.dump(meta, f, indent=2, ensure_ascii=False, cls=_NumpyEncoder)
