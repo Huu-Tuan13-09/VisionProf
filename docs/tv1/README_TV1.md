@@ -61,6 +61,43 @@ gpu_idle_pct(busy[2], p50_ms)             # % GPU ngồi chờ; p50_ms lấy t�
 - Mỗi step dùng khung `gpu_user_annotation` `ProfilerStep#N` (phía GPU), vì kernel chạy trễ hơn
   lúc CPU gửi lệnh. Profiler chỉ ghi kernel ở step `active` của `schedule`.
 
+### Đo trần phần cứng thật (T1.2): `hw_calibration.json`
+
+Roofline cần trần tính và trần băng thông **đo trên chính máy đó**, không chép từ trang quảng cáo.
+
+```bash
+python -m src.layer.hw_calibrate --device cuda            # GPU: tự đặt hw_id (colab_t4, rtx4060_laptop)
+python -m src.layer.hw_calibrate --device cpu --hw-id colab_cpu
+# → results/<hw_id>/hw_calibration.json (hoặc $VISIONPROF_RESULTS/<hw_id>/…); đã có file thì bỏ qua, --force để đo lại
+```
+
+Colab: sau bước clone ở mục dưới, chạy `!python -m src.layer.hw_calibrate --device cuda` (khoảng 2–3 phút trên T4).
+
+| Đo gì | Cách đo |
+| :--- | :--- |
+| Trần tính FP32, FP16 | GEMM vuông 4096 (GPU) / 2048 (CPU), FP32 tắt TF32; GFLOP/s = 2n³ / P50 |
+| Băng thông theo cỡ | `dst.copy_(src)` từ 256 KB tới 1 GB (bước ×√2), GB/s = 2 × cỡ / thời gian; cỡ nhỏ chạy bằng CUDA Graph để CPU không làm GPU chờ |
+| Bậc L2 → DRAM | `l2_knee_bytes`: cỡ dữ liệu (src+dst) đầu tiên GB/s tụt dưới 75% đỉnh; `l2_cache_bytes_reported` là số máy báo |
+| Sàn CUDA Event | cặp event rỗng và kernel 1 phần tử, đo khi GPU đang bận; `min_meaningful_us` = max(10 × P90 event rỗng, 2 × kernel nhỏ nhất) |
+| Độ ổn định | cả bộ đo 3 lần; `spread_pct` = (max − min) / trung vị; `stable` khi mọi số chính < 5% |
+
+Đọc lại để vẽ Roofline:
+
+```python
+from src.layer.hw_calibration_io import spec_from_calibration
+spec = spec_from_calibration("results/rtx4060_laptop/hw_calibration.json")   # HardwareSpec(source="measured")
+```
+
+Mỗi lượt ghi thêm xung SM, xung bộ nhớ, nhiệt độ, cờ hạ xung (NVML) và `gpu_shared` (GPU bận > 5% khi
+ta đang nghỉ, tức có chương trình khác dùng chung). `stable=false` hoặc `gpu_shared=true` thì đo lại.
+Trên CPU, "L2" trong file là bậc cache cuối (LLC) đo được từ đường chép, không phải L2 của từng lõi.
+
+Số đo RTX 4060 Laptop (WSL2, 26/11/2026, `results/rtx4060_laptop/`): FP16 ≈ 30 TFLOP/s, FP32 ≈ 6,3–7,2
+TFLOP/s (dao động 6–11% giữa các lượt vì máy chạm trần công suất và nóng tới 80–84 °C), L2 ≈ 1,3 TB/s,
+DRAM ≈ 169 GB/s. Khi chạy CUDA, bộ nhớ chỉ lên 6001 MHz (trần lý thuyết ở mức này là 192 GB/s, không
+phải 256 GB/s ở 8001 MHz). Băng thông giữ ~1,47 TB/s tới 23 MB dữ liệu, còn ~730 GB/s ở 32 MB và 182 GB/s ở
+46 MB, nên L2 dùng được gần 32 MB (số máy báo) hơn là 24 MB.
+
 ### Dùng như plugin trong script chạy chung
 
 `scripts/run_experiment.py --profilers layer` đã gọi sẵn plugin theo hợp đồng chung:
@@ -106,13 +143,15 @@ import os; os.environ["VISIONPROF_RESULTS"] = "/content/drive/MyDrive/VisionProf
 ### Kiểm thử
 
 ```bash
-pytest tests/test_layer_profiler.py tests/test_layer_flops_roofline.py tests/test_layer_scientific_accuracy.py -q   # 29 test (2 test GPU cần CUDA)
+pytest tests/test_layer_profiler.py tests/test_layer_flops_roofline.py tests/test_layer_scientific_accuracy.py tests/test_layer_hw_calibrate.py -q   # 38 test (3 test GPU cần CUDA)
 ```
 
 ### Lưu ý
 
 - Trên GPU, layer chỉ chạy vài µs (BatchNorm, ReLU ở batch 1) bị đo dư vì ngưỡng sàn của CUDA event
-  (~6 µs trên T4, ~20 µs trên Windows/WDDM). Số liệu GPU nên lấy từ Linux (Colab).
+  (~6 µs trên T4, ~20 µs trên Windows/WDDM). Số liệu GPU nên lấy từ Linux (Colab). Trên RTX 4060 qua
+  WSL2, T1.2 đo được cặp event rỗng P50 ≈ 2–6 µs nhưng P90 ≈ 25–30 µs, kernel 1 phần tử ≈ 15–25 µs,
+  nên khoảng dưới ~250 µs (`min_meaningful_us`) có sai số trên 10%.
 - Bật mức Layer làm mô hình chậm đi (CPU 5–11%, GPU ở batch 1: 109–166%) → **không** dùng nó để đo
   tổng thời gian; việc đó thuộc mức Model.
 - Không truyền `attention_mask` cho BERT khi đo tốc độ nếu input không có padding: `transformers` sẽ
