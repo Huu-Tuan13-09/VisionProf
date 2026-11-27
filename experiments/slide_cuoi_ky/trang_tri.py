@@ -102,7 +102,8 @@ def _c2(D: Dict[str, Any], S: Callable[..., str]) -> str:
                    f'<th class="n">So với FP32 thường</th><th class="n">Hòa vốn (lần gọi)</th></tr>{trs}</table>') if trs else MISSING,
              src="scripts/build_c2.py của Trí; cấu hình nhanh nhất cũng là cấu hình ít điện nhất ở cả 9 dòng, và giữ nguyên dự đoán so với FP32. Lượt chỉ có cờ NVML 1 (GPU rảnh) "
                  "hay 4 (trần công suất laptop) vẫn tính. ‡ FP32 của BERT batch 8, 16 bị hạ xung vì nhiệt nên chưa so. "
-                 "Colab T4 (Tuân chạy) cho cùng khuyến nghị batch 1: Graph + channels_last FP16, ResNet-50 2,2×, YOLOv8n 2,0×.")
+                 "Colab T4 (Tuân chạy, tính lại khớp): batch 1 cũng chọn Graph + channels_last FP16, ResNet-50 2,2×, YOLOv8n 2,0×; "
+                 "batch lớn trên T4 chạm trần 70 W, xung tụt 735–1545 MHz nên bị loại, chưa có khuyến nghị.")
 
 
 def build(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
