@@ -1,0 +1,17 @@
+{
+  "model": "yolov8n",
+  "device": "colab_t4",
+  "batch_size": 32,
+  "precision": "fp32",
+  "precision_mode": "model_half",
+  "variant": "compile",
+  "seq_len": null,
+  "weights_mode": "pretrained",
+  "warmup_iters": 15,
+  "measure_iters": 50,
+  "energy_min_duration_s": 10.0,
+  "experiment": "TN8",
+  "with_trace": true,
+  "checkpoint_id": null,
+  "checkpoint_revision": null
+}

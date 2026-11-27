@@ -218,14 +218,27 @@ def load_sst2_validation(
     from datasets import load_dataset  # type: ignore
     from transformers import AutoTokenizer
 
-    ds = load_dataset("nyu-mll/glue", "sst2", split="validation")  # datasets >= 4 bỏ tên cũ "glue"
+    ds = None
+    last_exc: Optional[Exception] = None
+    for ds_name, ds_cfg in (("nyu-mll/glue", "sst2"), ("stanfordnlp/sst2", None), ("glue", "sst2")):
+        try:
+            ds = (
+                load_dataset(ds_name, ds_cfg, split="validation")
+                if ds_cfg is not None
+                else load_dataset(ds_name, split="validation")
+            )
+            break
+        except Exception as exc:
+            last_exc = exc
+    if ds is None:
+        raise RuntimeError(f"Failed to load SST-2 validation split: {last_exc}") from last_exc
     tokenizer = AutoTokenizer.from_pretrained(checkpoint_id, revision=revision)
 
     inputs: List[Dict[str, Any]] = []
     targets: List[int] = []
     sample_ids: List[str] = []
 
-    for row in ds:
+    for row_idx, row in enumerate(ds):
         enc = tokenizer(
             row["sentence"],
             padding="max_length",
@@ -240,7 +253,7 @@ def load_sst2_validation(
             }
         )
         targets.append(int(row["label"]))
-        sample_ids.append(f"sst2_val_{row['idx']}")
+        sample_ids.append(f"sst2_val_{row.get('idx', row_idx)}")
 
     s_hash = compute_sample_list_hash(sample_ids)
     meta_hash = hashlib.sha256(

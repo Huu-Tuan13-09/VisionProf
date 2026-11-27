@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "metric_name": "top1_accuracy_pct",
+  "dataset_name": "imagenette2-320-val-500",
+  "sample_count": 500,
+  "sample_list_hash": "4a7d039aff8fae3a",
+  "baseline_score": 82.6,
+  "variant_score": 82.6,
+  "score_drop": 0.0,
+  "map50_baseline": null,
+  "map50_variant": null,
+  "map50_drop": null,
+  "agreement_pct": 100.0,
+  "cosine_similarity": 0.999999,
+  "reason": null
+}

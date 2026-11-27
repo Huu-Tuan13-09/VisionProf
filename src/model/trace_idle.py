@@ -61,11 +61,9 @@ def evaluate_trace_idle(
     runtime_device: str = "cuda",
     trace_iters: int = 5,
 ) -> Dict[str, Any]:
-    """Run a dedicated profiler pass (when T1.4 is available) and compute gpu_idle_pct."""
+    """Run a dedicated profiler pass (using T1.4 gpu_busy_ms) and compute gpu_idle_pct."""
     fn = _resolve_t14_gpu_busy_fn()
-    if fn is None:
-        return compute_gpu_idle_pct(None, clean_p50_ms)
-    if forward_fn is None:
+    if fn is None or forward_fn is None:
         return compute_gpu_idle_pct(None, clean_p50_ms)
     try:
         import torch

@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "metric_name": "top1_accuracy_pct",
+  "dataset_name": "glue-sst2-validation",
+  "sample_count": 872,
+  "sample_list_hash": "9b3db01a40845435",
+  "baseline_score": 92.4312,
+  "variant_score": 92.4312,
+  "score_drop": 0.0,
+  "map50_baseline": null,
+  "map50_variant": null,
+  "map50_drop": null,
+  "agreement_pct": 100.0,
+  "cosine_similarity": 1.0,
+  "reason": null
+}

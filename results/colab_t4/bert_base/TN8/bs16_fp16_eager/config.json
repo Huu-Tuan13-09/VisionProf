@@ -1,0 +1,17 @@
+{
+  "model": "bert_base",
+  "device": "colab_t4",
+  "batch_size": 16,
+  "precision": "fp16",
+  "precision_mode": "model_half",
+  "variant": "eager",
+  "seq_len": 128,
+  "weights_mode": "pretrained",
+  "warmup_iters": 15,
+  "measure_iters": 50,
+  "energy_min_duration_s": 10.0,
+  "experiment": "TN8",
+  "with_trace": true,
+  "checkpoint_id": "textattack/bert-base-uncased-SST-2",
+  "checkpoint_revision": "95f0f6f859b35c8ff0863ae3cd4e2dbc702c0ae2"
+}

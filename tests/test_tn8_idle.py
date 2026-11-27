@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from src.model.trace_idle import compute_gpu_idle_pct
+from src.model.trace_idle import compute_gpu_idle_pct, evaluate_trace_idle
 
 
 def test_compute_gpu_idle_pct_valid_and_no_clamp() -> None:
@@ -34,3 +34,16 @@ def test_evaluate_trace_idle_reads_busy_per_step_on_gpu() -> None:
     res = evaluate_trace_idle(lambda: lin(x), clean_p50_ms=50.0, runtime_device="cuda", trace_iters=3)
     assert res["gpu_idle_reason"] is None, res
     assert 0.0 < res["gpu_busy_ms"] < 50.0 and 0.0 < res["gpu_idle_pct"] < 100.0
+def test_evaluate_trace_idle_runs_with_t14_chrome_trace() -> None:
+    """evaluate_trace_idle exports chrome trace and invokes T1.4 gpu_busy without error.
+
+    On CPU there are no GPU kernels: busy stays None with a reason instead of 0 ms (= 100% idle),
+    so RH-01 does not read a CPU run as a GPU waiting on launches.
+    """
+    import torch
+
+    lin = torch.nn.Linear(8, 4)
+    x = torch.randn(2, 8)
+    out = evaluate_trace_idle(lambda: lin(x), clean_p50_ms=5.0, runtime_device="cpu", trace_iters=2)
+    assert out["gpu_busy_ms"] is None
+    assert out["gpu_idle_reason"] == "t1_4_no_profiler_steps"

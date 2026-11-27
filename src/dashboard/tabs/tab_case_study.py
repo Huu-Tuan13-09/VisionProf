@@ -2,7 +2,7 @@
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 try:
     import pandas as pd
@@ -44,7 +44,8 @@ def _load_json(path: Path) -> Dict[str, Any]:
     if not path.exists():
         return {}
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
     except (OSError, ValueError):
         return {}
 
@@ -56,12 +57,12 @@ def _render_stage_1_model(results_dir: Path, model_id: str, device: str) -> None
         if s.get("model") == model_id and s.get("device") == device
     ]
     if not rows:
-        st.info("Chưa có `summary.json` cho mô hình này trên thiết bị đã chọn.")
+        st.info("Chưa có `summary.json` TN8/TN3 cho mô hình này trên thiết bị đã chọn.")
         return
     cols = [
         c for c in (
-            "experiment", "config", "variant", "p50_ms", "p99_ms",
-            "throughput_fps", "gpu_idle_pct", "energy_j_per_sample", "output_match",
+            "experiment", "config", "variant", "p50_ms", "p99_ms", "throughput_fps",
+            "gpu_idle_pct", "energy_j_per_sample", "validation_passed", "output_match",
         )
         if any(c in r for r in rows)
     ]
@@ -69,23 +70,44 @@ def _render_stage_1_model(results_dir: Path, model_id: str, device: str) -> None
 
 
 def _render_stage_2_layer(results_dir: Path, model_id: str, device: str) -> None:
-    st.subheader("② Mức Layer & Kernel (Roofline)")
-    summary_files = sorted((results_dir / device / model_id).glob("*/*/layers_summary.csv"))
-    if not summary_files:
-        st.info("Đợi dữ liệu `layers_summary.csv` / `kernels.csv` từ TV1.")
-        return
-    chosen = st.selectbox(
-        "Cấu hình layer", summary_files,
-        format_func=lambda p: str(p.parent.relative_to(results_dir)),
-        key=f"cs_layer_{model_id}_{device}",
-    )
-    meta = _load_json(chosen.with_name("layer_meta.json"))
+    st.subheader("② Mức Layer & Kernel (Roofline · T1.3 / T1.5 / T1.6)")
     cal = _load_json(results_dir / device / "hw_calibration.json") or None
-    prec = "fp16" if "fp16" in str(chosen).lower() else "fp32"
-    if meta.get("hardware"):
-        fig = make_roofline_chart(pd.read_csv(chosen), meta["hardware"], precision=prec, hw_calibration=cal)
+    roof_files = sorted((results_dir / device / model_id).glob("*/*/roofline.csv"))
+    sum_files = sorted((results_dir / device / model_id).glob("*/*/layers_summary.csv"))
+    files = roof_files or sum_files
+    if files:
+        chosen = st.selectbox(
+            "Cấu hình layer / Roofline", files,
+            format_func=lambda p: f"{p.parent.relative_to(results_dir)} ({p.name})",
+            key=f"cs_layer_{model_id}_{device}",
+        )
+        df = pd.read_csv(chosen)
+        prec = str(df["precision"].iloc[0]) if "precision" in df.columns else (
+            "fp16" if "fp16" in str(chosen).lower() else "fp32"
+        )
+        hw = _load_json(chosen.with_name("layer_meta.json")).get("hardware") or {
+            "name": cal.get("device_name", device) if cal else device
+        }
+        fig = make_roofline_chart(df, hw, precision=prec, hw_calibration=cal)
         if fig is not None:
             show_chart(fig, key=f"cs_roof_{model_id}_{device}")
+    else:
+        st.info("Chưa có `roofline.csv` hoặc `layers_summary.csv` trên thiết bị này.")
+
+    vk_csv = results_dir / device / "tv1_variant_kernels.csv"
+    if vk_csv.exists():
+        vk_df = pd.read_csv(vk_csv)
+        sub = vk_df[vk_df["model"] == model_id]
+        if not sub.empty:
+            st.caption("T1.6 · Phân nhóm kernel trước → sau tối ưu")
+            cols = [
+                c for c in (
+                    "batch_size", "precision", "variant", "kernels_per_step",
+                    "tensor_core_pct", "layout_pct", "elementwise_pct", "sm_clock_mhz",
+                )
+                if c in sub.columns
+            ]
+            st.dataframe(sub[cols], width="stretch", hide_index=True)
 
 
 def _render_stage_3_5_6_phase_and_ab(results_dir: Path, model_id: str, device: str) -> None:
@@ -98,7 +120,7 @@ def _render_stage_3_5_6_phase_and_ab(results_dir: Path, model_id: str, device: s
         )
         rep = _load_json(rep_path)
         stages = rep.get("stage_summaries_ms", {})
-        if stages:
+        if stages and px is not None:
             rows = [
                 {"Biến thể": var, "Chặng": stg, "Thời gian (ms)": val}
                 for var, stg_map in stages.items() for stg, val in stg_map.items()
@@ -157,26 +179,35 @@ def _render_stage_4_diagnostics(results_dir: Path, model_id: str, device: str) -
         key=f"cs_diag_{model_id}_{device}",
     )
     res = DiagnosticEngine().evaluate_directory(chosen)
-    hits = [r for r in res if r.status.value in ("WARN", "FAIL")]
-    if not hits:
-        st.success("Không có cảnh báo/lỗi trên lượt đo này (các trường TN8 chưa có sẽ ở trạng thái SKIPPED).")
+    hits = [r for r in res if r.status.value in ("WARN", "FAIL") or r.rule_id.startswith("RH-")]
+    shown = [r for r in hits if r.status.value != "SKIPPED"]
+    if not shown:
+        st.success("Không có cảnh báo/lỗi trên lượt đo này.")
         return
-    for r in hits:
-        st.warning(
-            f"**{r.rule_id} · {RULE_LABELS.get(r.rule_id, r.title)} ({STATUS_LABELS[r.status.value]})**: "
-            f"{translate_message(r.message)}\n\n*Đề xuất:* {r.recommendation}"
-        )
+    for r in shown:
+        msg = f"**{r.rule_id} · {RULE_LABELS.get(r.rule_id, r.title)} ({STATUS_LABELS[r.status.value]})**: {translate_message(r.message)}"
+        if r.status.value == "PASS":
+            st.success(msg)
+        else:
+            st.warning(f"{msg}\n\n*Đề xuất:* {r.recommendation}")
 
 
 def render(results_dir: Path) -> None:
     """Hiển thị trang Ca nghiên cứu kết nối trọn vòng ① -> ⑥."""
+    if st is None or pd is None:
+        return
     page_header("Ca nghiên cứu", "phase")
     st.caption("Đi trọn vòng khép kín Model → Layer/Kernel → Giai đoạn → Chẩn đoán → Tối ưu → Trước/Sau.")
 
     col1, col2 = st.columns(2)
     case_name = col1.selectbox("Chọn ca nghiên cứu", list(CASE_STUDIES.keys()))
-    devices = sorted(p.name for p in results_dir.iterdir() if p.is_dir() and p.name != "analysis") if results_dir.exists() else ["colab_t4"]
-    default_dev = devices.index("colab_t4") if "colab_t4" in devices else 0
+    devices = (
+        sorted(p.name for p in results_dir.iterdir() if p.is_dir() and p.name != "analysis")
+        if results_dir.exists() else ["colab_t4"]
+    )
+    default_dev = devices.index("rtx4060_laptop") if "rtx4060_laptop" in devices else (
+        devices.index("colab_t4") if "colab_t4" in devices else 0
+    )
     device = col2.selectbox("Thiết bị", devices or ["colab_t4"], index=default_dev)
 
     case_info = CASE_STUDIES[case_name]

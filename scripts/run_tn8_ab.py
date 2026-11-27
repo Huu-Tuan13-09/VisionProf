@@ -235,6 +235,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--warmup-iters", type=int, default=10)
     parser.add_argument("--measure-iters", type=int, default=30)
     parser.add_argument("--results-dir", type=Path, default=PROJECT_ROOT / "results")
+    parser.add_argument("--drive-sync-dir", type=Path, default=None)
     parser.add_argument("--allow-cpu-fallback", action="store_true")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
@@ -256,6 +257,11 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     out_csv = args.results_dir / args.device / "TN8" / "ab_rounds.csv"
     save_ab_rounds_csv(out_csv, all_records)
+    if args.drive_sync_dir is not None:
+        import shutil
+        dest = args.drive_sync_dir / args.device / "TN8" / "ab_rounds.csv"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(out_csv, dest)
     logger.info("Saved %d paired rounds to %s", len(all_records), out_csv)
     return 0
 

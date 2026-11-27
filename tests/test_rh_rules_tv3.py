@@ -105,3 +105,47 @@ def test_engine_evaluates_rh_rules_from_mock_tn8_dir() -> None:
         assert results["RH-03"].status == RuleStatus.PASS
         assert results["RH-04"].status == RuleStatus.WARN
         assert results["RH-05"].status == RuleStatus.WARN
+
+
+def test_engine_verifies_real_rtx4060_tv1_case_studies() -> None:
+    """RH-02 and RH-05 match real TV1 RTX 4060 findings on Case A and Case C."""
+    base = Path("results/rtx4060_laptop")
+    if not base.exists():
+        return
+    eng = DiagnosticEngine()
+
+    res_a_eager = {r.rule_id: r for r in eng.evaluate_directory(base / "resnet50/TN8/bs1_fp16_eager")}
+    assert res_a_eager["RH-02"].status == RuleStatus.FAIL
+    assert res_a_eager["RH-05"].status == RuleStatus.PASS  # explained by TV1 reason_detail
+
+    res_a_cl = {r.rule_id: r for r in eng.evaluate_directory(base / "resnet50/TN8/bs1_fp16_channels_last")}
+    assert res_a_cl["RH-02"].status == RuleStatus.PASS
+
+    res_c_eager = {r.rule_id: r for r in eng.evaluate_directory(base / "bert_base/TN8/bs1_fp16_eager")}
+    assert res_c_eager["RH-02"].status == RuleStatus.PASS
+
+
+def test_engine_verifies_real_colab_t4_tn8_case_studies() -> None:
+    """RH-01..RH-05 match real Colab T4 TN8 findings across Case A, Case B, and Case C."""
+    base = Path("results/colab_t4")
+    if not (base / "resnet50/TN8/bs1_fp16_eager/summary.json").exists():
+        return
+    eng = DiagnosticEngine()
+
+    res_a = {r.rule_id: r for r in eng.evaluate_directory(base / "resnet50/TN8/bs1_fp16_eager")}
+    assert res_a["RH-01"].status == RuleStatus.FAIL
+    assert res_a["RH-02"].status == RuleStatus.FAIL
+    assert res_a["RH-05"].status == RuleStatus.PASS
+
+    res_a_opt = {
+        r.rule_id: r for r in eng.evaluate_directory(base / "resnet50/TN8/bs1_fp16_cuda_graph+channels_last")
+    }
+    assert res_a_opt["RH-02"].status == RuleStatus.PASS
+
+    res_b = {r.rule_id: r for r in eng.evaluate_directory(base / "yolov8n/TN8/bs1_fp16_eager")}
+    assert res_b["RH-01"].status == RuleStatus.FAIL
+    assert res_b["RH-02"].status == RuleStatus.WARN
+
+    res_c = {r.rule_id: r for r in eng.evaluate_directory(base / "bert_base/TN8/bs1_fp16_eager")}
+    assert res_c["RH-01"].status == RuleStatus.FAIL
+    assert res_c["RH-02"].status == RuleStatus.PASS

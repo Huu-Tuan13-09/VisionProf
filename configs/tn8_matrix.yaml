@@ -2,7 +2,7 @@ schema_version: tn8-v1
 total_configs: 52
 precision_mode: model_half
 bert_checkpoint_id: textattack/bert-base-uncased-SST-2
-bert_checkpoint_revision: null # Pin exact commit SHA after Task 1 Colab T4 probe
+bert_checkpoint_revision: "95f0f6f859b35c8ff0863ae3cd4e2dbc702c0ae2"
 
 blocks:
   1:

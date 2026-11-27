@@ -16,6 +16,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.run_tn8 import run_single_tn8
+from src.model.tn8_runner import _load_real_bundle
 from src.model.tn8_schema import TN8Config
 
 logger = logging.getLogger("visionprof.run_tn8_matrix")
@@ -79,13 +80,21 @@ def main(argv: Optional[list[str]] = None) -> int:
             logger.info("[%d/%d] %s bs=%d %s %s", idx, len(configs), c.model, c.batch_size, c.precision, c.variant)
         return 0
 
+    bundle_cache: Dict[tuple[str, Optional[int]], Any] = {}
     for idx, cfg in enumerate(configs, start=1):
         logger.info("[%d/%d] Running %s bs=%d %s %s", idx, len(configs), cfg.model, cfg.batch_size, cfg.precision, cfg.variant)
+        cache_key = (cfg.model.lower(), cfg.seq_len)
+        if cache_key not in bundle_cache:
+            try:
+                bundle_cache[cache_key] = _load_real_bundle(cfg)
+            except Exception as exc:
+                logger.warning("Dataset preload failed for %s (%s); will retry inside runner.", cfg.model, exc)
         run_single_tn8(
             cfg,
             results_dir=args.results_dir,
             skip_existing=args.skip_existing,
             drive_sync_dir=args.drive_sync_dir,
+            dataset_bundle=bundle_cache.get(cache_key),
         )
     return 0
 

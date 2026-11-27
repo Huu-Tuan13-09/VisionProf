@@ -80,27 +80,34 @@ def _resolve_roofline_ceilings(
     precision: str = "fp32",
     hw_calibration: Optional[Dict[str, Any]] = None,
 ) -> tuple[float, float, str]:
-    """Resolve peak GFLOP/s and memory bandwidth matching run precision and measured calibration."""
+    """Resolve peak GFLOP/s and memory bandwidth from flat or TV1 nested hw_calibration.json."""
     cal = hw_calibration or {}
+    compute_cal = cal.get("compute", {}) if isinstance(cal.get("compute"), dict) else {}
+    bw_cal = cal.get("bandwidth", {}) if isinstance(cal.get("bandwidth"), dict) else {}
     prec = (precision or "fp32").lower()
     is_fp16 = prec == "fp16"
 
     if is_fp16:
+        fp16_entry = compute_cal.get("fp16", {}) if isinstance(compute_cal.get("fp16"), dict) else {}
         peak = (
-            cal.get("peak_gflops_fp16")
+            fp16_entry.get("gflops")
+            or cal.get("peak_gflops_fp16")
             or cal.get("fp16_tensor_core_gflops")
             or hardware.get("peak_gflops_fp16")
             or hardware.get("fp16_tensor_core_gflops")
             or hardware.get("peak_gflops_fp32", 8100.0)
         )
     else:
+        fp32_entry = compute_cal.get("fp32", {}) if isinstance(compute_cal.get("fp32"), dict) else {}
         peak = (
-            cal.get("peak_gflops_fp32")
+            fp32_entry.get("gflops")
+            or cal.get("peak_gflops_fp32")
             or cal.get("fp32_gflops")
             or hardware.get("peak_gflops_fp32", 8100.0)
         )
     bw = (
-        cal.get("bandwidth_gbs")
+        bw_cal.get("dram_gbs")
+        or cal.get("bandwidth_gbs")
         or cal.get("dram_bandwidth_gbs")
         or hardware.get("bandwidth_gbs", 320.0)
     )
@@ -118,7 +125,12 @@ def make_roofline_chart(
     """Vẽ Roofline theo đúng precision và trần đo thật từ hw_calibration.json."""
     if go is None:
         return None
-    df = summary[(summary["flops_source"] == "counter") & (summary["time_ms"] > 0)].copy()
+    if "flops_source" in summary.columns:
+        df = summary[(summary["flops_source"] == "counter") & (summary["time_ms"] > 0)].copy()
+    elif "flops_basis" in summary.columns:
+        df = summary[(summary["flops"] > 0) & (summary["time_ms"] > 0)].copy()
+    else:
+        df = summary[summary["time_ms"] > 0].copy()
     df["group"] = df["layer_type"].map(GROUP_OF).fillna("Khác")
     peak, bw, ceil_label = _resolve_roofline_ceilings(hardware, precision, hw_calibration)
     ridge = peak / bw if bw > 0 else 1.0
@@ -134,11 +146,12 @@ def make_roofline_chart(
         sub = df[df["group"] == g]
         if sub.empty:
             continue
-        reason_col = (
-            sub["over_roof_reason"].fillna("")
-            if "over_roof_reason" in sub.columns
-            else pd.Series([""] * len(sub), index=sub.index)
-        )
+        if "reason_detail" in sub.columns:
+            reason_col = sub["reason_detail"].fillna("")
+        elif "over_roof_reason" in sub.columns:
+            reason_col = sub["over_roof_reason"].fillna("")
+        else:
+            reason_col = pd.Series([""] * len(sub), index=sub.index)
         sub_cd = sub[["layer_name", "layer_type", "time_ms", "efficiency_pct", "bound"]].copy()
         sub_cd["reason"] = reason_col
         fig.add_scatter(
