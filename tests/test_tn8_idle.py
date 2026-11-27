@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from src.model.trace_idle import compute_gpu_idle_pct
+from src.model.trace_idle import compute_gpu_idle_pct, evaluate_trace_idle
 
 
 def test_compute_gpu_idle_pct_valid_and_no_clamp() -> None:
@@ -18,3 +18,14 @@ def test_compute_gpu_idle_pct_valid_and_no_clamp() -> None:
     unavail = compute_gpu_idle_pct(gpu_busy_ms_val=None, clean_p50_ms=7.0)
     assert unavail["gpu_idle_pct"] is None
     assert unavail["gpu_idle_reason"] == "t1_4_gpu_busy_ms_unavailable"
+
+
+def test_evaluate_trace_idle_runs_with_t14_chrome_trace() -> None:
+    """evaluate_trace_idle exports chrome trace and invokes T1.4 gpu_busy without error."""
+    import torch
+
+    lin = torch.nn.Linear(8, 4)
+    x = torch.randn(2, 8)
+    out = evaluate_trace_idle(lambda: lin(x), clean_p50_ms=5.0, runtime_device="cpu", trace_iters=2)
+    assert out["gpu_busy_ms"] is not None
+    assert out["gpu_idle_reason"] is None
