@@ -53,7 +53,7 @@ def _bert(D: Dict[str, Any], S: Callable[..., str]) -> str:
            f'{num(t8(D, "bert_base", 1, "fp16", "eager", "gpu_idle_pct"), 0, "%")}</li>'
            f'<li><b>CUDA Graph</b> gửi cả vòng một lần: {num(e1, 2)} → {num(g1, 2)} ms</li>'
            f'<li><b>Batch 16:</b> GPU đã bận, compile {num(c16, 2)} ms so với {num(e16, 2)} ms chạy thường: hết chỗ để lấy lại</li>')
-    return S("tri", title, step=5, ca="Ca C", kick="Ca C · BERT-base · SST-2, độ dài 128",
+    return S("tri", title, step=1, ca="Ca C", kick="Ca C · BERT-base · SST-2, độ dài 128",
              body='<div class="grid2 wide"><table class="t"><tr><th>Cấu hình</th><th class="n">Thường (ms)</th><th class="n">CUDA Graph</th>'
                   f'<th class="n">compile</th><th class="n">GPU chờ</th></tr>{trs}</table><ul class="pts">{pts}</ul></div>',
              src="TN8 trên RTX 4060; dự đoán trùng 100% bản FP32 trên 872 câu SST-2. ‡ Lượt bị hạ xung vì nhiệt (cờ NVML 32/64), "
@@ -78,7 +78,7 @@ def _compile(D: Dict[str, Any], S: Callable[..., str]) -> str:
                     good.append(lab)
     title = (f"torch.compile dựng mất tới {fmt(max(cold), 0)} giây và chỉ có lợi ở {len(good)}/{len(rows)} cấu hình"
              if cold else "torch.compile: thời gian dựng và điểm hòa vốn")
-    return S("tri", title, step=5, kick="Vận hành · T2.6 điểm hòa vốn biên dịch",
+    return S("tri", title, step=1, kick="Vận hành · T2.6 điểm hòa vốn biên dịch",
              body=f'<div class="fig">{diverging_bars(rows, unit="%", w=1180, row_h=28, label_w=240)}</div>',
              src="Thanh: P50 compile nhanh hơn chạy thường bao nhiêu %. Hòa vốn = thời gian dựng ÷ (P50 thường − P50 compile). "
                  "Dưới 3% coi là nhiễu (ms giữa các phiên lệch tới 40%). * Dùng lại bộ đệm compile của lượt trước. Bỏ lượt hạ xung vì nhiệt.")
@@ -96,14 +96,13 @@ def _c2(D: Dict[str, Any], S: Callable[..., str]) -> str:
         trs += (f'<tr><td>{NAME.get(r["model"], r["model"])}</td><td class="n">{r["batch_size"]}</td><td>{var(r["recommended_variant"])}</td>'
                 f'<td class="n">{fmt(float(r["recommended_p50_ms"]), 2)}</td><td class="n">{sp}</td>'
                 f'<td class="n">{be if be.isdigit() else "–"}</td></tr>')
-    return S("tri", "Bảng khuyến nghị: batch 1 chọn CUDA Graph, batch lớn chỉ cần FP16 (thêm channels_last ở batch 32)", step=6,
+    return S("tri", "Bảng khuyến nghị: batch 1 chọn CUDA Graph, batch lớn chỉ cần FP16 (thêm channels_last ở batch 32)", step=1,
              kick="C2 · tổng hợp TN8 trên RTX 4060",
              body=('<table class="t"><tr><th>Mô hình</th><th class="n">Batch</th><th>Nhanh nhất</th><th class="n">P50 (ms)</th>'
                    f'<th class="n">So với FP32 thường</th><th class="n">Hòa vốn (lần gọi)</th></tr>{trs}</table>') if trs else MISSING,
-             src="scripts/build_c2.py của Trí; cấu hình nhanh nhất cũng là cấu hình ít điện nhất ở cả 9 dòng, và giữ nguyên dự đoán so với FP32. Lượt chỉ có cờ NVML 1 (GPU rảnh) "
-                 "hay 4 (trần công suất laptop) vẫn tính. ‡ FP32 của BERT batch 8, 16 bị hạ xung vì nhiệt nên chưa so. "
-                 "Colab T4 (Tuân chạy, tính lại khớp): batch 1 cũng chọn Graph + channels_last FP16, ResNet-50 2,2×, YOLOv8n 2,0×; "
-                 "batch lớn trên T4 chạm trần 70 W, xung tụt 735–1545 MHz nên bị loại, chưa có khuyến nghị.")
+             src="build_c2.py của Trí; nhanh nhất cũng ít điện nhất ở cả 9 dòng, dự đoán giữ nguyên. Tính cả lượt chỉ có cờ NVML 1, 4 "
+                 "(rảnh, trần công suất laptop). ‡ BERT FP32 batch 8, 16 hạ xung vì nhiệt. Colab T4 (tính lại khớp bảng của Tuân): batch 1 "
+                 "cũng chọn Graph + channels_last FP16; batch lớn chạm trần 70 W nên bị loại.")
 
 
 def build(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:

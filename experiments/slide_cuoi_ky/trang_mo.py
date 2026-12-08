@@ -75,6 +75,6 @@ def build(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
                       f'<li>ResNet-50 batch 1: GPU chờ <b>{num(a16, 0, "%")}</b> ở FP16, <b>{num(a32, 0, "%")}</b> ở FP32</li>'
                       '<li>FP16 làm phần tính ngắn lại, nên phần chờ chiếm tỷ lệ lớn hơn</li>'
                       '<li>Batch lớn thì GPU có việc liên tục, phần chờ gần như biến mất</li>'
-                      '<li>Câu hỏi cho mức dưới: <b>trong phần GPU đang tính, nó tính bằng gì?</b></li></ul></div>',
+                      '<li>Ba trang tới: ở mức Model, mỗi ca <b>nên chạy cấu hình nào</b>. Vì sao thì phải xuống mức dưới</li></ul></div>',
                  src="Đo trên RTX 4060 Laptop, PyTorch 2.14, gpu_busy_ms (T1.4) từ trace riêng, P50 từ lượt sạch."))
     return out

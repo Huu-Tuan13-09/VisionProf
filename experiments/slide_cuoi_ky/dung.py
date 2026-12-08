@@ -54,10 +54,11 @@ def main() -> None:
         specs.append((who, title, body, kw))
         return ""
 
+    # Mỗi người nói một mạch, từ trên xuống theo 3 mức: Trí (Model) → Quân (Layer → Kernel) → Tuân (Giai đoạn, kết luận)
     trang_mo.build(D, S)
+    trang_tri.build(D, S)
     trang_quan.build(D, S)
     trang_tuan.build(D, S)
-    trang_tri.build(D, S)
     trang_tuan.build_end(D, S)
     main_n = len(specs)
     trang_tri.build_appendix(D, S)
