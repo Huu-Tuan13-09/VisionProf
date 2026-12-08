@@ -55,11 +55,15 @@ def main() -> None:
         return ""
 
     # Mỗi người nói một mạch, từ trên xuống theo 3 mức: Trí (Model) → Quân (Layer → Kernel) → Tuân (Giai đoạn, kết luận)
+    # CH10 (so 2 GPU) là việc T1.7 của Quân nên về cuối phần Quân; kết luận vẫn là Tuân. Số trang: Trí 9, Quân 8, Tuân 7.
+    end = []
+    trang_tuan.build_end(D, lambda who, title, body, **kw: end.append(("quan" if title.startswith("CH10") else who, title, body, kw)) or "")
     trang_mo.build(D, S)
     trang_tri.build(D, S)
     trang_quan.build(D, S)
+    specs.append(end[0])
     trang_tuan.build(D, S)
-    trang_tuan.build_end(D, S)
+    specs.append(end[1])
     main_n = len(specs)
     trang_tri.build_appendix(D, S)
     total = len(specs)
