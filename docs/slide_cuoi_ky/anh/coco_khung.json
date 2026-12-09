@@ -1,0 +1,841 @@
+{
+ "model": "yolov8n",
+ "precision": "fp32",
+ "size": 640,
+ "names": {
+  "0": "person",
+  "1": "bicycle",
+  "2": "car",
+  "3": "motorcycle",
+  "4": "airplane",
+  "5": "bus",
+  "6": "train",
+  "7": "truck",
+  "8": "boat",
+  "9": "traffic light",
+  "10": "fire hydrant",
+  "11": "stop sign",
+  "12": "parking meter",
+  "13": "bench",
+  "14": "bird",
+  "15": "cat",
+  "16": "dog",
+  "17": "horse",
+  "18": "sheep",
+  "19": "cow",
+  "20": "elephant",
+  "21": "bear",
+  "22": "zebra",
+  "23": "giraffe",
+  "24": "backpack",
+  "25": "umbrella",
+  "26": "handbag",
+  "27": "tie",
+  "28": "suitcase",
+  "29": "frisbee",
+  "30": "skis",
+  "31": "snowboard",
+  "32": "sports ball",
+  "33": "kite",
+  "34": "baseball bat",
+  "35": "baseball glove",
+  "36": "skateboard",
+  "37": "surfboard",
+  "38": "tennis racket",
+  "39": "bottle",
+  "40": "wine glass",
+  "41": "cup",
+  "42": "fork",
+  "43": "knife",
+  "44": "spoon",
+  "45": "bowl",
+  "46": "banana",
+  "47": "apple",
+  "48": "sandwich",
+  "49": "orange",
+  "50": "broccoli",
+  "51": "carrot",
+  "52": "hot dog",
+  "53": "pizza",
+  "54": "donut",
+  "55": "cake",
+  "56": "chair",
+  "57": "couch",
+  "58": "potted plant",
+  "59": "bed",
+  "60": "dining table",
+  "61": "toilet",
+  "62": "tv",
+  "63": "laptop",
+  "64": "mouse",
+  "65": "remote",
+  "66": "keyboard",
+  "67": "cell phone",
+  "68": "microwave",
+  "69": "oven",
+  "70": "toaster",
+  "71": "sink",
+  "72": "refrigerator",
+  "73": "book",
+  "74": "clock",
+  "75": "vase",
+  "76": "scissors",
+  "77": "teddy bear",
+  "78": "hair drier",
+  "79": "toothbrush"
+ },
+ "images": {
+  "000000000049": {
+   "file": "data/coco128/images/train2017/000000000049.jpg",
+   "cpu_baseline": [
+    {
+     "box": [
+      319.38,
+      424.9,
+      332.66,
+      458.09
+     ],
+     "score": 0.6173,
+     "class_id": 0
+    },
+    {
+     "box": [
+      280.69,
+      290.44,
+      489.56,
+      526.28
+     ],
+     "score": 0.5076,
+     "class_id": 17
+    },
+    {
+     "box": [
+      472.36,
+      420.47,
+      494.77,
+      460.75
+     ],
+     "score": 0.4279,
+     "class_id": 0
+    },
+    {
+     "box": [
+      133.95,
+      309.12,
+      293.77,
+      424.32
+     ],
+     "score": 0.3936,
+     "class_id": 0
+    },
+    {
+     "box": [
+      200.05,
+      434.45,
+      218.62,
+      470.71
+     ],
+     "score": 0.3835,
+     "class_id": 0
+    },
+    {
+     "box": [
+      590.42,
+      429.52,
+      604.04,
+      463.48
+     ],
+     "score": 0.2825,
+     "class_id": 0
+    }
+   ],
+   "gpu_pipeline": [
+    {
+     "box": [
+      319.38,
+      424.91,
+      332.66,
+      458.09
+     ],
+     "score": 0.6174,
+     "class_id": 0
+    },
+    {
+     "box": [
+      280.7,
+      290.43,
+      489.56,
+      526.28
+     ],
+     "score": 0.5067,
+     "class_id": 17
+    },
+    {
+     "box": [
+      472.36,
+      420.47,
+      494.76,
+      460.75
+     ],
+     "score": 0.4282,
+     "class_id": 0
+    },
+    {
+     "box": [
+      133.94,
+      309.12,
+      293.77,
+      424.31
+     ],
+     "score": 0.394,
+     "class_id": 0
+    },
+    {
+     "box": [
+      200.05,
+      434.45,
+      218.62,
+      470.71
+     ],
+     "score": 0.3834,
+     "class_id": 0
+    },
+    {
+     "box": [
+      590.42,
+      429.52,
+      604.05,
+      463.48
+     ],
+     "score": 0.2826,
+     "class_id": 0
+    }
+   ],
+   "parity": {
+    "num_images": 1,
+    "ref_total_boxes": 6,
+    "cand_total_boxes": 6,
+    "matched_boxes": 6,
+    "box_match_rate": 1.0,
+    "mean_score_diff": 0.00032,
+    "iou_threshold": 0.9
+   }
+  },
+  "000000000061": {
+   "file": "data/coco128/images/train2017/000000000061.jpg",
+   "cpu_baseline": [
+    {
+     "box": [
+      219.98,
+      315.91,
+      367.94,
+      437.0
+     ],
+     "score": 0.6014,
+     "class_id": 20
+    },
+    {
+     "box": [
+      263.0,
+      258.86,
+      313.49,
+      348.62
+     ],
+     "score": 0.4341,
+     "class_id": 0
+    }
+   ],
+   "gpu_pipeline": [
+    {
+     "box": [
+      219.98,
+      315.9,
+      367.94,
+      437.0
+     ],
+     "score": 0.6018,
+     "class_id": 20
+    },
+    {
+     "box": [
+      263.01,
+      258.86,
+      313.49,
+      348.62
+     ],
+     "score": 0.4342,
+     "class_id": 0
+    }
+   ],
+   "parity": {
+    "num_images": 1,
+    "ref_total_boxes": 2,
+    "cand_total_boxes": 2,
+    "matched_boxes": 2,
+    "box_match_rate": 1.0,
+    "mean_score_diff": 0.00025,
+    "iou_threshold": 0.9
+   }
+  },
+  "000000000074": {
+   "file": "data/coco128/images/train2017/000000000074.jpg",
+   "cpu_baseline": [
+    {
+     "box": [
+      63.38,
+      415.39,
+      358.25,
+      569.77
+     ],
+     "score": 0.8982,
+     "class_id": 16
+    },
+    {
+     "box": [
+      476.19,
+      158.64,
+      495.07,
+      222.51
+     ],
+     "score": 0.5486,
+     "class_id": 0
+    },
+    {
+     "box": [
+      0.13,
+      63.96,
+      162.8,
+      499.58
+     ],
+     "score": 0.4887,
+     "class_id": 1
+    },
+    {
+     "box": [
+      461.68,
+      183.92,
+      478.47,
+      223.46
+     ],
+     "score": 0.4823,
+     "class_id": 0
+    },
+    {
+     "box": [
+      325.31,
+      145.4,
+      342.33,
+      208.72
+     ],
+     "score": 0.4431,
+     "class_id": 0
+    },
+    {
+     "box": [
+      276.23,
+      156.77,
+      292.73,
+      215.76
+     ],
+     "score": 0.2786,
+     "class_id": 0
+    }
+   ],
+   "gpu_pipeline": [
+    {
+     "box": [
+      63.38,
+      415.39,
+      358.25,
+      569.77
+     ],
+     "score": 0.8982,
+     "class_id": 16
+    },
+    {
+     "box": [
+      476.19,
+      158.63,
+      495.07,
+      222.51
+     ],
+     "score": 0.5488,
+     "class_id": 0
+    },
+    {
+     "box": [
+      0.13,
+      63.93,
+      162.81,
+      499.62
+     ],
+     "score": 0.4901,
+     "class_id": 1
+    },
+    {
+     "box": [
+      461.67,
+      183.92,
+      478.47,
+      223.47
+     ],
+     "score": 0.4828,
+     "class_id": 0
+    },
+    {
+     "box": [
+      325.31,
+      145.41,
+      342.33,
+      208.71
+     ],
+     "score": 0.4435,
+     "class_id": 0
+    },
+    {
+     "box": [
+      276.23,
+      156.77,
+      292.74,
+      215.76
+     ],
+     "score": 0.2788,
+     "class_id": 0
+    }
+   ],
+   "parity": {
+    "num_images": 1,
+    "ref_total_boxes": 6,
+    "cand_total_boxes": 6,
+    "matched_boxes": 6,
+    "box_match_rate": 1.0,
+    "mean_score_diff": 0.00045,
+    "iou_threshold": 0.9
+   }
+  },
+  "000000000136": {
+   "file": "data/coco128/images/train2017/000000000136.jpg",
+   "cpu_baseline": [
+    {
+     "box": [
+      405.42,
+      212.68,
+      571.56,
+      511.28
+     ],
+     "score": 0.8685,
+     "class_id": 23
+    },
+    {
+     "box": [
+      82.51,
+      199.2,
+      340.35,
+      640.42
+     ],
+     "score": 0.8638,
+     "class_id": 23
+    },
+    {
+     "box": [
+      0.17,
+      148.02,
+      74.95,
+      637.56
+     ],
+     "score": 0.6082,
+     "class_id": 0
+    }
+   ],
+   "gpu_pipeline": [
+    {
+     "box": [
+      405.42,
+      212.68,
+      571.56,
+      511.28
+     ],
+     "score": 0.8685,
+     "class_id": 23
+    },
+    {
+     "box": [
+      82.5,
+      199.2,
+      340.35,
+      640.42
+     ],
+     "score": 0.8638,
+     "class_id": 23
+    },
+    {
+     "box": [
+      0.17,
+      148.05,
+      74.95,
+      637.56
+     ],
+     "score": 0.6085,
+     "class_id": 0
+    }
+   ],
+   "parity": {
+    "num_images": 1,
+    "ref_total_boxes": 3,
+    "cand_total_boxes": 3,
+    "matched_boxes": 3,
+    "box_match_rate": 1.0,
+    "mean_score_diff": 0.0001,
+    "iou_threshold": 0.9
+   }
+  },
+  "000000000308": {
+   "file": "data/coco128/images/train2017/000000000308.jpg",
+   "cpu_baseline": [
+    {
+     "box": [
+      131.41,
+      40.89,
+      264.71,
+      643.15
+     ],
+     "score": 0.872,
+     "class_id": 0
+    },
+    {
+     "box": [
+      0.15,
+      52.81,
+      182.46,
+      638.44
+     ],
+     "score": 0.8563,
+     "class_id": 0
+    },
+    {
+     "box": [
+      375.07,
+      24.26,
+      563.7,
+      636.05
+     ],
+     "score": 0.8437,
+     "class_id": 0
+    },
+    {
+     "box": [
+      362.94,
+      332.96,
+      389.12,
+      426.27
+     ],
+     "score": 0.6547,
+     "class_id": 40
+    },
+    {
+     "box": [
+      146.2,
+      235.57,
+      188.6,
+      382.78
+     ],
+     "score": 0.5166,
+     "class_id": 40
+    },
+    {
+     "box": [
+      314.17,
+      188.18,
+      348.93,
+      243.82
+     ],
+     "score": 0.4976,
+     "class_id": 58
+    },
+    {
+     "box": [
+      110.89,
+      117.19,
+      146.64,
+      191.59
+     ],
+     "score": 0.4762,
+     "class_id": 0
+    },
+    {
+     "box": [
+      42.43,
+      21.55,
+      153.19,
+      374.22
+     ],
+     "score": 0.3332,
+     "class_id": 0
+    },
+    {
+     "box": [
+      246.42,
+      181.1,
+      277.49,
+      248.12
+     ],
+     "score": 0.3082,
+     "class_id": 58
+    },
+    {
+     "box": [
+      235.98,
+      237.12,
+      260.97,
+      319.3
+     ],
+     "score": 0.2819,
+     "class_id": 40
+    },
+    {
+     "box": [
+      276.67,
+      95.97,
+      363.08,
+      132.66
+     ],
+     "score": 0.2629,
+     "class_id": 25
+    }
+   ],
+   "gpu_pipeline": [
+    {
+     "box": [
+      131.41,
+      40.86,
+      264.71,
+      643.14
+     ],
+     "score": 0.872,
+     "class_id": 0
+    },
+    {
+     "box": [
+      0.15,
+      52.8,
+      182.45,
+      638.44
+     ],
+     "score": 0.8561,
+     "class_id": 0
+    },
+    {
+     "box": [
+      375.06,
+      24.27,
+      563.71,
+      636.07
+     ],
+     "score": 0.8436,
+     "class_id": 0
+    },
+    {
+     "box": [
+      362.94,
+      332.96,
+      389.12,
+      426.27
+     ],
+     "score": 0.6554,
+     "class_id": 40
+    },
+    {
+     "box": [
+      146.2,
+      235.58,
+      188.6,
+      382.75
+     ],
+     "score": 0.5162,
+     "class_id": 40
+    },
+    {
+     "box": [
+      314.17,
+      188.18,
+      348.92,
+      243.81
+     ],
+     "score": 0.4971,
+     "class_id": 58
+    },
+    {
+     "box": [
+      110.89,
+      117.19,
+      146.64,
+      191.59
+     ],
+     "score": 0.4766,
+     "class_id": 0
+    },
+    {
+     "box": [
+      42.4,
+      21.54,
+      153.18,
+      374.2
+     ],
+     "score": 0.3335,
+     "class_id": 0
+    },
+    {
+     "box": [
+      246.42,
+      181.09,
+      277.49,
+      248.12
+     ],
+     "score": 0.3085,
+     "class_id": 58
+    },
+    {
+     "box": [
+      235.98,
+      237.12,
+      260.97,
+      319.3
+     ],
+     "score": 0.2829,
+     "class_id": 40
+    },
+    {
+     "box": [
+      276.67,
+      95.97,
+      363.08,
+      132.66
+     ],
+     "score": 0.2639,
+     "class_id": 25
+    }
+   ],
+   "parity": {
+    "num_images": 1,
+    "ref_total_boxes": 11,
+    "cand_total_boxes": 11,
+    "matched_boxes": 11,
+    "box_match_rate": 1.0,
+    "mean_score_diff": 0.00045,
+    "iou_threshold": 0.9
+   }
+  },
+  "000000000357": {
+   "file": "data/coco128/images/train2017/000000000357.jpg",
+   "cpu_baseline": [
+    {
+     "box": [
+      370.0,
+      74.3,
+      390.26,
+      156.87
+     ],
+     "score": 0.3539,
+     "class_id": 14
+    },
+    {
+     "box": [
+      208.16,
+      69.57,
+      231.76,
+      158.03
+     ],
+     "score": 0.2995,
+     "class_id": 23
+    }
+   ],
+   "gpu_pipeline": [
+    {
+     "box": [
+      370.01,
+      74.3,
+      390.26,
+      156.86
+     ],
+     "score": 0.3537,
+     "class_id": 14
+    },
+    {
+     "box": [
+      208.16,
+      69.57,
+      231.76,
+      158.03
+     ],
+     "score": 0.2997,
+     "class_id": 23
+    }
+   ],
+   "parity": {
+    "num_images": 1,
+    "ref_total_boxes": 2,
+    "cand_total_boxes": 2,
+    "matched_boxes": 2,
+    "box_match_rate": 1.0,
+    "mean_score_diff": 0.0002,
+    "iou_threshold": 0.9
+   }
+  },
+  "000000000370": {
+   "file": "data/coco128/images/train2017/000000000370.jpg",
+   "cpu_baseline": [
+    {
+     "box": [
+      104.49,
+      20.65,
+      635.66,
+      638.74
+     ],
+     "score": 0.807,
+     "class_id": 0
+    },
+    {
+     "box": [
+      317.98,
+      260.52,
+      641.22,
+      496.71
+     ],
+     "score": 0.7691,
+     "class_id": 50
+    }
+   ],
+   "gpu_pipeline": [
+    {
+     "box": [
+      104.5,
+      20.64,
+      635.67,
+      638.75
+     ],
+     "score": 0.8068,
+     "class_id": 0
+    },
+    {
+     "box": [
+      317.99,
+      260.52,
+      641.22,
+      496.71
+     ],
+     "score": 0.7686,
+     "class_id": 50
+    }
+   ],
+   "parity": {
+    "num_images": 1,
+    "ref_total_boxes": 2,
+    "cand_total_boxes": 2,
+    "matched_boxes": 2,
+    "box_match_rate": 1.0,
+    "mean_score_diff": 0.00035,
+    "iou_threshold": 0.9
+   }
+  }
+ }
+}

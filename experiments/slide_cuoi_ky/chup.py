@@ -24,6 +24,26 @@ OVERFLOW_JS = """() => [...document.querySelectorAll('.slide')].map((s, i) => {
   return [i + 1, bad.length, bad.slice(0, 3).join(' ')]; }).filter(x => x[1] > 0)"""
 
 
+# Mức đạt (KE_HOACH_LAM_DEP.md): trang chính ≤ 90 chữ trên màn, chữ ≥ 16 px (chú thích nguồn, chân trang ≥ 14 px),
+# mỗi trang chính có hình (svg, ảnh, thẻ số, thẻ luật). Cỡ chữ SVG đo theo khung hiển thị thật. Bỏ qua trang tối và phụ lục.
+CHECK_JS = """() => [...document.querySelectorAll('.slide')].map((s, i) => {
+  const W = s.getBoundingClientRect().width, k = 1280 / W;
+  if (s.classList.contains('dark') || s.querySelector('h2')?.textContent.startsWith('Phụ lục')) return null;
+  let words = 0, small = [];
+  const tw = document.createTreeWalker(s, NodeFilter.SHOW_TEXT); let n;
+  while ((n = tw.nextNode())) {
+    const t = n.textContent.trim(), el = n.parentElement; if (!t) continue;
+    const foot = el.closest('.foot,.src,figcaption,.speaker,.journey'), svg = el.closest('svg');
+    if (!foot && !svg) words += t.split(/\\s+/).filter(x => /[\\p{L}\\p{N}]/u.test(x)).length;
+    const z = +(el.closest('.fit')?.style.zoom || 1);
+    const px = svg ? el.getBoundingClientRect().height * 0.8 * k : parseFloat(getComputedStyle(el).fontSize) * z * k;
+    if (px < (foot ? 13.5 : svg ? 14.5 : 15.5)) small.push(Math.round(px) + 'px:' + t.slice(0, 18));
+  }
+  const fig = !!s.querySelector('.content svg, .content img, .kpis, .cards, .flow');
+  return [i + 1, words, fig, small.length, small.slice(0, 2).join(' | ')];
+}).filter(r => r && (r[1] > 90 || !r[2] || r[3]))"""
+
+
 async def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dark", action="store_true")
@@ -42,6 +62,9 @@ async def main() -> None:
         await pg.evaluate("window.vpFit && vpFit()")
         print("phóng:", await pg.evaluate("[...document.querySelectorAll('.fit')].map(c => +(+c.style.zoom || 1).toFixed(2))"))
         print("tràn khung:", await pg.evaluate(OVERFLOW_JS) or "không trang nào")
+        print("chưa đạt [trang, số chữ, có hình, số chữ nhỏ, ví dụ]:")
+        for r in await pg.evaluate(CHECK_JS) or [["không trang nào"]]:
+            print("  ", r)
         if a.out:
             a.out.mkdir(parents=True, exist_ok=True)
             for i, el in enumerate(await pg.query_selector_all(".slide"), start=1):

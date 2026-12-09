@@ -43,6 +43,20 @@ def load_notes(path: Path) -> dict:
     return {k: (w, s, "".join(p)) for k, (w, s, p) in notes.items()}
 
 
+DIVIDER = {"quan": ("Phần 2/3", "Mức Layer → Kernel: GPU phí ở kernel nào, và so với trần thật thì bao nhiêu?",
+                    "Đo trần phần cứng, dựng Roofline, rồi phân tích ca A ResNet-50 từ kernel tới trước → sau và so sánh 2 GPU."),
+           "tuan": ("Phần 3/3", "Mức Giai đoạn: ngoài mô hình phí ở đâu, và công cụ có tự chỉ ra được không?",
+                    "Phân tích ca B YOLOv8n từ đọc ảnh tới ra khung, giới thiệu bộ luật chẩn đoán, dashboard và tổng hợp 3 ca.")}
+
+
+def _divider(S, who: str) -> None:
+    """Trang chuyển người nói: nền tối, tên người, câu hỏi của phần."""
+    _, title, lead = DIVIDER[who]
+    name, role = khung.WHO[who]
+    S(who, title, cls="divider dark", lead=lead,
+      body=f'<div class="team"><div style="--c:var(--{who})"><b>{escape(name)}</b>{escape(role)}</div></div>')
+
+
 def main() -> None:
     D = so_lieu.all_data()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -54,18 +68,26 @@ def main() -> None:
         specs.append((who, title, body, kw))
         return ""
 
-    # Mỗi người nói một mạch, từ trên xuống theo 3 mức: Trí (Model) → Quân (Layer → Kernel) → Tuân (Giai đoạn, kết luận)
-    # CH10 (so 2 GPU) là việc T1.7 của Quân nên về cuối phần Quân; kết luận vẫn là Tuân. Số trang: Trí 9, Quân 8, Tuân 7.
+    # Mỗi người nói một mạch, từ trên xuống theo 3 mức: Trí (Model) → Quân (Layer → Kernel) → Tuân (Giai đoạn, kết luận).
+    # Trang so 2 GPU (T1.7) là việc của Quân nên về cuối phần Quân. Trang nội dung: Trí 9, Quân 8, Tuân 7;
+    # thêm trang chuyển người (nền tối) trước phần Quân, phần Tuân và trang cảm ơn cuối.
     end = []
-    trang_tuan.build_end(D, lambda who, title, body, **kw: end.append(("quan" if title.startswith("CH10") else who, title, body, kw)) or "")
+    trang_tuan.build_end(D, lambda who, title, body, **kw: end.append((who, title, body, kw)) or "")
     trang_mo.build(D, S)
     trang_tri.build(D, S)
+    _divider(S, "quan")
     trang_quan.build(D, S)
     specs.append(end[0])
+    _divider(S, "tuan")
     trang_tuan.build(D, S)
-    specs.append(end[1])
+    specs.extend(end[1:])
     main_n = len(specs)
-    trang_tri.build_appendix(D, S)
+    app = []
+    trang_tri.build_appendix(D, lambda who, title, body, **kw: app.append((who, title, body, kw)) or "")
+    trang_quan.appendix(D, lambda who, title, body, **kw: app.append((who, title, body, kw)) or "")
+    trang_tuan.appendix(D, lambda who, title, body, **kw: app.append((who, title, body, kw)) or "")
+    order = app[:2] + app[5:] + app[2:5]  # đo trần, hạn chế, L2, huấn luyện, rồi 3 bảng TN8
+    specs.extend((who, f"Phụ lục A{k} · {title}", body, kw) for k, (who, title, body, kw) in enumerate(order, start=1))
     total = len(specs)
     shot = OUT / "dashboard.png"
     dash = (f'<img alt="Trang Chẩn đoán của dashboard" src="data:image/png;base64,{base64.b64encode(shot.read_bytes()).decode()}" '

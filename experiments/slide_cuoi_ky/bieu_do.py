@@ -15,7 +15,7 @@ GROUP_CLASS = {"tensor_core": "g-tc", "layout": "g-layout", "elementwise": "g-el
 GROUP_LABEL = {"tensor_core": "Tensor Core", "layout": "Đổi layout", "elementwise": "Từng phần tử",
                "cuda_core_gemm": "CUDA core GEMM", "other": "Khác"}
 GROUP_ORDER = ["tensor_core", "cuda_core_gemm", "layout", "elementwise", "other"]
-TEXT_SIZE, SMALL_SIZE = 17.5, 14.5
+TEXT_SIZE, SMALL_SIZE = 18.5, 16.0
 
 
 def fmt(v: float, nd: int = 1) -> str:
@@ -260,9 +260,9 @@ def diverging_bars(rows: Sequence[Tuple[str, float, str]], unit: str = "%", w: i
             first_note = chunks[0]
             note_lines = _lines(note[len(first_note):].strip(), available, SMALL_SIZE) if len(chunks) > 1 else []
         note_height = len(note_lines) * SMALL_SIZE * 1.25
-        rh = max(row_h, len(label_lines) * TEXT_SIZE * 1.2 + 12, 30) + note_height
+        rh = max(row_h, len(label_lines) * TEXT_SIZE * 1.2 + (2 if row_h < 30 else 12), 24) + note_height  # row_h < 30: bảng dày, dòng sát hơn
         cy = y + (rh - note_height) / 2
-        cls = "k-before" if abs(v) < 3 else "k-after" if v > 0 else "k-bad"
+        cls = "k-before" if abs(v) < 3 else "k-after" if v > 0 else "k-waste"
         body.extend((_label(label_w - 12, cy, label_lines), _bar(min(zero, end), cy - 10, abs(end - zero), 20, cls)))
         annotation = _t(tx, cy, value, "t-1 num", "start" if side > 0 else "end", weight=600)
         if first_note:
