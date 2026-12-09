@@ -43,3 +43,9 @@ Nguồn: Quân chê "một màu, đơn giản, không nổi bật; toàn chữ, 
 - Không còn chữ < 16 px (chú thích ≥ 14 px), kể cả chữ trong hình. Ảnh thật: dòng thời gian kernel (bìa, trang 15), ảnh Imagenette, coco128 có khung YOLOv8n thật (trang 4, 22; anh_that.py), Roofline điểm (12), kiến trúc (3), dashboard cắt cận (24).
 - Chữ mỗi trang chính 47–141 âm tiết (trước 104–255); 7 trang còn > 90: 2, 4, 9, 18, 21, 25, 26 (bảng, kết luận). Trang 9, 17, 18, 26 là bảng hoặc chữ, không có hình.
 - Lời nói (Hydrogen viết, Claude soát số): Trí 8:51, Quân 8:13, Tuân 7:41.
+
+## Vòng 2 (9/12, Quân: "làm xong cho tôi luôn")
+- Mọi trang chính đều có hình: thanh dữ liệu trong ô bảng (trang 9, 17), nhãn Giữ/Đổi/Bác + biểu đồ tiền xử lý CPU (18), kết luận thành 3 thẻ (26).
+- Hydrogen rút chữ trang 2, 4, 21, 25, 26; Claude trả lại ý bị mất (chạy thường, lúc biên dịch, giữa kỳ). Còn > 90 âm tiết: 2 (100), 4 (95), 9 (95), 18 (103), 21 (137, 5 thẻ luật), 25 (97).
+- Neon chấm lại (`cham_neon3.json`): màu 7, hình 7, chữ 7, bố cục 6, nội dung 8, thừa 7. Đã sửa lỗi thật nó bắt: dòng thời gian s15 vẽ vòng dài bất thường (GPU bận 81%, lệch bảng 57%) → hàng dài đúng P50, số bận lấy từ bảng; nhãn đỉnh Roofline mất vì `.replace(".", ",", 1)` đổi nhầm tọa độ y; nhãn mái đè điểm; chú thích mái L2 (trung vị 4–16 MB) khác đỉnh 1,47 TB/s; hệ số 2,67× là tỉ số trung bình còn ms là trung vị; số A/B cùng phiên khác TN8 đo riêng. Không theo: dời trang luật ra sau tối ưu (vòng đo đặt luật trước tối ưu), chụp lại dashboard toàn màn (chữ quá nhỏ khi chiếu).
+- Sửa thêm: thẻ RH-04 ghi "0 lỗi" mà có 6 cảnh báo; ảnh Imagenette bị cắt mất xe; tiêu đề trang 25 ngắt giữa "1,4–3,4".

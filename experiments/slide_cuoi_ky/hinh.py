@@ -34,9 +34,11 @@ def _f(x: float, nd: int = 1) -> str:
     return f"{x:,.{nd}f}".replace(",", " ").replace(".", ",")
 
 
-def step_kernels(model: str, run: str, target_ms: Optional[float] = None) -> Optional[List[Tuple[float, float, str]]]:
-    """(bắt đầu µs, dài µs, nhóm) của một vòng trong trace T1.6: vòng có độ dài gần P50 đo sạch nhất (target_ms),
-    không có thì vòng có độ dài trung vị. Trace có profiler nên từng vòng dao động; chọn như vậy để hình không phóng đại."""
+def step_kernels(model: str, run: str, target_ms: Optional[float] = None,
+                 busy_ms: Optional[float] = None) -> Optional[List[Tuple[float, float, str]]]:
+    """(bắt đầu µs, dài µs, nhóm) của một vòng trong trace T1.6. Có busy_ms (GPU bận theo bảng TN8): trong các vòng
+    không dài hơn P50 đo sạch, lấy vòng có GPU bận gần busy_ms nhất, để hình khớp số trong bảng. Chỉ có target_ms:
+    vòng dài gần P50 nhất; không có gì: vòng trung vị. Trace có profiler nên từng vòng dao động."""
     p = TN8 / model / "TN8" / run / "variant_kernels.csv.gz"
     if not p.exists():
         return None
@@ -51,6 +53,9 @@ def step_kernels(model: str, run: str, target_ms: Optional[float] = None) -> Opt
     norm.sort(key=lambda k: timeline_stats(k)[0])
     if target_ms is None:
         return norm[(len(norm) - 1) // 2]
+    if busy_ms is not None:
+        fit = [k for k in norm if timeline_stats(k)[0] <= target_ms * 1.02] or norm
+        return min(fit, key=lambda k: abs(timeline_stats(k)[1] - busy_ms))
     return min(norm, key=lambda k: abs(timeline_stats(k)[0] - target_ms))
 
 
@@ -65,16 +70,18 @@ def timeline_stats(kernels: List[Tuple[float, float, str]]) -> Tuple[float, floa
     return span, busy / 1000
 
 
-def gpu_timeline(rows: List[Tuple[str, List[Tuple[float, float, str]]]], w: int = 1180, hero: bool = False) -> str:
-    """Mỗi hàng một vòng suy luận trên cùng thang ms; nền nhạt là lúc GPU rảnh, vạch màu là kernel."""
+def gpu_timeline(rows: List[tuple], w: int = 1180, hero: bool = False) -> str:
+    """Mỗi hàng (nhãn, kernel[, P50 ms, GPU bận ms]) là một vòng suy luận trên cùng thang ms; nền nhạt là lúc GPU rảnh,
+    vạch màu là kernel. Có P50 thì hàng dài đúng P50 đo sạch (phần sau kernel cuối là lúc GPU chờ) và số lấy từ bảng."""
+    rows = [(r[0], r[1], *(r[2:] if len(r) > 2 else timeline_stats(r[1]))) for r in rows]
+    rows = [(lab, k, max(tot, timeline_stats(k)[0]), busy) for lab, k, tot, busy in rows]
     lab_w, right_w, row_h, gap, top = (0, 0, 26, 10, 0) if hero else (300, 250, 46, 30, 8)
-    span = max(timeline_stats(k)[0] for _, k in rows)
+    span = max(tot for _, _, tot, _ in rows)
     sx = (w - lab_w - right_w) / (span * 1000)
     h = top + len(rows) * (row_h + gap) + (0 if hero else 64)
     out = [f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="Dòng thời gian kernel GPU trong một vòng suy luận">']
-    for i, (lab, k) in enumerate(rows):
+    for i, (lab, k, sp, busy) in enumerate(rows):
         y = top + i * (row_h + gap)
-        sp, busy = timeline_stats(k)
         out.append(f'<rect class="k-idle-bg" x="{lab_w}" y="{y}" width="{sp * 1000 * sx:.1f}" height="{row_h}" rx="3"/>')
         for s, d, g in k:
             out.append(f'<rect class="{GROUP.get(g, "g-other")}" x="{lab_w + s * sx:.2f}" y="{y}" width="{max(d * sx, .9):.2f}" height="{row_h}"/>')
@@ -136,7 +143,7 @@ def roofline_scatter(run: str, dram_gbs: float, l2_gbs: float, w: int = 640, h: 
         return None
     rows = [r for r in csv.DictReader(p.open()) if float(r["flops"] or 0) > 0]
     peak = float(rows[0]["peak_gflops"])
-    x0, x1, y0, y1 = -1.2, 3.2, 0.5, 4.7  # log10
+    x0, x1, y0, y1 = -1.2, 3.2, 0.5, 4.9  # log10; trên đỉnh chừa chỗ cho nhãn
     L, R, T, B = 74, 18, 14, 58
     X = lambda ai: L + (math.log10(ai) - x0) / (x1 - x0) * (w - L - R)
     Y = lambda g: T + (y1 - math.log10(g)) / (y1 - y0) * (h - T - B)
@@ -151,9 +158,11 @@ def roofline_scatter(run: str, dram_gbs: float, l2_gbs: float, w: int = 640, h: 
         ridge = peak / bw
         a = 10 ** x0
         out.append(f'<polyline class="k-roof" fill="none" points="{X(a):.1f},{Y(max(a * bw, 10 ** y0)):.1f} {X(ridge):.1f},{Y(peak):.1f} {X(10 ** x1):.1f},{Y(peak):.1f}"/>')
-        xa = 0.25 if bw == dram_gbs else 0.08
-        out.append(f'<text class="t-2" x="{X(xa) + 6:.1f}" y="{Y(xa * bw) - 8:.1f}" font-size="15" transform="rotate(-38 {X(xa) + 6:.1f} {Y(xa * bw) - 8:.1f})">{name}</text>')
-    out.append(f'<text class="t-2" x="{w - R - 4}" y="{Y(peak) - 8:.1f}" text-anchor="end" font-size="15">đỉnh FP16 Tensor Core {peak / 1000:.1f} TFLOP/s</text>'.replace(".", ",", 1))
+        # nhãn nằm trên đoạn dốc ở vùng 1–10 FLOP/byte (không có điểm nào), nghiêng đúng góc của mái
+        xa, ang = (1.2 if bw == dram_gbs else 0.9), math.degrees(math.atan((h - T - B) / (y1 - y0) / ((w - L - R) / (x1 - x0))))
+        out.append(f'<text class="t-2" x="{X(xa):.1f}" y="{Y(xa * bw) - 8:.1f}" font-size="15" transform="rotate(-{ang:.1f} {X(xa):.1f} {Y(xa * bw) - 8:.1f})">{name}</text>')
+    tf = f"{peak / 1000:.1f}".replace(".", ",")  # phẩy thập phân chỉ trong chữ, không đụng tọa độ SVG
+    out.append(f'<text class="t-2" x="{w - R - 4}" y="{Y(peak) - 8:.1f}" text-anchor="end" font-size="15">đỉnh FP16 Tensor Core {tf} TFLOP/s</text>')
     for r in rows:
         ai, g = float(r["arithmetic_intensity"]), float(r["achieved_gflops"])
         cls = "g-layout" if r["over_roof"] == "True" else "k-after"

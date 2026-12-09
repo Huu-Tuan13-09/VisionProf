@@ -6,7 +6,7 @@ from __future__ import annotations
 from typing import Any, Callable, Dict, List
 
 import hinh
-from bieu_do import bandwidth_curve, busy_idle, fmt, hbars, stacked_mix
+from bieu_do import bandwidth_curve, busy_idle, cell_bar, fmt, hbars, stacked_mix
 from tra import MISSING, num, speed, t8, vk
 
 
@@ -21,7 +21,8 @@ def build(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
                  kick="Thước đo · đo trần phần cứng RTX 4060",
                  body=f'<div class="grid2"><div class="fig">{bandwidth_curve(h["curve_mb"], h["curve"], h["l2_mb"], h["dram_gbs"])}</div>'
                       f'<div>{tbl}<p class="src" style="margin-top:.8cqw">Bộ nhớ chỉ chạy 6001 MHz khi có tải CUDA nên trần DRAM là 192 GB/s, không phải 256.</p></div></div>',
-                 src="Đo bằng GEMM vuông 4096 và chép dst.copy_(src) 256 KB → 1 GB, mỗi phép 3 lần; cách đo ở phụ lục."))
+                 src=f"Đo bằng GEMM vuông 4096 và chép dst.copy_(src) 256 KB → 1 GB, mỗi phép 3 lần. Mái L2 là trung vị các điểm "
+                     f"{fmt(h['l2_mb'] / 8, 0)}–{fmt(h['l2_mb'] / 2, 0)} MB nên thấp hơn đỉnh của đường đo."))
     reasons = rf["reasons"]
     l2n = reasons.get("l2_resident", 0) + reasons.get("l2_input_resident", 0)
     rest = sum(reasons.values()) - l2n - reasons.get("above_copy_roof", 0)
@@ -64,13 +65,16 @@ def build(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
                  src="GPU bận là hợp các khoảng kernel trong một vòng, còn P50 lấy từ lượt đo sạch. So sánh chính ở trang A/B."))
     out.extend(_timeline(D, S))
     out.extend(_ab_slide(D, S))
-    vrows = []
-    for v, lab in [("eager", "Chạy thường"), ("channels_last", "channels_last"), ("cuda_graph", "CUDA Graph"),
-                   ("compile", "torch.compile"), ("cuda_graph+channels_last", "Graph + channels_last")]:
-        r = vk(D, "resnet50", 1, "fp16", v)
-        if r:
-            vrows.append(f'<tr class="{"hl" if "+" in v else ""}"><td>{lab}</td><td class="n">{fmt(r["kernels_per_step"], 0)}</td>'
-                         f'<td class="n">{fmt(r["tensor_core_pct"], 0)}%</td><td class="n">{fmt(r["layout_pct"], 0)}%</td></tr>')
+    vrows, vs = [], [(v, lab, vk(D, "resnet50", 1, "fp16", v)) for v, lab in [
+        ("eager", "Chạy thường"), ("channels_last", "channels_last"), ("cuda_graph", "CUDA Graph"),
+        ("compile", "torch.compile"), ("cuda_graph+channels_last", "Graph + channels_last")]]
+    kmax = max((r["kernels_per_step"] for _, _, r in vs if r), default=1)
+    for v, lab, r in vs:
+        if r:  # thanh cùng thang trong mỗi cột: số kernel (xám), Tensor Core (cobalt), đổi layout (cam, 0–100%)
+            vrows.append(f'<tr class="{"hl" if "+" in v else ""}"><td>{lab}</td>'
+                         f'<td class="n">{fmt(r["kernels_per_step"], 0)}{cell_bar(r["kernels_per_step"], kmax, "k-before")}</td>'
+                         f'<td class="n">{fmt(r["tensor_core_pct"], 0)}%{cell_bar(r["tensor_core_pct"], 100)}</td>'
+                         f'<td class="n">{fmt(r["layout_pct"], 0)}%{cell_bar(r["layout_pct"], 100, "k-waste")}</td></tr>')
     out.append(S("quan", "Mỗi cách tối ưu đổi gì ở tầng kernel", ca="Ca A",
                  kick="Ca A · kernel trước → sau, FP16 batch 1",
                  body='<div class="grid2"><table class="t"><tr><th>Biến thể</th><th class="n">Kernel/vòng</th><th class="n">Tensor Core</th>'
@@ -85,18 +89,19 @@ def build(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
 def _timeline(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
     rows = []
     for run, lab in (("eager", "Chạy thường"), ("cuda_graph+channels_last", "Graph + channels_last")):
-        k = hinh.step_kernels("resnet50", f"bs1_fp16_{run}", t8(D, "resnet50", 1, "fp16", run, "p50_ms"))
+        p50, busy = t8(D, "resnet50", 1, "fp16", run, "p50_ms"), t8(D, "resnet50", 1, "fp16", run, "gpu_busy_ms")
+        k = hinh.step_kernels("resnet50", f"bs1_fp16_{run}", p50, busy) if p50 and busy else None
         if k:
-            rows.append((lab, k))
+            rows.append((lab, k, p50, busy))
     if len(rows) < 2:
         return []
-    (sp0, b0), (sp1, b1) = (hinh.timeline_stats(k) for _, k in rows)
+    (_, _, sp0, b0), (_, _, sp1, _) = rows
     return [S("quan", f"Ở mức kernel, một vòng mất {fmt(sp0, 1)} ms nhưng GPU chỉ bận {fmt(b0, 1)} ms; sửa xong vòng chỉ còn {fmt(sp1, 1)} ms", ca="Ca A",
               kick="Ca A · dòng thời gian GPU thật, ResNet-50 FP16 batch 1",
               body=f'<div class="fig">{hinh.gpu_timeline(rows)}</div><ul class="pts row">'
                    '<li>Khoảng trống là lúc GPU chờ CPU gửi lệnh tiếp theo</li>'
                    '<li>CUDA Graph gửi cả vòng một lần; channels_last bỏ kernel đổi layout</li></ul>',
-              src="Kernel thật lấy từ torch.profiler; vì mỗi vòng trong trace dài khác nhau nên nhóm chọn vòng gần P50 đo sạch nhất.")]
+              src="Kernel thật lấy từ torch.profiler. Mỗi hàng dài đúng P50 đo sạch, số GPU bận lấy từ bảng TN8 (phụ lục); hình là vòng trong trace có GPU bận gần số đó nhất.")]
 
 
 def _ab_slide(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
@@ -123,7 +128,7 @@ def _ab_slide(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
     return [S("quan", "Sau tối ưu, FP16 batch 1 ở ca A đi từ chậm nhất thành nhanh nhất", ca="Ca A",
               kick="Ca A · trước → sau trên cùng máy",
               body=f'{kpis}<ul class="pts" style="margin-top:2cqw"><li>{verdict}</li>{yolo}</ul>',
-              src="Đo A-B-B-A xen kẽ nên hai bên chịu cùng mức hạ xung; năng lượng lấy từ lượt đo tối ưu TN8.")]
+              src="Đo A-B-B-A xen kẽ trong cùng phiên nên hai bên chịu cùng mức hạ xung; số ms khác bảng TN8 (đo riêng từng cấu hình, phiên khác). Năng lượng lấy từ TN8.")]
 
 
 def appendix(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:

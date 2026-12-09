@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Any, Callable, Dict, List, Optional
 
-from bieu_do import diverging_bars, fmt
+from bieu_do import cell_bar, diverging_bars, fmt
 from tra import MISSING, hot, num, t8
 
 LAB = {"eager": "Chạy thường", "channels_last": "channels_last", "cuda_graph": "CUDA Graph", "compile": "torch.compile",
@@ -75,20 +75,26 @@ def _compile(D: Dict[str, Any], S: Callable[..., str]) -> str:
 
 
 def _c2(D: Dict[str, Any], S: Callable[..., str]) -> str:
+    rows = [r for r in D["c2"] if r.get("device") == "rtx4060_laptop"]
+    one_prec = len({(r.get("recommended_variant") or "").partition("_")[0] for r in rows}) == 1  # cùng FP16 thì ghi một lần ở tiêu đề cột
+
     def var(x: str) -> str:
         prec, _, v = (x or "").partition("_")
-        return f'{LAB.get(v, v)} · {prec.upper()}' if v else "–"
+        return (LAB.get(v, v) if one_prec else f'{LAB.get(v, v)} · {prec.upper()}') if v else "–"
+    sps = [float(r["speedup_vs_fp32_eager"]) for r in rows if r["baseline_config"] == "fp32_eager"]
     trs = ""
-    for r in (r for r in D["c2"] if r.get("device") == "rtx4060_laptop"):
+    for r in rows:
         fp32 = r["baseline_config"] == "fp32_eager"
-        sp = f'{fmt(float(r["speedup_vs_fp32_eager"]), 1)}×' if fp32 else '<span class="mut">–‡</span>'
+        x = float(r["speedup_vs_fp32_eager"]) if fp32 else 0.0
+        sp = f'{fmt(x, 1)}×{cell_bar(x, max(sps))}' if fp32 else '<span class="mut">–‡</span>'
         be = r["break_even_calls"]
         trs += (f'<tr><td>{NAME.get(r["model"], r["model"])}</td><td class="n">{r["batch_size"]}</td><td>{var(r["recommended_variant"])}</td>'
                 f'<td class="n">{fmt(float(r["recommended_p50_ms"]), 2)}</td><td class="n">{sp}</td>'
                 f'<td class="n">{be if be.isdigit() else "–"}</td></tr>')
-    return S("tri", "Batch 1 nên chọn CUDA Graph, còn batch lớn chỉ cần FP16 (thêm channels_last ở batch 32)",
-             kick="Kết quả mức Model · tổng hợp trên RTX 4060",
-             body=('<table class="t dense"><tr><th>Mô hình</th><th class="n">Batch</th><th>Nhanh nhất</th><th class="n">P50 (ms)</th>'
+    prec = (rows[0]["recommended_variant"].partition("_")[0].upper() + " ") if rows and one_prec else ""
+    return S("tri", "Batch 1 nên chọn CUDA Graph, còn batch lớn chỉ cần FP16 (batch 32 thêm channels_last)",
+             kick="Kết quả mức Model · RTX 4060",
+             body=(f'<table class="t dense"><tr><th>Mô hình</th><th class="n">Batch</th><th>Nhanh nhất {prec}</th><th class="n">P50 (ms)</th>'
                    f'<th class="n">So với FP32 thường</th><th class="n">Hòa vốn (lần gọi)</th></tr>{trs}</table>') if trs else MISSING,
              src="Nhanh nhất cũng ít điện nhất ở cả 9 dòng, dự đoán giữ nguyên. ‡ BERT FP32 batch 8, 16 hạ xung vì nhiệt. "
                  "Colab T4 batch 1 cũng chọn Graph + channels_last FP16.")

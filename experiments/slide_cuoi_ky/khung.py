@@ -161,6 +161,9 @@ body.present .slide{border:0;border-radius:0;box-shadow:none}
 .pts.row{grid-template-columns:repeat(2,minmax(0,1fr));gap:2.4cqw;margin-top:1.6cqw}
 .media.plain{border:0;padding:0;background:none} .media figcaption{font-size:1.25cqw!important} #dash-crop img{margin-top:-28.39%;height:auto}
 .t.dense td{padding:.42cqw .8cqw}.t.dense{font-size:1.4cqw}.media.photo svg{max-height:25cqw;width:auto;margin:0 auto}
+.cards.big{gap:2cqw;margin-top:1cqw}.cards.big .card{padding:2cqw;gap:1.1cqw;border-top-width:5px}.cards.big .card b{font-size:2.2cqw}.cards.big .card p{font-size:1.95cqw}.card.next{border-top-color:var(--accent)}
+.samples>div>figure:first-child{position:relative}.samples>div>figure:first-child>img{position:absolute;inset:0}
+.t svg.cb{display:inline-block;width:5.2cqw;height:1.1cqw;vertical-align:-.1cqw;margin-left:.7cqw} svg .k-track{fill:var(--rule);fill-opacity:.45}
 svg .k-roof{fill:none} svg .k-arrow{stroke:var(--ink-3)} svg .who-tri{fill:var(--tri)} svg .who-quan{fill:var(--quan)}
 svg .who-tuan{fill:var(--tuan)} svg .who-all{fill:var(--ink-3)}
 """

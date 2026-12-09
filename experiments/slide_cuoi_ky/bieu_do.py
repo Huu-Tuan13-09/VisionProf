@@ -114,6 +114,13 @@ def hbars(rows: Sequence[Tuple[str, float, str]], unit: str, w: int = 560, row_h
     return _svg(w, y + 6, "".join(body), f"Biểu đồ thanh ({unit})")
 
 
+def cell_bar(v: float, vmax: float, cls: str = "k-after", w: int = 100, h: int = 14) -> str:
+    """Thanh nhỏ trong ô bảng (cùng thang 0 → vmax cả cột) để mắt so được mà không phải đọc số."""
+    bw = w * max(0.0, min(v / vmax, 1.0)) if vmax else 0
+    return (f'<svg class="cb" viewBox="0 0 {w} {h}" aria-hidden="true">'
+            f'<rect class="k-track" x="0" y="0" width="{w}" height="{h}" rx="3"/>{_bar(0, 0, bw, h, cls)}</svg>')
+
+
 def stacked_mix(rows: Sequence[Tuple[str, dict]], w: int = 560, row_h: int = 40, label_w: int = 150,
                 min_label_pct: float = 7.0) -> str:
     """Thanh chồng 100%; chỉ ghi % khi đoạn đủ rộng, chú giải tự xuống dòng."""
