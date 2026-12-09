@@ -160,7 +160,7 @@ body.present .slide{border:0;border-radius:0;box-shadow:none}
 .vs .line{margin:0;font-size:1.5cqw;line-height:1.45;color:var(--ink-2)}
 .pts.row{grid-template-columns:repeat(2,minmax(0,1fr));gap:2.4cqw;margin-top:1.6cqw}
 .media.plain{border:0;padding:0;background:none} .media figcaption{font-size:1.25cqw!important} #dash-crop img{margin-top:-28.39%;height:auto}
-.t.dense td{padding:.42cqw .8cqw}.t.dense{font-size:1.4cqw}.media.photo svg{max-height:25cqw;width:auto;margin:0 auto}
+.t.dense td{padding:.42cqw .8cqw}.t.dense td:first-child{padding-left:0}.t.dense{font-size:1.4cqw}.media.photo svg{max-height:25cqw;width:auto;margin:0 auto}
 .cards.big{gap:2cqw;margin-top:1cqw}.cards.big .card{padding:2cqw;gap:1.1cqw;border-top-width:5px}.cards.big .card b{font-size:2.2cqw}.cards.big .card p{font-size:1.95cqw}.card.next{border-top-color:var(--accent)}
 .samples>div>figure:first-child{position:relative}.samples>div>figure:first-child>img{position:absolute;inset:0}
 .t svg.cb{display:inline-block;width:5.2cqw;height:1.1cqw;vertical-align:-.1cqw;margin-left:.7cqw} svg .k-track{fill:var(--rule);fill-opacity:.45}

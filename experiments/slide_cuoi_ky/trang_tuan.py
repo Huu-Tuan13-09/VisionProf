@@ -70,10 +70,10 @@ def _tong_hop(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
     a, c = ab.get("resnet50_bs1_fp16_eager_vs_cg_cl"), ab.get("bert_base_bs1_fp16_eager_vs_compile")
     cards, xs = [], []
     for case, r, fix, src, waste in [
-            ("Ca A · ResNet-50 FP16 batch 1", a, "CUDA Graph + channels_last", "RTX 4060", "GPU chờ CPU gửi lệnh và FP16 thêm kernel đổi layout"),
+            ("Ca A · ResNet-50 FP16 batch 1", a, "CUDA Graph + channels_last", "RTX 4060", "GPU chờ gửi lệnh, FP16 thêm kernel đổi layout"),
             ("Ca B · YOLOv8n FP32 cả khung", t7 and {"baseline_ms": t7["median_a_ms"], "treatment_ms": t7["median_b_ms"], "x": t7["speedup"]},
-             "tiền xử lý, NMS lên GPU", "Colab T4", "Tiền xử lý trên CPU lâu gấp đôi mô hình"),
-            ("Ca C · BERT-base FP16 batch 1", c, "torch.compile", "RTX 4060", "Tensor Core đã dùng tốt, chỉ còn chờ ở batch 1")]:
+             "tiền xử lý, NMS lên GPU", "Colab T4", "Tiền xử lý CPU lâu gấp đôi mô hình"),
+            ("Ca C · BERT-base FP16 batch 1", c, "torch.compile", "RTX 4060", "Tensor Core đã tốt, chỉ còn chờ ở batch 1")]:
         if not r:
             continue
         x = r.get("x") or r["baseline_ms"] / r["treatment_ms"]  # ca B: hệ số trong báo cáo TN7, khớp tiêu đề trang 22
@@ -83,8 +83,8 @@ def _tong_hop(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
     if not cards:
         return []
     rng = f"{fmt(min(xs), 1)}\u2060–\u2060{fmt(max(xs), 1)} lần" if len(xs) > 1 else f"{fmt(xs[0], 1)} lần"  # nối chữ: không ngắt dòng giữa khoảng
-    return [S("tuan", f"Sửa đúng chỗ phí giúp nhanh {rng} mà đầu ra giữ nguyên",
-              kick="Tổng hợp ba ca · trước → sau",
+    return [S("tuan", f"Sửa đúng chỗ phí giúp nhanh {rng}, đầu ra giữ nguyên",
+              kick="Ba ca · trước → sau",
               body=f'<div class="kpis cases">{"".join(cards)}</div>',
               src="Chỉ dùng số A/B xen kẽ cùng phiên, khoảng tin cậy 95% không chứa 0, nên ms khác bảng TN8 đo riêng. Ca C còn nhanh 4,9× với CUDA Graph theo TN8, chưa kiểm bằng A/B.")]
 
@@ -139,11 +139,11 @@ def _rules_slide(D: Dict[str, Any], S: Callable[..., str]) -> str:
               else f"{len(rh04)} cấu hình vượt ngưỡng"), "no" if rh04 else "mut"),
             ("RH-05 Vượt trần chưa giải thích", hits("RH-05"), "xem lý do T1.5",
              f"0 lần trên {n - count('RH-05', 'SKIPPED')} cấu hình có Roofline; biến thể tối ưu không phân rã được theo layer", "ok")]
-    short = {"RH-01": (f"Bắt đúng {len(rh01)} cấu hình batch 1 chạy thường, A/B xác nhận sửa được", "đúng chỗ"),
+    short = {"RH-01": (f"Đúng {len(rh01)} cấu hình batch 1 chạy thường, A/B xác nhận", "đúng chỗ"),
              "RH-02": (f"ResNet FP16 đổi layout {lay_rng}, tắt khi có channels_last", "đúng chỗ"),
-             "RH-05": (f"Không bật lần nào trên {n - count('RH-05', 'SKIPPED')} cấu hình có Roofline", "đúng"),
-             "RH-03": ("Xung vẫn 2520 MHz khi chạm trần công suất, cần sửa ngưỡng", "báo nhầm"),
-             "RH-04": (f"Cả {len(rh04)} đều là torch.compile, bị đo lẫn năng lượng lúc biên dịch" if rh04 and rh04_compile
+             "RH-05": (f"Không bật trên cả {n - count('RH-05', 'SKIPPED')} cấu hình có Roofline", "đúng"),
+             "RH-03": ("Xung vẫn 2520 MHz khi chạm trần công suất", "báo nhầm"),
+             "RH-04": (f"Cả {len(rh04)} là torch.compile, đo lẫn lúc biên dịch" if rh04 and rh04_compile
                        else f"{len(rh04)} cấu hình vượt ngưỡng", "lỗi đo")}
     names = {r[0][:5]: r[0][6:] for r in rows}
 
@@ -154,7 +154,7 @@ def _rules_slide(D: Dict[str, Any], S: Callable[..., str]) -> str:
         return (f'<div class="card {cls}"><b>{k} · {names[k]}</b>{pill}'
                 f'<em>{" · ".join(hits(k).split(" · ")[:2]) if count(k, "WARN") else hits(k).split(" · ")[0]}</em><p>{txt}</p></div>')  # có cảnh báo thì hiện cả cảnh báo
     body = ('<p class="colh on">Bật đúng chỗ</p><div class="cards">' + "".join(card(k) for k in ("RH-01", "RH-02", "RH-05")) + '</div>'
-            '<p class="colh">Lộ lỗi của chính phép đo</p><div class="cards">' + "".join(card(k) for k in ("RH-03", "RH-04")) + '</div>')
+            '<p class="colh">Lộ lỗi phép đo</p><div class="cards">' + "".join(card(k) for k in ("RH-03", "RH-04")) + '</div>')
     return S("tuan", f"Trên {n} cấu hình đo, 3 luật bật đúng chỗ và 2 luật lộ lỗi của chính phép đo",
              kick="Luật chẩn đoán phần cứng", body=body,
              src=f"{n} cấu hình đo trên RTX 4060; luật RH-02 dùng thêm bảng kernel theo biến thể, RH-05 dùng Roofline.")
@@ -167,7 +167,7 @@ def build_end(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
     t7 = D["tn7_t4"].get("fp32", {}).get("gpu")
     pre = lambda d: d.get("fp32", {}).get("stages", {}).get("cpu_baseline", {}).get("preprocess")
     p_t4, p_rtx = pre(D["tn7_t4"]), pre(D["tn7_rtx"])
-    ch7 = (("Đổi", f"CPU laptop tiền xử lý chỉ {fmt(p_rtx, 1)} ms (Colab {fmt(p_t4, 1)} ms)")
+    ch7 = (("Đổi", "CPU laptop tiền xử lý nhanh")
            if r7 and p_rtx and p_t4 and r7["speedup"] < 1.5 else ("Giữ", "") if r7 else ("—", ""))
     p16 = D["ab"].get("resnet50_bs1_eager_fp32_vs_fp16")  # A/B xen kẽ cùng phiên: tin hơn hai lượt TN8 đo riêng
     if p16:
@@ -177,8 +177,8 @@ def build_end(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
     rows = [("FP16 batch 1 không nhanh hơn FP32 (ResNet-50)", f'{fmt(g["resnet_bs1_fp16_ms"], 2)} vs {fmt(g["resnet_bs1_fp32_ms"], 2)} ms',
              f'{num(e16, 2)} vs {num(e32, 2)} ms', v16),
             ("Tiền xử lý + NMS lên GPU (YOLOv8n)", f'{fmt(t7["speedup"], 2)}×' if t7 else MISSING, f'{fmt(r7["speedup"], 2)}×' if r7 else MISSING, ch7),
-            ("L2 cache", "4 MB", "32 MB", ("Đổi", "nhiều layer nằm gọn trong L2 hơn")),
-            ("Winograd cho conv 3×3", "chưa kiểm tên kernel", "0 kernel", ("Bác", "giả thuyết giữa kỳ"))]
+            ("L2 cache", "4 MB", "32 MB", ("Đổi", "nhiều layer nằm gọn trong L2")),
+            ("Winograd cho conv 3×3", "chưa kiểm", "0 kernel", ("Bác", "giả thuyết giữa kỳ"))]
     pill = {"Giữ": "ok", "Đổi": "warn", "Bác": "no"}
     trs = "".join(f"<tr><td>{a}</td><td class='n'>{b}</td><td class='n'>{c}</td>"
                   f"<td><span class='{pill.get(v, '')}'>{v}</span> {why}</td></tr>" for a, b, c, (v, why) in rows)
@@ -187,7 +187,7 @@ def build_end(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
     fig = (f'<figure class="media plain">{fig}<figcaption>Tiền xử lý YOLOv8n trên CPU, ms mỗi ảnh: '
            'CPU laptop nhanh nên dời lên GPU không còn lợi</figcaption></figure>') if fig else ""
     return [S("quan", "Kết luận nào còn đúng trên GPU thế hệ khác?",
-              kick="So 2 GPU · Colab T4 (Turing) và RTX 4060 Laptop (Ada)",
+              kick="Colab T4 (Turing) · RTX 4060 Laptop (Ada)",
               body=f'<div class="grid2 wide"><table class="t"><tr><th>Kết luận</th><th class="n">Colab T4</th><th class="n">RTX 4060</th>'
                    f'<th>Giữ hay đổi</th></tr>{trs}</table>{fig}</div>',
               src="Số T4 lấy từ giữa kỳ và bài đo đường đi dữ liệu của Tuân; RTX 4060 chạy lại đúng các script đó."),

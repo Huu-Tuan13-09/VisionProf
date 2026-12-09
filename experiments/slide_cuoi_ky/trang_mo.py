@@ -39,11 +39,11 @@ def build(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
         ("Tuân", "tuan", "Luật chẩn đoán", ""),
         ("Trí · Tuân", "tri", "Tối ưu, A/B", ""),
         ("Cả nhóm", "quan", "Đo lại 3 mức", "")], start=1))
-    out.append(S("tri", "Cuối kỳ gom về một câu hỏi và một vòng đo khép kín",
-                 kick="Từ nhận xét giữa kỳ",
-                 lead="<b>Khi suy luận trên GPU, phần cứng phí ở đâu, vì sao, và tối ưu lấy lại được bao nhiêu?</b>",
-                 body='<div class="grid2 even vs"><div><p class="colh">Giữa kỳ</p><p class="line">Mỗi người một mức trên 8 mô hình, mới tìm ra layer chậm</p></div>'
-                      '<div><p class="colh on">Cuối kỳ</p><p class="line">Cả nhóm đo 3 mô hình chung tới kernel, so với trần thật</p></div></div>'
+    out.append(S("tri", "Cuối kỳ gom về một câu hỏi, một vòng đo khép kín",
+                 kick="Sau giữa kỳ",
+                 lead="<b>Khi suy luận, GPU phí ở đâu, vì sao, và tối ưu lấy lại bao nhiêu?</b>",
+                 body='<div class="grid2 even vs"><div><p class="colh">Giữa kỳ</p><p class="line">Mỗi người một mức, 8 mô hình, mới tới layer chậm</p></div>'
+                      '<div><p class="colh on">Cuối kỳ</p><p class="line">Cả nhóm đo 3 mô hình tới kernel, so với trần thật</p></div></div>'
                       f'<div class="flow">{flow}</div>'))
     out.append(S("tri", "VisionProf là một công cụ: ba khối đo ghi chung một định dạng, phần phân tích và dashboard đọc lại",
                  kick="Kiến trúc",
@@ -52,15 +52,15 @@ def build(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
     coco = hinh.coco_boxes("000000000136", w=200) or ""
     inet = hinh.ANH / "imagenette_xe_rac.jpg"
     img_a = f'<img alt="Ảnh Imagenette lớp garbage truck" style="object-position:50% 85%" src="{hinh.data_uri(inet)}">' if inet.exists() else ""
-    out.append(S("tri", "Ba mô hình chung là ba ca nghiên cứu trên dữ liệu thật",
+    out.append(S("tri", "Ba mô hình chung là ba ca trên dữ liệu thật",
                  kick="3 ca · trọng số đã train",
                  body='<div class="samples">'
                       f'<div><figure class="media">{img_a}</figure><b>Ca A · ResNet-50</b><span>Imagenette, 500 ảnh</span>'
-                      f'<p>Vì sao giữa kỳ FP16 batch 1 lại <b>chậm hơn</b> FP32 ({num(g["resnet_bs1_fp16_ms"], 2)} so với {num(g["resnet_bs1_fp32_ms"], 2)} ms)?</p></div>'
+                      f'<p>Vì sao giữa kỳ FP16 batch 1 <b>chậm hơn</b> FP32 ({num(g["resnet_bs1_fp16_ms"], 2)} so với {num(g["resnet_bs1_fp32_ms"], 2)} ms)?</p></div>'
                       f'<div><figure class="media">{coco}</figure><b>Ca B · YOLOv8n</b><span>coco128, khung do mô hình vẽ</span>'
-                      f'<p>Giữa kỳ có <b>{g["yolo_outside_model_pct"]}%</b> thời gian ở ngoài mô hình, phí ở chặng nào?</p></div>'
+                      f'<p>Giữa kỳ <b>{g["yolo_outside_model_pct"]}%</b> thời gian nằm ngoài mô hình, phí ở chặng nào?</p></div>'
                       f'<div><figure class="media"><div class="quote">“{SST2[0]}”<em>nhãn: {SST2[1]}</em></div></figure><b>Ca C · BERT-base</b><span>SST-2, 872 câu</span>'
-                      '<p>Ca đối chứng đã dùng tốt Tensor Core thì tối ưu còn được gì?</p></div></div>'))
+                      '<p>Ca đối chứng đã dùng tốt Tensor Core, tối ưu còn được gì?</p></div></div>'))
     out.append(S("tri", "Giao thức đo chung giúp ghép số liệu của cả 3 người vào một bảng",
                  kick="Phương pháp",
                  body=f'<div class="grid2 even"><figure class="media plain">{hinh.ab_order()}<figcaption>Đo A/B xen kẽ trong cùng phiên, tính khoảng tin cậy 95% bằng bootstrap '

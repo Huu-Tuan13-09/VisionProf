@@ -82,13 +82,16 @@ def _c2(D: Dict[str, Any], S: Callable[..., str]) -> str:
         prec, _, v = (x or "").partition("_")
         return (LAB.get(v, v) if one_prec else f'{LAB.get(v, v)} · {prec.upper()}') if v else "–"
     sps = [float(r["speedup_vs_fp32_eager"]) for r in rows if r["baseline_config"] == "fp32_eager"]
-    trs = ""
+    trs, seen = "", set()
     for r in rows:
+        span = sum(x["model"] == r["model"] for x in rows)  # tên mô hình ghi một lần cho cả nhóm dòng
+        name = "" if r["model"] in seen else f'<td rowspan="{span}">{NAME.get(r["model"], r["model"])}</td>'
+        seen.add(r["model"])
         fp32 = r["baseline_config"] == "fp32_eager"
         x = float(r["speedup_vs_fp32_eager"]) if fp32 else 0.0
         sp = f'{fmt(x, 1)}×{cell_bar(x, max(sps))}' if fp32 else '<span class="mut">–‡</span>'
         be = r["break_even_calls"]
-        trs += (f'<tr><td>{NAME.get(r["model"], r["model"])}</td><td class="n">{r["batch_size"]}</td><td>{var(r["recommended_variant"])}</td>'
+        trs += (f'<tr>{name}<td class="n">{r["batch_size"]}</td><td>{var(r["recommended_variant"])}</td>'
                 f'<td class="n">{fmt(float(r["recommended_p50_ms"]), 2)}</td><td class="n">{sp}</td>'
                 f'<td class="n">{be if be.isdigit() else "–"}</td></tr>')
     prec = (rows[0]["recommended_variant"].partition("_")[0].upper() + " ") if rows and one_prec else ""
