@@ -7,6 +7,7 @@ from typing import Any, Callable, Dict, List
 
 import hinh
 from bieu_do import before_after, fmt, hbars
+from khung import pair_bar
 from tra import MISSING, num, speed, t8
 
 STAGES = [("disk_read", "Đọc đĩa"), ("decode", "Giải mã ảnh"), ("preprocess", "Tiền xử lý"),
@@ -21,7 +22,7 @@ def build(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
         tot = sum(base.values())
         fig = hbars([(lab, base[k], "g-layout" if k == "preprocess" else "k-before" if k != "model_forward" else "k-busy")
                      for k, lab in STAGES], "ms", nd=1, note="Colab T4, FP32, batch 1, 128 ảnh coco128, 3 vòng × 50 lần.")
-        out.append(S("tuan", "Ở ca B, mô hình chỉ chiếm một phần tư thời gian xử lý một khung hình", ca="Ca B",
+        out.append(S("tuan", "Ở ca B, mô hình chỉ chiếm 1/4 thời gian mỗi khung hình", ca="Ca B",
                      kick="Ca B · YOLOv8n · đường đi dữ liệu 6 chặng",
                      body=f'<div class="grid2 wide"><div class="fig">{fig}</div><ul class="pts">'
                           f'<li>Tổng {fmt(tot, 1)} ms, trong đó <b>tiền xử lý trên CPU mất {fmt(base["preprocess"], 1)} ms</b>, lâu gấp đôi mô hình ({fmt(base["model_forward"], 1)} ms)</li>'
@@ -32,7 +33,7 @@ def build(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
         rows = [(lab, base[k], t7["stages"]["gpu_pipeline"][k]) for k, lab in STAGES if k in ("decode", "preprocess", "model_forward", "nms_postprocess")]
         par = t7["parity"]["gpu_pipeline"]
         coco = hinh.coco_boxes("000000000074", w=400) or ""
-        out.append(S("tuan", f"Đưa tiền xử lý và NMS lên GPU giúp nhanh gấp {fmt(g['speedup'], 1)} lần mà khung phát hiện vẫn giữ nguyên", ca="Ca B",
+        out.append(S("tuan", f"Tiền xử lý và NMS trên GPU nhanh {fmt(g['speedup'], 1)} lần, | khung vẫn giữ nguyên", ca="Ca B",
                      kick="Ca B · tối ưu ngoài mô hình, A/B có kiểm định",
                      body=f'<div class="grid2 even"><div class="fig">{before_after(rows, "ms", before="Trên CPU", after="Trên GPU")}'
                           f'<p class="lead" style="margin-top:1cqw">Cả khung <b>{fmt(g["median_a_ms"], 1)} → {fmt(g["median_b_ms"], 1)} ms</b>, '
@@ -47,16 +48,16 @@ def build(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
     vr = [r for r in vr if r[1]]
     fig = hbars([(lab, ms, "k-after" if "Graph" in lab else "k-before") for lab, ms, _ in vr], "ms", w=760, nd=2, row_h=30, label_w=250) if vr else MISSING
     e, best = (vr[0][1], min(r[1] for r in vr)) if vr else (None, None)
-    out.append(S("tuan", "Phần trong mô hình của ca B có cùng nguyên nhân nghẽn và cách sửa như ca A", ca="Ca B",
+    out.append(S("tuan", "Trong mô hình, ca B nghẽn cùng kiểu ca A và sửa tương tự", ca="Ca B",
                  kick="Ca B · YOLOv8n FP16 batch 1 trên RTX 4060",
                  body=f'<div class="grid2 wide"><div class="fig">{fig}</div><ul class="pts">'
                       f'<li>Khi chạy thường, GPU chờ <b>{num(vr[0][2] if vr else None, 0, "%")}</b> mỗi vòng</li>'
                       f'<li>Cấu hình nhanh nhất nhanh gấp <b>{speed(e, best)}</b> chạy thường</li>'
                       '<li>Mô hình nhanh lên thì phần ngoài mô hình càng đáng sửa</li></ul></div>',
                  src="P50 lấy từ lượt đo sạch, còn GPU chờ từ trace riêng."))
-    out.append(S("tuan", "Dashboard: chọn một lượt đo là thấy luật nào bật, vì sao, và nên sửa bằng gì",
+    out.append(S("tuan", "Dashboard tự chỉ ra luật bật, lý do và cách sửa | cho từng lượt đo",
                  kick="Sản phẩm · trang Chẩn đoán",
-                 body='<figure class="media"><div class="crop" id="dash-crop" style="aspect-ratio:1550/340">__DASH__</div>'
+                 body='<figure class="media"><div class="crop" id="dash-crop">__DASH__</div>'
                       '<figcaption>Ảnh thật lượt ResNet-50 FP16 batch 1 trên RTX 4060: luật nghẽn gửi lệnh RH-01 báo GPU chờ 78,9% và gợi ý CUDA Graph, '
                       'đúng cách đã sửa ở ca A. Mở trực tiếp khi hỏi đáp.</figcaption></figure>',
                  src="streamlit run src/dashboard/app.py · dữ liệu results/rtx4060_laptop/resnet50/TN8/bs1_fp16_eager."))
@@ -79,7 +80,7 @@ def _tong_hop(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
         x = r.get("x") or r["baseline_ms"] / r["treatment_ms"]  # ca B: hệ số trong báo cáo TN7, khớp tiêu đề trang 22
         xs.append(x)
         cards.append(f'<div class="kpi"><span>{case}</span><strong>{fmt(r["baseline_ms"], 1)} → {fmt(r["treatment_ms"], 1)} ms</strong>'
-                     f'<em>{fix} · {fmt(x, 1)}× · {src}</em><p>{waste}</p></div>')
+                     f'{pair_bar(r["baseline_ms"], r["treatment_ms"])}<em>{fix} · {fmt(x, 1)}× · {src}</em><p>{waste}</p></div>')
     if not cards:
         return []
     rng = f"{fmt(min(xs), 1)}\u2060–\u2060{fmt(max(xs), 1)} lần" if len(xs) > 1 else f"{fmt(xs[0], 1)} lần"  # nối chữ: không ngắt dòng giữa khoảng
@@ -97,7 +98,7 @@ def appendix(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
                       f'<td class="n">{fmt(v["opt_ms"], 1)}</td><td class="n">{fmt(v["step_ms"], 0)}</td><td class="n">{fmt(v["vram_mb"] / 1024, 2)} GB</td></tr>'
                       for k, v in t6.items())
         b, f = t6["adamw_default_fp32"], t6["adamw_fused_autocast"]
-        return [S("tuan", "Huấn luyện cũng vậy: optimizer gộp kernel và autocast rút một bước train còn 40%",
+        return [S("tuan", "Khi huấn luyện, optimizer gộp kernel | và autocast rút một bước train còn 40%",
                      kick="Hỏi đáp · mở rộng sang huấn luyện, ResNet-50 batch 32, Colab T4",
                      body=f'<div class="grid2"><table class="t"><tr><th>Optimizer</th><th>Độ chính xác</th><th class="n">Optimizer (ms)</th>'
                           f'<th class="n">Cả bước (ms)</th><th class="n">VRAM</th></tr>{trs}</table><ul class="pts">'
@@ -155,7 +156,7 @@ def _rules_slide(D: Dict[str, Any], S: Callable[..., str]) -> str:
                 f'<em>{" · ".join(hits(k).split(" · ")[:2]) if count(k, "WARN") else hits(k).split(" · ")[0]}</em><p>{txt}</p></div>')  # có cảnh báo thì hiện cả cảnh báo
     body = ('<p class="colh on">Bật đúng chỗ</p><div class="cards">' + "".join(card(k) for k in ("RH-01", "RH-02", "RH-05")) + '</div>'
             '<p class="colh">Lộ lỗi phép đo</p><div class="cards">' + "".join(card(k) for k in ("RH-03", "RH-04")) + '</div>')
-    return S("tuan", f"Trên {n} cấu hình đo, 3 luật bật đúng chỗ và 2 luật lộ lỗi của chính phép đo",
+    return S("tuan", f"Trên {n} cấu hình, các luật vừa bắt đúng nghẽn vừa lộ lỗi đo",
              kick="Luật chẩn đoán phần cứng", body=body,
              src=f"{n} cấu hình đo trên RTX 4060; luật RH-02 dùng thêm bảng kernel theo biến thể, RH-05 dùng Roofline.")
 
@@ -191,7 +192,7 @@ def build_end(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
               body=f'<div class="grid2 wide"><table class="t"><tr><th>Kết luận</th><th class="n">Colab T4</th><th class="n">RTX 4060</th>'
                    f'<th>Giữ hay đổi</th></tr>{trs}</table>{fig}</div>',
               src="Số T4 lấy từ giữa kỳ và bài đo đường đi dữ liệu của Tuân; RTX 4060 chạy lại đúng các script đó."),
-            S("tuan", "Sửa đúng chỗ chờ, chỗ đổi layout và phần ngoài mô hình giúp chạy nhanh hơn mà đầu ra giữ nguyên",
+            S("tuan", "GPU phí chủ yếu ở chỗ chờ CPU, | đổi layout và phần ngoài mô hình",
               kick="Kết luận",
               body='<div class="cards big">'
                    '<div class="card"><b>Bài học</b><p>Phải dựa vào trần đo thật và tên kernel thật.</p>'

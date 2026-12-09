@@ -60,6 +60,7 @@ b,strong{font-weight:600}
 .body>*{min-width:0} .content{min-height:0;display:grid;align-items:start} .fit{min-width:0;align-self:start}
 .kick{font-size:1.35cqw;line-height:1.4;font-weight:600;color:var(--accent);margin:0 0 .65cqw;letter-spacing:.02em}
 .slide h2{font-size:3.35cqw;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.035em;text-wrap:balance}
+.slide h2 .seg{display:inline-block}
 .lead{font-size:1.8cqw;line-height:1.48;color:var(--ink-2);margin:1cqw 0 0;max-width:89cqw;text-wrap:pretty}
 .vs>div{border-top:2px solid var(--rule);padding-top:1.2cqw}.vs>div:last-child{border-top-color:var(--accent)}
 .colh{font-size:1.35cqw;font-weight:600;color:var(--ink-3);margin:0 0 1cqw}.colh.on{color:var(--accent)}
@@ -128,7 +129,11 @@ code{font-family:var(--f-mono);font-size:.92em;overflow-wrap:anywhere} .mono{fon
 .team b{display:block;color:var(--ink);font-size:1.5cqw;margin-bottom:.7cqw;font-weight:600}
 .team b::before{content:"";display:inline-block;width:.7cqw;height:.7cqw;border-radius:50%;background:var(--accent);margin-right:.65cqw}
 .flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.9cqw;align-items:start}
-.flow div{border:0;border-top:2px solid var(--rule);padding:1cqw .5cqw 0;font-size:1.4cqw;line-height:1.5;display:grid;gap:.9cqw;color:var(--ink-2)}
+.flow div{border:0;border-top:4px solid var(--c);padding:1cqw .5cqw 0;font-size:1.4cqw;line-height:1.5;display:grid;gap:.6cqw;color:var(--ink-2)}
+.flow div i{font-style:normal;font-size:3.4cqw;line-height:1;font-weight:700;color:var(--c);letter-spacing:-.04em}
+.flow-back{height:2.6cqw;margin:.8cqw 8.3% 0;border:2px solid var(--rule);border-top:0;border-radius:0 0 .9cqw .9cqw;position:relative}
+.flow-back::before{content:"";position:absolute;left:-.8cqw;top:-1.3cqw;border:.7cqw solid transparent;border-bottom:1.1cqw solid var(--ink-3)}
+.pair{display:grid;gap:.45cqw;margin:.2cqw 0}.pair i{display:block;height:1.3cqw;border-radius:0 .3cqw .3cqw 0;background:var(--before)}.pair i.on{background:var(--after)}
 .flow div b{font-size:1.5cqw;color:var(--ink)} .flow div em{font-style:normal;font-size:1.25cqw;font-weight:500;color:var(--ink-3)}
 svg text{font-family:var(--f-body);font-variant-numeric:tabular-nums} svg text.t-1{fill:var(--ink)} svg text.t-2{fill:var(--ink-2)} svg .t-3{fill:var(--ink-3)}
 svg text.t-on{fill:#172033} .g-tc{fill:var(--g-tc)} .g-layout{fill:var(--g-layout)} .g-elem{fill:var(--g-elem)} .g-cuda{fill:var(--g-cuda)} .g-other{fill:var(--g-other)}
@@ -159,7 +164,7 @@ body.present .slide{border:0;border-radius:0;box-shadow:none}
 .kpis.cases .kpi p{margin:.4cqw 0 0;font-size:1.35cqw;line-height:1.45;color:var(--ink-2)}
 .vs .line{margin:0;font-size:1.5cqw;line-height:1.45;color:var(--ink-2)}
 .pts.row{grid-template-columns:repeat(2,minmax(0,1fr));gap:2.4cqw;margin-top:1.6cqw}
-.media.plain{border:0;padding:0;background:none} .media figcaption{font-size:1.25cqw!important} #dash-crop img{margin-top:-28.39%;height:auto}
+.media.plain{border:0;padding:0;background:none} .media figcaption{font-size:1.25cqw!important}
 .t.dense td{padding:.42cqw .8cqw}.t.dense td:first-child{padding-left:0}.t.dense{font-size:1.4cqw}.media.photo svg{max-height:25cqw;width:auto;margin:0 auto}
 .cards.big{gap:2cqw;margin-top:1cqw}.cards.big .card{padding:2cqw;gap:1.1cqw;border-top-width:5px}.cards.big .card b{font-size:2.2cqw}.cards.big .card p{font-size:1.95cqw}.card.next{border-top-color:var(--accent)}
 .samples>div>figure:first-child{position:relative}.samples>div>figure:first-child>img{position:absolute;inset:0}
@@ -227,6 +232,8 @@ def slide(n: int, total: int, who: str, title: str, body: str, step: int = 0, ca
     journey = f'<div class="journey">{escape(progress)}<nav class="band" aria-label="Tiến độ 3 phần">{band}</nav></div>'
     name, role = WHO[who]
     kick = re.sub(r"^Bước \d+ · ", "", kick)
+    if "|" in title:  # điểm ngắt dòng do người viết chọn: mỗi đoạn một khối, không ngắt giữa từ ghép tiếng Việt
+        title = " ".join(f'<span class="seg">{p.strip()}</span>' for p in title.split("|"))
     head = (f'<p class="kick">{escape(kick)}</p>' if kick else "") + f"<h2>{title}</h2>" + (f'<p class="lead">{lead}</p>' if lead else "")
     # Tô đúng vai trò trước/sau và mũi tên ở ô số, giữ nguyên nội dung trang gọi.
     body = re.sub(r'(<div class="tile">.*?<strong>)([^<]*)(</strong>)', _tile_value, body, flags=re.S)
@@ -237,6 +244,15 @@ def slide(n: int, total: int, who: str, title: str, body: str, step: int = 0, ca
             f'<div class="slide-head">{journey}<div class="speaker"><b>{escape(name)}</b><span>{escape(role)}</span></div></div>'
             f'<div class="body"><div data-section="{escape(section_label)}">{head}</div><div class="content"><div class="fit">{body}</div></div></div>'
             f'<div class="foot">{src_html}<span class="num">{n} / {total}</span></div></section>{note_html}</div>')
+
+
+def pair_bar(before: float, after: float) -> str:
+    """Hai thanh trong thẻ số: trước (xám, dài đủ) và sau (xanh, dài theo tỉ lệ sau ÷ trước); không thêm chữ."""
+    if not (before and after):
+        return ""
+    pct = max(2.0, min(100.0, after / before * 100))
+    return (f'<div class="pair" role="img" aria-label="sau còn {pct:.0f}% so với trước">'
+            f'<i></i><i class="on" style="width:{pct:.1f}%"></i></div>')
 
 
 def _tile_value(match: re.Match[str]) -> str:

@@ -53,3 +53,9 @@ Nguồn: Quân chê "một màu, đơn giản, không nổi bật; toàn chữ, 
 ## Vòng 3 (9/12, Quân: "tiếp tục")
 - Rút chữ trang 2 (100 → 90), 4 (95 → 88), 9 (95 → 89, tên mô hình gộp ô), 18 (103 → 91), 25 (97 → 90), 21 (137 → 124). Hydrogen đề xuất (`rut_chu4_out.json`) nhưng phần lớn cụt kiểu điện tín ("50 cấu hình: 3 đúng, 2 lỗi đo"), Claude chỉ lấy câu còn đủ ý, tự bớt từ đệm. Bảng dày (dense) bỏ thụt lề cột đầu.
 - Cố ý giữ trên 90: trang 18 (bảng 4 kết luận × 2 GPU, 91) và trang 21 (5 thẻ luật, 124). Mỗi thẻ luật cần tên, số lỗi/cảnh báo và một dòng bằng chứng; bớt nữa thì mất bằng chứng.
+
+## Vòng 4 (9/12, Quân hỏi "tiêu đề có dài quá không, trình bày chuẩn chưa")
+- Luật tiêu đề: một câu kết luận, tối đa ~15 chữ, tối đa một con số; số còn lại để lời nói đọc. Hydrogen viết lại 21 tiêu đề (`tieu_de_v4_out.json`), Claude sửa 6 lỗi cứng: trang 9 gộp sai "batch lớn cần channels_last" (batch 8 chạy thường), trang 22 mất ý "khung giữ nguyên", trang 26 lặp thẻ Bài học. Đo: tiêu đề trang nội dung trung bình 16,6 → 13 chữ, dài nhất 22 → 15; tiêu đề 2 dòng 17 → 10 trang.
+- Ngắt dòng: `text-wrap: balance` không biết từ ghép tiếng Việt (đã ngắt "số ⏎ liệu", "lý ⏎ do", "đổi ⏎ layout"). Tiêu đề 2 dòng ghi điểm ngắt bằng `|`; khung bọc mỗi đoạn thành `span.seg` (inline-block, đoạn dài vẫn tự xuống dòng nên không tràn).
+- Bố cục: trang 2 số bước lớn theo màu người làm + đường vòng 6 → 1; trang 16, 25 thêm thanh trước (xám) / sau (xanh) trong thẻ số (`khung.pair_bar`); trang 24 chụp lại dashboard ở cửa sổ 1000 px (trước 1550), chữ trên slide to hơn ~1,3 lần, chỉ giữ thẻ RH-01. Bìa bỏ chữ thừa "phần cứng" để tiêu đề còn 2 dòng.
+- Không đổi: khung đặt nội dung sát tiêu đề (không canh giữa), nên trang 2, 24 vẫn còn chỗ trống dưới.

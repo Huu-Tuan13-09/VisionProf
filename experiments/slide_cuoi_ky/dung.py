@@ -43,9 +43,9 @@ def load_notes(path: Path) -> dict:
     return {k: (w, s, "".join(p)) for k, (w, s, p) in notes.items()}
 
 
-DIVIDER = {"quan": ("Phần 2/3", "Mức Layer → Kernel: GPU phí ở kernel nào, và so với trần thật thì bao nhiêu?",
+DIVIDER = {"quan": ("Phần 2/3", "GPU phí ở kernel nào, và còn cách trần thật bao nhiêu?",
                     "Đo trần phần cứng, dựng Roofline, rồi phân tích ca A ResNet-50 từ kernel tới trước → sau và so sánh 2 GPU."),
-           "tuan": ("Phần 3/3", "Mức Giai đoạn: ngoài mô hình phí ở đâu, và công cụ có tự chỉ ra được không?",
+           "tuan": ("Phần 3/3", "Ngoài mô hình phí ở đâu, và công cụ có tự chỉ ra không?",
                     "Phân tích ca B YOLOv8n từ đọc ảnh tới ra khung, giới thiệu bộ luật chẩn đoán, dashboard và tổng hợp 3 ca.")}
 
 

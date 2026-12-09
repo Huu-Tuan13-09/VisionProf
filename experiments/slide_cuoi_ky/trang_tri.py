@@ -36,7 +36,7 @@ def _bert(D: Dict[str, Any], S: Callable[..., str]) -> str:
     e16, c16 = t8(D, "bert_base", 16, "fp16", "eager", "p50_ms"), t8(D, "bert_base", 16, "fp16", "compile", "p50_ms")
     e32 = t8(D, "bert_base", 1, "fp32", "eager", "p50_ms")
     idle = t8(D, "bert_base", 1, "fp16", "eager", "gpu_idle_pct")
-    title = (f"BERT đã dùng {fmt(tc, 0)}% Tensor Core, nên chỉ còn phí ở batch 1 và CUDA Graph lấy lại {fmt(e1 / g1, 1)} lần"
+    title = (f"BERT đã dùng {fmt(tc, 0)}% Tensor Core, chỉ còn phí ở batch 1"
              if tc and e1 and g1 else "Ca C đối chứng: BERT đã dùng tốt Tensor Core")
     kpis = ('<div class="kpis">'
             f'<div class="kpi"><span>Thời gian kernel trên Tensor Core</span><strong>{num(tc, 0, "%")}</strong><em></em></div>'
@@ -66,7 +66,7 @@ def _compile(D: Dict[str, Any], S: Callable[..., str]) -> str:
                 cold.append(cs if cs >= CACHE_S else 0)
                 if be:
                     good.append(lab)
-    title = (f"torch.compile dựng mất tới {fmt(max(cold), 0)} giây và chỉ có lợi ở {len(good)}/{len(rows)} cấu hình"
+    title = (f"torch.compile dựng rất lâu nhưng chỉ có lợi ở {len(good)}/{len(rows)} cấu hình"
              if cold else "torch.compile: thời gian dựng và điểm hòa vốn")
     return S("tri", title, kick="Vận hành · điểm hòa vốn của biên dịch",
              body=f'<div class="fig">{diverging_bars(rows, unit="%", w=1180, row_h=22, label_w=240)}</div>',
@@ -95,7 +95,7 @@ def _c2(D: Dict[str, Any], S: Callable[..., str]) -> str:
                 f'<td class="n">{fmt(float(r["recommended_p50_ms"]), 2)}</td><td class="n">{sp}</td>'
                 f'<td class="n">{be if be.isdigit() else "–"}</td></tr>')
     prec = (rows[0]["recommended_variant"].partition("_")[0].upper() + " ") if rows and one_prec else ""
-    return S("tri", "Batch 1 nên chọn CUDA Graph, còn batch lớn chỉ cần FP16 (batch 32 thêm channels_last)",
+    return S("tri", "Batch 1 nên dùng CUDA Graph, còn batch lớn chỉ cần FP16",
              kick="Kết quả mức Model · RTX 4060",
              body=(f'<table class="t dense"><tr><th>Mô hình</th><th class="n">Batch</th><th>Nhanh nhất {prec}</th><th class="n">P50 (ms)</th>'
                    f'<th class="n">So với FP32 thường</th><th class="n">Hòa vốn (lần gọi)</th></tr>{trs}</table>') if trs else MISSING,

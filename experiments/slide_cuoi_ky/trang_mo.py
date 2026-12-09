@@ -25,14 +25,14 @@ def _hero(D: Dict[str, Any]) -> str:
 
 def build(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
     g = D["giua_ky"]
-    out = [S("tri", "VisionProf: phần cứng GPU đang bị phí ở đâu, và lấy lại được bao nhiêu?", cls="title-slide cover dark",
+    out = [S("tri", "VisionProf: GPU đang bị phí ở đâu, | và lấy lại được bao nhiêu?", cls="title-slide cover dark",
              kick="Đồ án cuối kỳ · Phân tích hiệu năng học sâu trên GPU",
              lead="Đo PyTorch ở 3 mức Model, Layer → Kernel, Giai đoạn; sửa đúng chỗ phí và chứng minh bằng số đo trước → sau trên 2 GPU thật.",
              body='<div class="team">'
                   '<div style="--c:var(--tri)"><b>Trương Công Trí</b>Mức Model, tối ưu, năng lượng</div>'
                   '<div style="--c:var(--quan)"><b>Võ Trần Anh Quân</b>Mức Layer → Kernel, Roofline</div>'
                   '<div style="--c:var(--tuan)"><b>Phạm Hữu Tuân</b>Mức Giai đoạn, luật chẩn đoán</div></div>' + _hero(D))]
-    flow = "".join(f'<div style="--c:var(--{c})"><em>{i} · {w}</em><b>{t}</b>{d}</div>' for i, (w, c, t, d) in enumerate([
+    flow = "".join(f'<div style="--c:var(--{c})"><i>{i}</i><b>{t}</b><em>{w}</em>{d}</div>' for i, (w, c, t, d) in enumerate([
         ("Trí", "tri", "Đo sạch mức Model", ""),
         ("Quân", "quan", "Layer → Kernel", ""),
         ("Tuân", "tuan", "Giai đoạn", ""),
@@ -44,8 +44,8 @@ def build(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
                  lead="<b>Khi suy luận, GPU phí ở đâu, vì sao, và tối ưu lấy lại bao nhiêu?</b>",
                  body='<div class="grid2 even vs"><div><p class="colh">Giữa kỳ</p><p class="line">Mỗi người một mức, 8 mô hình, mới tới layer chậm</p></div>'
                       '<div><p class="colh on">Cuối kỳ</p><p class="line">Cả nhóm đo 3 mô hình tới kernel, so với trần thật</p></div></div>'
-                      f'<div class="flow">{flow}</div>'))
-    out.append(S("tri", "VisionProf là một công cụ: ba khối đo ghi chung một định dạng, phần phân tích và dashboard đọc lại",
+                      f'<div class="flow">{flow}</div><div class="flow-back" role="img" aria-label="bước 6 quay lại bước 1"></div>'))
+    out.append(S("tri", "Các khối đo ghi chung một định dạng | cho phân tích và dashboard",
                  kick="Kiến trúc",
                  body=f'<div class="fig">{hinh.kien_truc()}</div>',
                  src="Mỗi lượt đo ghi manifest, hash cấu hình và môi trường (GPU, driver, PyTorch, CUDA) để chạy lại được trên máy khác."))
@@ -61,7 +61,7 @@ def build(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
                       f'<p>Giữa kỳ <b>{g["yolo_outside_model_pct"]}%</b> thời gian nằm ngoài mô hình, phí ở chặng nào?</p></div>'
                       f'<div><figure class="media"><div class="quote">“{SST2[0]}”<em>nhãn: {SST2[1]}</em></div></figure><b>Ca C · BERT-base</b><span>SST-2, 872 câu</span>'
                       '<p>Ca đối chứng đã dùng tốt Tensor Core, tối ưu còn được gì?</p></div></div>'))
-    out.append(S("tri", "Giao thức đo chung giúp ghép số liệu của cả 3 người vào một bảng",
+    out.append(S("tri", "Giao thức đo chung giúp ghép số liệu | từ 3 người vào cùng bảng",
                  kick="Phương pháp",
                  body=f'<div class="grid2 even"><figure class="media plain">{hinh.ab_order()}<figcaption>Đo A/B xen kẽ trong cùng phiên, tính khoảng tin cậy 95% bằng bootstrap '
                       'và chỉ kết luận nhanh hơn khi khoảng không chứa 0.</figcaption></figure><ul class="pts">'

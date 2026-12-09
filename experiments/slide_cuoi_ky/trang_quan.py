@@ -7,6 +7,7 @@ from typing import Any, Callable, Dict, List
 
 import hinh
 from bieu_do import bandwidth_curve, busy_idle, cell_bar, fmt, hbars, stacked_mix
+from khung import pair_bar
 from tra import MISSING, num, speed, t8, vk
 
 
@@ -17,7 +18,7 @@ def build(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
            f'<tr><td>FP16 Tensor Core</td><td class="n">–</td><td class="n"><b>{fmt(h["fp16_tflops"], 2)} TFLOP/s</b></td></tr>'
            f'<tr><td>DRAM</td><td class="n">{fmt(h["dram_datasheet_gbs"], 0)} GB/s</td><td class="n"><b>{fmt(h["dram_gbs"], 0)} GB/s</b></td></tr>'
            f'<tr><td>L2 (32 MB)</td><td class="n">–</td><td class="n"><b>{fmt(h["l2_gbs"] / 1000, 2)} TB/s</b></td></tr></table>')
-    out.append(S("quan", "Trước khi nói GPU bị phí, cần đo trần thật, vì thông số trên giấy cao hơn thực tế 1,5–⁠2 lần",
+    out.append(S("quan", "Cần đo trần thật vì thông số trên giấy cao hơn 1,5–⁠2 lần",
                  kick="Thước đo · đo trần phần cứng RTX 4060",
                  body=f'<div class="grid2"><div class="fig">{bandwidth_curve(h["curve_mb"], h["curve"], h["l2_mb"], h["dram_gbs"])}</div>'
                       f'<div>{tbl}<p class="src" style="margin-top:.8cqw">Bộ nhớ chỉ chạy 6001 MHz khi có tải CUDA nên trần DRAM là 192 GB/s, không phải 256.</p></div></div>',
@@ -27,7 +28,7 @@ def build(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
     l2n = reasons.get("l2_resident", 0) + reasons.get("l2_input_resident", 0)
     rest = sum(reasons.values()) - l2n - reasons.get("above_copy_roof", 0)
     fig = hinh.roofline_scatter("bs32_fp16_eager", h["dram_gbs"], h["l2_gbs"]) or MISSING
-    out.append(S("quan", "Khi đặt mỗi layer dưới đúng mái Roofline, không còn layer nào vượt trần mà không có lý do",
+    out.append(S("quan", "Khi đặt đúng mái Roofline, | không còn layer nào vượt trần vô lý",
                  kick="Thước đo · Roofline theo từng lần gọi layer",
                  body=f'<div class="grid2"><figure class="media plain">{fig}<figcaption>ResNet-50 batch 32 FP16, mỗi điểm một lần gọi layer. '
                       'Điểm cam vượt mái DRAM nhưng vẫn nằm dưới mái L2.</figcaption></figure>'
@@ -44,7 +45,7 @@ def build(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
     kinds = ["TF32 trên Tensor Core" if "tf32" in k.lower() else "đổi layout nchwToNhwc" if "nchwtonhwc" in k.lower() else k[:24]
              for k in w.get("kernels", [])]
     lay16 = km.get("resnet50/bs1_fp16_eager", {}).get("group_pct", {}).get("layout")
-    out.append(S("quan", f"Ở ca A, conv FP32 thật ra chạy TF32 trên Tensor Core, còn {num(lay16, 1, '%')} thời gian FP16 tốn vào việc đổi layout", ca="Ca A",
+    out.append(S("quan", f"Ca A chạy conv FP32 bằng TF32, | FP16 tốn {num(lay16, 1, '%')} thời gian đổi layout", ca="Ca A",
                  kick="Ca A · ResNet-50 · thời gian kernel theo loại",
                  body=f'<div class="grid2 wide"><div class="fig">{stacked_mix(mix)}</div><ul class="pts">'
                       f'<li>Layer từng báo “vượt trần 114%” thực chất chạy {len(kinds)} kernel là {" và ".join(kinds)}</li>'
@@ -56,7 +57,7 @@ def build(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
     km16 = km.get("resnet50/bs1_fp16_eager", {}).get("kernels_per_step")
     km32 = km.get("resnet50/bs1_fp32_eager", {}).get("kernels_per_step")
     fig = busy_idle([("FP32 · chạy thường", *r32), ("FP16 · chạy thường", *r16)]) if all(r32 + r16) else MISSING
-    out.append(S("quan", "Ở ca A, FP16 tính nhanh hơn, nhưng thời gian tiết kiệm được lại rơi vào lúc chờ CPU", ca="Ca A",
+    out.append(S("quan", "Ở ca A, FP16 tính nhanh hơn | nhưng lại nghẽn ở khâu chờ CPU", ca="Ca A",
                  kick="Ca A · vì sao FP16 batch 1 không nhanh hơn FP32",
                  body=f'<div class="grid2 wide"><div class="fig">{fig}</div><ul class="pts">'
                       f'<li>GPU tính FP16 mất <b>{num(r16[0], 2, "ms")}</b> so với <b>{num(r32[0], 2, "ms")}</b> ở FP32, nhanh hơn {speed(r32[0], r16[0])}</li>'
@@ -95,8 +96,8 @@ def _timeline(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
             rows.append((lab, k, p50, busy))
     if len(rows) < 2:
         return []
-    (_, _, sp0, b0), (_, _, sp1, _) = rows
-    return [S("quan", f"Ở mức kernel, một vòng mất {fmt(sp0, 1)} ms nhưng GPU chỉ bận {fmt(b0, 1)} ms; sửa xong vòng chỉ còn {fmt(sp1, 1)} ms", ca="Ca A",
+    sp1 = rows[1][2]
+    return [S("quan", f"Ở mức kernel, sửa chỗ chờ và đổi layout | giúp mỗi vòng còn {fmt(sp1, 1)} ms", ca="Ca A",
               kick="Ca A · dòng thời gian GPU thật, ResNet-50 FP16 batch 1",
               body=f'<div class="fig">{hinh.gpu_timeline(rows)}</div><ul class="pts row">'
                    '<li>Khoảng trống là lúc GPU chờ CPU gửi lệnh tiếp theo</li>'
@@ -113,8 +114,8 @@ def _ab_slide(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
         e16, g16, lab = ab["baseline_ms"], ab["treatment_ms"], "Độ trễ trung vị, A/B xen kẽ"
     agree = t8(D, "resnet50", 1, "fp16", "cuda_graph+channels_last", "agreement_pct")
     kpis = ('<div class="kpis">'
-            f'<div class="kpi"><span>{lab}</span><strong>{num(e16, 2)} → {num(g16, 2)} ms</strong><em>nhanh hơn {speed(e16, g16)}</em></div>'
-            f'<div class="kpi"><span>Năng lượng mỗi ảnh</span><strong>{num(j16[0], 0)} → {num(j16[1], 0)} mJ</strong><em>TN8</em></div>'
+            f'<div class="kpi"><span>{lab}</span><strong>{num(e16, 2)} → {num(g16, 2)} ms</strong>{pair_bar(e16, g16)}<em>nhanh hơn {speed(e16, g16)}</em></div>'
+            f'<div class="kpi"><span>Năng lượng mỗi ảnh</span><strong>{num(j16[0], 0)} → {num(j16[1], 0)} mJ</strong>{pair_bar(j16[0], j16[1])}<em>TN8</em></div>'
             f'<div class="kpi"><span>Dự đoán trùng bản FP32</span><strong>{num(agree, 1, "%")}</strong><em>500 ảnh Imagenette</em></div></div>')
     if ab:
         ci = ab["ci95_ms"]
@@ -125,7 +126,7 @@ def _ab_slide(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
     yo = D["ab"].get("yolov8n_bs1_fp16_eager_vs_cg_cl")
     yolo = (f'<li>Cùng cách sửa trên YOLOv8n giảm từ {fmt(yo["baseline_ms"], 2)} xuống {fmt(yo["treatment_ms"], 2)} ms ({speed(yo["baseline_ms"], yo["treatment_ms"])})</li>'
             if yo else "")
-    return [S("quan", "Sau tối ưu, FP16 batch 1 ở ca A đi từ chậm nhất thành nhanh nhất", ca="Ca A",
+    return [S("quan", "Sau tối ưu, FP16 batch 1 ca A | từ chậm nhất thành nhanh nhất", ca="Ca A",
               kick="Ca A · trước → sau trên cùng máy",
               body=f'{kpis}<ul class="pts" style="margin-top:2cqw"><li>{verdict}</li>{yolo}</ul>',
               src="Đo A-B-B-A xen kẽ trong cùng phiên nên hai bên chịu cùng mức hạ xung; số ms khác bảng TN8 (đo riêng từng cấu hình, phiên khác). Năng lượng lấy từ TN8.")]
@@ -137,7 +138,7 @@ def appendix(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
         return []
     fig = hbars([("L2 còn nóng (ngay sau conv)", l2["hot_gbs"], "g-layout"), (f"Sau khi xóa L2 ({fmt(l2['flush_mb'], 0)} MB rác)", l2["flushed_gbs"], "k-after"),
                  ("Mái copy_ đo thật", l2["copy_roof_gbs"], "k-before")], "GB/s", label_w=250, nd=0)
-    return [S("quan", "Một BatchNorm chạy nhanh hơn cả DRAM. Xóa L2 đi thì nó rơi đúng về mái", kick="Hỏi đáp · thí nghiệm chứng minh",
+    return [S("quan", "BatchNorm chạy nhanh hơn DRAM. | Xóa L2 đi thì nó rơi đúng về mái", kick="Hỏi đáp · thí nghiệm chứng minh",
               body=f'<div class="grid2"><div class="fig">{fig}</div><ul class="pts">'
                    f'<li><code>layer2.0.downsample.1</code>, ResNet-50 batch 32 FP32: đầu vào {fmt(l2["input_mb"], 0)} MB, lớn hơn L2 {fmt(l2["l2_mb"], 0)} MB</li>'
                    '<li>Conv ngay trước vừa ghi ra, phần cuối dữ liệu còn trong L2, nên đọc nhanh hơn DRAM</li>'
