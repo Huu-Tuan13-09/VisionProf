@@ -44,7 +44,7 @@ def build(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
     kinds = ["TF32 trên Tensor Core" if "tf32" in k.lower() else "đổi layout nchwToNhwc" if "nchwtonhwc" in k.lower() else k[:24]
              for k in w.get("kernels", [])]
     lay16 = km.get("resnet50/bs1_fp16_eager", {}).get("group_pct", {}).get("layout")
-    out.append(S("quan", f"Ở ca A, conv FP32 thật ra chạy TF32 trên Tensor Core, còn {num(lay16, 0, '%')} thời gian FP16 tốn vào việc đổi layout", ca="Ca A",
+    out.append(S("quan", f"Ở ca A, conv FP32 thật ra chạy TF32 trên Tensor Core, còn {num(lay16, 1, '%')} thời gian FP16 tốn vào việc đổi layout", ca="Ca A",
                  kick="Ca A · ResNet-50 · thời gian kernel theo loại",
                  body=f'<div class="grid2 wide"><div class="fig">{stacked_mix(mix)}</div><ul class="pts">'
                       f'<li>Layer từng báo “vượt trần 114%” thực chất chạy {len(kinds)} kernel là {" và ".join(kinds)}</li>'
@@ -74,7 +74,7 @@ def build(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
             vrows.append(f'<tr class="{"hl" if "+" in v else ""}"><td>{lab}</td>'
                          f'<td class="n">{fmt(r["kernels_per_step"], 0)}{cell_bar(r["kernels_per_step"], kmax, "k-before")}</td>'
                          f'<td class="n">{fmt(r["tensor_core_pct"], 0)}%{cell_bar(r["tensor_core_pct"], 100)}</td>'
-                         f'<td class="n">{fmt(r["layout_pct"], 0)}%{cell_bar(r["layout_pct"], 100, "k-waste")}</td></tr>')
+                         f'<td class="n">{fmt(r["layout_pct"], 1)}%{cell_bar(r["layout_pct"], 100, "k-waste")}</td></tr>')
     out.append(S("quan", "Mỗi cách tối ưu đổi gì ở tầng kernel", ca="Ca A",
                  kick="Ca A · kernel trước → sau, FP16 batch 1",
                  body='<div class="grid2"><table class="t"><tr><th>Biến thể</th><th class="n">Kernel/vòng</th><th class="n">Tensor Core</th>'

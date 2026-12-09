@@ -124,11 +124,14 @@ def _rules_slide(D: Dict[str, Any], S: Callable[..., str]) -> str:
     rh01 = [k for k, v in R.items() if v.get("RH-01") == "FAIL"]
     rh04 = [k for k, v in R.items() if v.get("RH-04") in ("WARN", "FAIL")]
     rh04_compile = all(k.endswith("_compile") for k in rh04)
+    lay = [float(r["layout_pct"]) for r in D["variant_kernels"] if f'{r["model"]}/bs{r["batch_size"]}_{r["precision"]}_{r["variant"]}' in
+           {k for k, v in R.items() if v.get("RH-02") == "FAIL"}]  # % đổi layout thật của các cấu hình RH-02 bắt
+    lay_rng = f"{fmt(min(lay), 0)}–{fmt(max(lay), 0)}%" if lay else "trên 20%"
     rows = [("RH-01 Nghẽn do gửi lệnh", hits("RH-01"), "CUDA Graph / compile",
              (f"Lỗi đúng ở {len(rh01)} cấu hình batch 1 chạy thường; các biến thể batch 1 còn lại hạ xuống cảnh báo. A/B ca A, B xác nhận nhanh hơn"
               if rh01 and all("bs1_" in k and k.endswith("_eager") for k in rh01) else f"Lỗi ở {len(rh01)} cấu hình"), "ok"),
             ("RH-02 Tensor Core dùng ít", hits("RH-02"), "channels_last",
-             "Lỗi ở ResNet FP16 batch 1 chạy thường và CUDA Graph (đổi layout 22–25%); ResNet có channels_last thì luật tắt", "ok"),
+             f"Lỗi ở ResNet FP16 batch 1 chạy thường và CUDA Graph (đổi layout {lay_rng}); ResNet có channels_last thì luật tắt", "ok"),
             ("RH-03 Hạ xung", hits("RH-03"), "làm mát, khóa xung",
              "Bật ở mọi cấu hình: GPU laptop luôn chạm trần công suất mà xung vẫn 2520 MHz. <b>Báo nhầm</b>, cần sửa ngưỡng", "no"),
             ("RH-04 Năng lượng kém", hits("RH-04"), "biến thể J/ảnh thấp hơn",
@@ -137,7 +140,7 @@ def _rules_slide(D: Dict[str, Any], S: Callable[..., str]) -> str:
             ("RH-05 Vượt trần chưa giải thích", hits("RH-05"), "xem lý do T1.5",
              f"0 lần trên {n - count('RH-05', 'SKIPPED')} cấu hình có Roofline; biến thể tối ưu không phân rã được theo layer", "ok")]
     short = {"RH-01": (f"Bắt đúng {len(rh01)} cấu hình batch 1 chạy thường, A/B xác nhận sửa được", "đúng chỗ"),
-             "RH-02": ("ResNet FP16 đổi layout 22–25%, tắt khi có channels_last", "đúng chỗ"),
+             "RH-02": (f"ResNet FP16 đổi layout {lay_rng}, tắt khi có channels_last", "đúng chỗ"),
              "RH-05": (f"Không bật lần nào trên {n - count('RH-05', 'SKIPPED')} cấu hình có Roofline", "đúng"),
              "RH-03": ("Xung vẫn 2520 MHz khi chạm trần công suất, cần sửa ngưỡng", "báo nhầm"),
              "RH-04": (f"Cả {len(rh04)} đều là torch.compile, bị đo lẫn năng lượng lúc biên dịch" if rh04 and rh04_compile

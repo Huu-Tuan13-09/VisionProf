@@ -126,7 +126,8 @@ def build_appendix(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
                 for v in LAB:
                     p = t8(D, m, bs, prec, v, "p50_ms")
                     if p:
-                        trs += (f'<tr><td>bs{bs} · {LAB[v]}</td><td class="n">{fmt(p, 2)}</td>'
+                        hot = any(r & 0x60 for r in t8(D, m, bs, prec, v, "throttle_reasons") or [])  # NVML: hạ xung vì nhiệt (SW 0x20, HW 0x40)
+                        trs += (f'<tr><td>bs{bs} · {LAB[v]}</td><td class="n">{fmt(p, 2)}{"‡" if hot else ""}</td>'
                                 f'<td class="n">{num(t8(D, m, bs, prec, v, "gpu_idle_pct"), 0, "%")}</td>'
                                 f'<td class="n">{mj(D, m, bs, prec, v)}</td></tr>')
             cols.append(f'<table class="t"><tr><th>{prec.upper()}</th><th class="n">P50 ms</th><th class="n">GPU chờ</th>'
@@ -134,5 +135,5 @@ def build_appendix(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
         out.append(S("tri", f"TN8 {NAME[m]} trên RTX 4060", kick="Hỏi đáp",
                      body=f'<div class="grid2 even">{"".join(cols)}</div>',
                      src="Lượt đo sạch 50 vòng; GPU chờ từ trace riêng; năng lượng từ bộ đếm NVML tích lũy, đo ≥ 10 giây. "
-                         "† compile biên dịch lại trong khung đo năng lượng, số J không dùng được."))
+                         "† compile biên dịch lại trong khung đo năng lượng, số J không dùng được. ‡ GPU hạ xung vì nhiệt trong lượt đo."))
     return out
