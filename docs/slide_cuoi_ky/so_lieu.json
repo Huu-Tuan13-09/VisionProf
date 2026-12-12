@@ -2548,6 +2548,34 @@
   }
  },
  "ab": {
+  "bert_base_bs1_eager_fp32_vs_fp16": {
+   "rounds": 10,
+   "baseline": "eager_fp32",
+   "treatment": "eager_fp16",
+   "baseline_ms": 7.45105,
+   "treatment_ms": 6.9026,
+   "diff_ms": 0.5485,
+   "ci95_ms": [
+    -1.6074,
+    2.104
+   ],
+   "faster": false,
+   "throttled_rounds": 0
+  },
+  "bert_base_bs1_fp16_eager_vs_cg": {
+   "rounds": 10,
+   "baseline": "eager",
+   "treatment": "cuda_graph",
+   "baseline_ms": 5.69825,
+   "treatment_ms": 2.24165,
+   "diff_ms": 3.4566,
+   "ci95_ms": [
+    3.1686,
+    3.9497
+   ],
+   "faster": true,
+   "throttled_rounds": 0
+  },
   "bert_base_bs1_fp16_eager_vs_compile": {
    "rounds": 10,
    "baseline": "eager",

@@ -6,7 +6,7 @@ from __future__ import annotations
 from typing import Any, Callable, Dict, List, Optional
 
 from bieu_do import cell_bar, diverging_bars, fmt
-from tra import MISSING, hot, num, t8
+from tra import MISSING, hot, num, speed, t8
 
 LAB = {"eager": "Chạy thường", "channels_last": "channels_last", "cuda_graph": "CUDA Graph", "compile": "torch.compile",
        "cuda_graph+channels_last": "Graph + channels_last"}
@@ -36,18 +36,26 @@ def _bert(D: Dict[str, Any], S: Callable[..., str]) -> str:
     e16, c16 = t8(D, "bert_base", 16, "fp16", "eager", "p50_ms"), t8(D, "bert_base", 16, "fp16", "compile", "p50_ms")
     e32 = t8(D, "bert_base", 1, "fp32", "eager", "p50_ms")
     idle = t8(D, "bert_base", 1, "fp16", "eager", "gpu_idle_pct")
+    cg_ab, p_ab = D["ab"].get("bert_base_bs1_fp16_eager_vs_cg"), D["ab"].get("bert_base_bs1_eager_fp32_vs_fp16")
+    cg_src = "FP16, TN8"
+    if cg_ab:  # A/B xen kẽ cùng phiên: TN8 đo riêng từng cấu hình ra 10,59 → 2,15 ms (4,9×), lượt chạy thường chậm bất thường
+        e1, g1, cg_src = cg_ab["baseline_ms"], cg_ab["treatment_ms"], f"A/B xen kẽ, nhanh {speed(cg_ab['baseline_ms'], cg_ab['treatment_ms'])}"
+    paradox = (f'Batch 1 FP16 không nhanh hơn FP32 ({num(p_ab["treatment_ms"], 2)} so với {num(p_ab["baseline_ms"], 2)} ms, '
+               'khoảng tin cậy A/B chứa 0), giống ca A' if p_ab and not p_ab["faster"] else
+               f'Batch 1 FP16 chậm hơn FP32 ({num(e1, 2)} so với {num(e32, 2)} ms), giống nghịch lý ở ca A')
     title = (f"BERT đã dùng {fmt(tc, 0)}% Tensor Core, chỉ còn phí ở batch 1"
              if tc and e1 and g1 else "Ca C đối chứng: BERT đã dùng tốt Tensor Core")
     kpis = ('<div class="kpis">'
             f'<div class="kpi"><span>Thời gian kernel trên Tensor Core</span><strong>{num(tc, 0, "%")}</strong><em></em></div>'
             f'<div class="kpi"><span>Batch 1: GPU chờ CPU</span><strong>{num(idle, 0, "%")}</strong><em></em></div>'
-            f'<div class="kpi"><span>CUDA Graph, batch 1</span><strong>{num(e1, 2)} → {num(g1, 2)} ms</strong><em>FP16, TN8</em></div>'
+            f'<div class="kpi"><span>CUDA Graph, batch 1</span><strong>{num(e1, 2)} → {num(g1, 2)} ms</strong><em>{cg_src}</em></div>'
             f'<div class="kpi"><span>Batch 16: compile so với thường</span><strong>{num(c16, 1)} / {num(e16, 1)} ms</strong><em>hết chỗ lấy lại</em></div></div>')
     return S("tri", title, ca="Ca C", kick="Ca C · BERT-base · SST-2, độ dài 128",
              body=kpis + '<ul class="pts" style="margin-top:2cqw">'
-                  f'<li>Batch 1 FP16 chậm hơn FP32 ({num(e1, 2)} so với {num(e32, 2)} ms), giống nghịch lý ở ca A</li>'
+                  f'<li>{paradox}</li>'
                   '</ul>',
-             src="Đo trên RTX 4060; dự đoán trùng 100% bản FP32 trên 872 câu SST-2. Bảng đủ ở phụ lục.")
+             src="Đo trên RTX 4060; dự đoán trùng 100% bản FP32 trên 872 câu SST-2. Số batch 1 lấy từ A/B xen kẽ cùng phiên; "
+                 "bảng TN8 ở phụ lục đo riêng từng cấu hình nên ms khác (chạy thường 10,59 ms).")
 
 
 def _compile(D: Dict[str, Any], S: Callable[..., str]) -> str:

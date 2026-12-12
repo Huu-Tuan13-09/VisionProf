@@ -2,7 +2,7 @@
 cho nghịch lý ca A và bỏ cặp BERT khi máy chưa có gói `datasets`. Ghi results/<máy>/TN8/ab_rounds.csv
 sau mỗi cặp (cặp sau hỏng không làm mất cặp trước).
 
-python experiments/slide_cuoi_ky/ab_them.py --device rtx4060_laptop --cycles 5
+python experiments/slide_cuoi_ky/ab_them.py --device rtx4060_laptop --cycles 5 [--bo-da-co]
 """
 
 from __future__ import annotations
@@ -24,6 +24,11 @@ from src.model.tn8_runner import _load_real_bundle  # noqa: E402
 from src.model.tn8_schema import RoundRecord, TN8Config  # noqa: E402
 from src.zoo import get_model_adapter  # noqa: E402
 from src.zoo.datasets import build_benchmark_batch  # noqa: E402
+
+
+# Ca C: TN8 đo riêng từng cấu hình cho CUDA Graph nhanh 4,9× (10,59 → 2,15 ms); cặp này kiểm lại bằng A/B cùng phiên.
+EXTRA_PAIRS = [{"comparison_id": "bert_base_bs1_fp16_eager_vs_cg", "model": "bert_base", "batch_size": 1,
+                "precision": "fp16", "baseline_variant": "eager", "treatment_variant": "cuda_graph"}]
 
 
 def fp32_vs_fp16(device: str, cycles: int, model: str = "resnet50", bs: int = 1) -> list:
@@ -56,7 +61,7 @@ def main() -> None:
     pairs = [p for p in DEFAULT_AB_PAIRS if p["model"] != "bert_base"]
     try:
         import datasets  # noqa: F401
-        pairs = list(DEFAULT_AB_PAIRS)
+        pairs = list(DEFAULT_AB_PAIRS) + EXTRA_PAIRS
     except ImportError:
         print("! thiếu gói datasets: bỏ cặp BERT", flush=True)
     out = ROOT / "results" / a.device / "TN8" / "ab_rounds.csv"
@@ -72,9 +77,11 @@ def main() -> None:
         recs = run_ab_pair(pair, device=a.device, cycles=a.cycles)
         save_ab_rounds_csv(out, recs)  # hàm này nối thêm vào file: chỉ ghi vòng mới
         records.extend(recs)
-    if "resnet50_bs1_eager_fp32_vs_fp16" not in done:
-        print("== resnet50_bs1_eager_fp32_vs_fp16", flush=True)
-        recs = fp32_vs_fp16(a.device, a.cycles)
+    for model in ("resnet50", "bert_base"):  # nghịch lý FP16 chậm hơn FP32 ở batch 1: ca A và ca C
+        if f"{model}_bs1_eager_fp32_vs_fp16" in done:
+            continue
+        print(f"== {model}_bs1_eager_fp32_vs_fp16", flush=True)
+        recs = fp32_vs_fp16(a.device, a.cycles, model=model)
         save_ab_rounds_csv(out, recs)
         records.extend(recs)
     print(f"→ {out}: {len(records)} vòng")

@@ -59,3 +59,9 @@ Nguồn: Quân chê "một màu, đơn giản, không nổi bật; toàn chữ, 
 - Ngắt dòng: `text-wrap: balance` không biết từ ghép tiếng Việt (đã ngắt "số ⏎ liệu", "lý ⏎ do", "đổi ⏎ layout"). Tiêu đề 2 dòng ghi điểm ngắt bằng `|`; khung bọc mỗi đoạn thành `span.seg` (inline-block, đoạn dài vẫn tự xuống dòng nên không tràn).
 - Bố cục: trang 2 số bước lớn theo màu người làm + đường vòng 6 → 1; trang 16, 25 thêm thanh trước (xám) / sau (xanh) trong thẻ số (`khung.pair_bar`); trang 24 chụp lại dashboard ở cửa sổ 1000 px (trước 1550), chữ trên slide to hơn ~1,3 lần, chỉ giữ thẻ RH-01. Bìa bỏ chữ thừa "phần cứng" để tiêu đề còn 2 dòng.
 - Không đổi: khung đặt nội dung sát tiêu đề (không canh giữa), nên trang 2, 24 vẫn còn chỗ trống dưới.
+
+## Kiểm A/B ca C (12/12, Quân: "làm nốt")
+- Thêm 2 cặp A/B xen kẽ cùng phiên trên RTX 4060, mỗi cặp 10 vòng, 0 vòng hạ xung (`ab_them.py --bo-da-co`, chạy qua `dieuhanh chay-nang`):
+  - BERT FP16 batch 1 chạy thường → CUDA Graph: 5,70 → 2,24 ms (2,54×), chênh 3,46 ms, khoảng tin cậy 95% 3,17–3,95 ms. TN8 đo riêng ra 10,59 → 2,15 ms (4,9×): lượt chạy thường của TN8 chậm bất thường.
+  - BERT batch 1 FP32 → FP16: 7,45 → 6,90 ms, khoảng tin cậy −1,61–2,10 ms chứa 0. Câu cũ "FP16 chậm hơn FP32 (10,59 so với 8,41 ms)" không đứng vững; sửa thành "FP16 không nhanh hơn FP32", khớp ca A (trang 18).
+- Sửa theo số đo: trang 7 (thẻ CUDA Graph, câu nghịch lý, chú thích nguồn), trang 25 (ca C dùng cặp CUDA Graph thay cặp torch.compile vốn hạ xung cả 10 vòng; tiêu đề 1,4–3,4 → 2,5–3,4 lần), lời nói trang 7, 25, 26.

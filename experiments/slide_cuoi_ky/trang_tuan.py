@@ -68,13 +68,13 @@ def build(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
 def _tong_hop(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
     """Ba ca cạnh nhau, chỉ dùng số A/B có khoảng tin cậy (cùng phiên, xen kẽ)."""
     ab, t7 = D["ab"], D["tn7_t4"].get("fp32", {}).get("gpu")
-    a, c = ab.get("resnet50_bs1_fp16_eager_vs_cg_cl"), ab.get("bert_base_bs1_fp16_eager_vs_compile")
+    a, c = ab.get("resnet50_bs1_fp16_eager_vs_cg_cl"), ab.get("bert_base_bs1_fp16_eager_vs_cg")
     cards, xs = [], []
     for case, r, fix, src, waste in [
             ("Ca A · ResNet-50 FP16 batch 1", a, "CUDA Graph + channels_last", "RTX 4060", "GPU chờ gửi lệnh, FP16 thêm kernel đổi layout"),
             ("Ca B · YOLOv8n FP32 cả khung", t7 and {"baseline_ms": t7["median_a_ms"], "treatment_ms": t7["median_b_ms"], "x": t7["speedup"]},
              "tiền xử lý, NMS lên GPU", "Colab T4", "Tiền xử lý CPU lâu gấp đôi mô hình"),
-            ("Ca C · BERT-base FP16 batch 1", c, "torch.compile", "RTX 4060", "Tensor Core đã tốt, chỉ còn chờ ở batch 1")]:
+            ("Ca C · BERT-base FP16 batch 1", c, "CUDA Graph", "RTX 4060", "Tensor Core đã tốt, chỉ còn chờ CPU")]:
         if not r:
             continue
         x = r.get("x") or r["baseline_ms"] / r["treatment_ms"]  # ca B: hệ số trong báo cáo TN7, khớp tiêu đề trang 22
@@ -84,10 +84,11 @@ def _tong_hop(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
     if not cards:
         return []
     rng = f"{fmt(min(xs), 1)}\u2060–\u2060{fmt(max(xs), 1)} lần" if len(xs) > 1 else f"{fmt(xs[0], 1)} lần"  # nối chữ: không ngắt dòng giữa khoảng
-    return [S("tuan", f"Sửa đúng chỗ phí giúp nhanh {rng}, đầu ra giữ nguyên",
+    return [S("tuan", f"Sửa đúng chỗ phí giúp nhanh {rng}, | đầu ra giữ nguyên",
               kick="Ba ca · trước → sau",
               body=f'<div class="kpis cases">{"".join(cards)}</div>',
-              src="Chỉ dùng số A/B xen kẽ cùng phiên, khoảng tin cậy 95% không chứa 0, nên ms khác bảng TN8 đo riêng. Ca C còn nhanh 4,9× với CUDA Graph theo TN8, chưa kiểm bằng A/B.")]
+              src="Chỉ dùng số A/B xen kẽ cùng phiên, khoảng tin cậy 95% không chứa 0, nên ms khác bảng TN8 đo riêng. "
+                  + (f"Ca C: TN8 đo riêng ra 4,9×, A/B cùng phiên {speed(c['baseline_ms'], c['treatment_ms'])}." if c else ""))]
 
 
 def appendix(D: Dict[str, Any], S: Callable[..., str]) -> List[str]:
